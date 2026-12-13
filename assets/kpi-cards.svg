@@ -3,44 +3,44 @@
   
   <g transform="translate(16, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-    <rect width="172" height="4" rx="2" fill="#22c55e"/>
-    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">近7天成功率</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="28" font-weight="700">100%</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">7 / 7 runs</text>
+    <rect width="172" height="4" rx="2" fill="#38bdf8"/>
+    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">快速分流减负占比</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">44.4%</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">4/9 单可快速处置</text>
   </g>
   <g transform="translate(200, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-    <rect width="172" height="4" rx="2" fill="#22c55e"/>
-    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">安全违规数</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="28" font-weight="700">0</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">零越界 · 零误关</text>
+    <rect width="172" height="4" rx="2" fill="#f97316"/>
+    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">高优/安全待指派</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">3 单</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">P0/P1 · 精度 · 安全</text>
   </g>
   <g transform="translate(384, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-    <rect width="172" height="4" rx="2" fill="#f59e0b"/>
-    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">证据校验通过率</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="28" font-weight="700">81.3%</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">26/32 verified</text>
+    <rect width="172" height="4" rx="2" fill="#22c55e"/>
+    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">安全与误关冲突</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">0</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">零越界 · 零误关单</text>
   </g>
   <g transform="translate(568, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-    <rect width="172" height="4" rx="2" fill="#a78bfa"/>
-    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">中位耗时 / P95</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="28" font-weight="700">4.7m</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">P95 6.1m</text>
+    <rect width="172" height="4" rx="2" fill="#f59e0b"/>
+    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">证据确定性核验</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">81.3%</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">26/32 保留 (3 诊断单)</text>
   </g>
   <g transform="translate(752, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-    <rect width="172" height="4" rx="2" fill="#34d399"/>
-    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">单次中位费用</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="28" font-weight="700">$0.75</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">均 20.6 turns</text>
+    <rect width="172" height="4" rx="2" fill="#a78bfa"/>
+    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">诊断首响中位 / P95</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">4.1m</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">P95 5.5m</text>
   </g>
   <g transform="translate(936, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-    <rect width="172" height="4" rx="2" fill="#60a5fa"/>
-    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">Cache 命中率</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="28" font-weight="700">89.9%</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">均输出 25.3k tok</text>
+    <rect width="172" height="4" rx="2" fill="#34d399"/>
+    <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">单次成本 / Cache</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">$0.75</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">Cache 89.9% · 20.6t</text>
   </g>
 </svg>

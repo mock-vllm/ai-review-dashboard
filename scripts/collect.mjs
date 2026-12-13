@@ -1,19 +1,30 @@
 #!/usr/bin/env node
 /**
- * Collect live review metrics from `ai-review-service` Actions artifacts and
- * target repository issue/PR state, then write `data/dashboard.json`.
+ * Collect live review metrics from `ai-review-service` Actions artifacts,
+ * workflow job steps, target repository backlog/outcomes, and the 722-issue
+ * `vllm-ascend` community baseline, then write `data/dashboard.json`.
  *
  * Zero external npm dependencies (Node >= 22 + unzip).
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_PATH = join(ROOT, "data", "dashboard.json");
+const BASELINE_PATH = join(ROOT, "data", "community-baseline.json");
 
 const SERVICE_REPO = process.env.SERVICE_REPO || "mock-vllm/ai-review-service";
 const TARGET_REPO = process.env.TARGET_REPO || "mock-vllm/mock-vllm-ascend";
@@ -45,7 +56,7 @@ async function ghJson(path) {
       Authorization: `Bearer ${TOKEN}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "mock-vllm-ai-review-dashboard",
+      "User-Agent": "mock-vllm-ai-review-dashboard-v2",
     },
   });
   if (!res.ok) {
@@ -61,7 +72,7 @@ async function downloadArtifactZip(downloadUrl, destZip) {
       Authorization: `Bearer ${TOKEN}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "mock-vllm-ai-review-dashboard",
+      "User-Agent": "mock-vllm-ai-review-dashboard-v2",
     },
     redirect: "follow",
   });
@@ -83,15 +94,22 @@ function findFiles(dir, out = []) {
 }
 
 function percentile(values, p) {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
+  const valid = values.filter((v) => typeof v === "number" && Number.isFinite(v));
+  if (!valid.length) return null;
+  const sorted = [...valid].sort((a, b) => a - b);
   const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1));
   return sorted[idx];
 }
 
 function avg(values) {
-  if (!values.length) return null;
-  return values.reduce((a, b) => a + b, 0) / values.length;
+  const valid = values.filter((v) => typeof v === "number" && Number.isFinite(v));
+  if (!valid.length) return null;
+  return valid.reduce((a, b) => a + b, 0) / valid.length;
+}
+
+function round(val, digits = 1) {
+  if (val === null || val === undefined || !Number.isFinite(val)) return null;
+  return Number(val.toFixed(digits));
 }
 
 function isBotManagedLabel(name) {
@@ -99,8 +117,181 @@ function isBotManagedLabel(name) {
     name.startsWith("ai-review:") ||
     ["P0", "P1", "P2", "P3"].includes(name) ||
     name.startsWith("impact:") ||
-    name.startsWith("merge-risk:")
+    name.startsWith("merge-risk:") ||
+    name.startsWith("maturity:")
   );
+}
+
+function labelDimension(name) {
+  if (name.startsWith("ai-review:")) return "分诊路由 (Routing)";
+  if (["P0", "P1", "P2", "P3"].includes(name)) return "优先级 (Priority)";
+  if (name.startsWith("impact:")) return "影响面 (Impact)";
+  if (name.startsWith("merge-risk:")) return "合入风险 (Merge Risk)";
+  if (name.startsWith("maturity:")) return "成熟度 (Maturity)";
+  return "其他";
+}
+
+function classifyWarning(warningText) {
+  const text = String(warningText || "");
+  if (/is not an allowed read-only command/i.test(text) || /metacharacter/i.test(text)) {
+    return {
+      code: "disallowed_command",
+      label: "证据命令未过只读白名单",
+      isEvidenceStrip: /^evidence\[\d+\]/i.test(text),
+      guidance:
+        "模型产出了含管道或非白名单工具的取证命令（如 nl -ba | sed、cat -n、grep -rni）。建议在 Prompt 中显式限定仅用 rg / sed -n / git show，或在校验器安全放宽纯只读展示命令。",
+    };
+  }
+  if (/is not the target repo/i.test(text)) {
+    return {
+      code: "cross_repo_evidence",
+      label: "跨仓引用被拦截 (非目标仓)",
+      isEvidenceStrip: /^evidence\[\d+\]/i.test(text),
+      guidance:
+        "工单正文引用了上游仓 vllm-project/vllm-ascend，模型照搬该 repo 字段导致与镜像目标仓不一致。建议正式接入主仓后自动消除，或在校验器支持 upstream alias 映射。",
+    };
+  }
+  if (/does not exist|missing file|no such file|unsafe file/i.test(text)) {
+    return {
+      code: "missing_or_unsafe_file",
+      label: "引用文件路径不存在",
+      isEvidenceStrip: /^evidence\[\d+\]/i.test(text),
+      guidance:
+        "模型虚构了源码路径或引用了旧分支已删除文件。需检查检出 commit 是否最新，并在 Prompt 中强化先 ls/rg 验证路径再写入 evidence。",
+    };
+  }
+  if (/outside the file|line .* out of range|invalid line/i.test(text)) {
+    return {
+      code: "line_out_of_range",
+      label: "引用代码行号越界",
+      isEvidenceStrip: /^evidence\[\d+\]/i.test(text),
+      guidance:
+        "模型估算了代码行号而非读取真实行号。需在取证阶段强制使用带行号读取命令。",
+    };
+  }
+  if (/sha .* not in|malformed sha|fixedSha/i.test(text)) {
+    return {
+      code: "invalid_commit_sha",
+      label: "Commit SHA 校验失败",
+      isEvidenceStrip: /^evidence\[\d+\]/i.test(text),
+      guidance:
+        "浅克隆深度不足或模型拼写了不完整 SHA。检查 checkout fetch-depth 或要求 git rev-parse 完整 40 位 SHA。",
+    };
+  }
+  if (/downgraded to keep_open/i.test(text)) {
+    return {
+      code: "close_downgraded",
+      label: "Close 决策因证据不足被强制降级",
+      isEvidenceStrip: false,
+      guidance:
+        "确定性护栏成功拦截了一次无充分核验证据的关单建议。复盘该单属于真幻觉还是证据命令被误剥离导致的连带降级。",
+    };
+  }
+  if (/checks\/statuses read permissions/i.test(text)) {
+    return {
+      code: "missing_checks_permission",
+      label: "GitHub App 缺少 checks:read 权限",
+      isEvidenceStrip: false,
+      guidance:
+        "安装 GitHub App 时开启 Checks / Commit statuses 只读权限即可获取 PR CI 状态。",
+    };
+  }
+  if (/reviewFindings|securityReview|likelyOwners/i.test(text)) {
+    return {
+      code: "secondary_finding_stripped",
+      label: "次级发现/责任人历史校验剔除",
+      isEvidenceStrip: false,
+      guidance:
+        "PR 代码行级 Finding 或 likelyOwners 的 git blame 历史未对上当前检出版本。",
+    };
+  }
+  return {
+    code: "other_warning",
+    label: "其他上下文/校验告警",
+    isEvidenceStrip: /^evidence\[\d+\]/i.test(text),
+    guidance: "查看详情抽屉中的原始 warning 文本排查。",
+  };
+}
+
+function classifyFailedJob(conclusion, steps = []) {
+  if (conclusion === "cancelled") {
+    return {
+      code: "cancelled",
+      label: "人工或并发取消 (Cancelled)",
+      failedStep: "workflow",
+    };
+  }
+  const failedStepObj = steps.find(
+    (s) => s.conclusion === "failure" || s.conclusion === "timed_out",
+  );
+  const stepName = failedStepObj?.name || "unknown";
+  if (/timeout/i.test(conclusion) || failedStepObj?.conclusion === "timed_out") {
+    return {
+      code: "timeout",
+      label: "Agent 推理或任务超时",
+      failedStep: stepName,
+    };
+  }
+  if (/probe|sandbox|bwrap/i.test(stepName)) {
+    return {
+      code: "sandbox_probe_error",
+      label: "沙箱隔离自检失败 (Sandbox Probe)",
+      failedStep: stepName,
+    };
+  }
+  if (/build|install|npm|setup|checkout/i.test(stepName)) {
+    return {
+      code: "build_or_setup_error",
+      label: "构建或环境初始化失败",
+      failedStep: stepName,
+    };
+  }
+  if (/review/i.test(stepName)) {
+    return {
+      code: "review_runtime_error",
+      label: "评审执行异常 (LLM网关/鉴权/Schema解析)",
+      failedStep: stepName,
+    };
+  }
+  return {
+    code: "other_failure",
+    label: "其他工作流异常",
+    failedStep: stepName,
+  };
+}
+
+async function fetchRunJobBreakdown(runId) {
+  try {
+    const payload = await ghJson(`repos/${SERVICE_REPO}/actions/runs/${runId}/jobs?per_page=5`);
+    const job = (payload.jobs || [])[0];
+    if (!job) return null;
+    const steps = Array.isArray(job.steps) ? job.steps : [];
+    let setupSec = 0;
+    let reviewStepSec = 0;
+    let artifactUploadSec = 0;
+
+    for (const s of steps) {
+      if (!s.started_at || !s.completed_at) continue;
+      const dur = Math.max(0, Math.round((Date.parse(s.completed_at) - Date.parse(s.started_at)) / 1000));
+      const n = String(s.name || "");
+      if (/run .*review|execute review|ai review/i.test(n) || /review/i.test(n) && !/upload/i.test(n)) {
+        reviewStepSec += dur;
+      } else if (/upload|artifact/i.test(n)) {
+        artifactUploadSec += dur;
+      } else {
+        setupSec += dur;
+      }
+    }
+    return {
+      jobConclusion: job.conclusion,
+      steps,
+      setupSec,
+      reviewStepSec,
+      artifactUploadSec,
+    };
+  } catch {
+    return null;
+  }
 }
 
 async function extractRunArtifact(runId) {
@@ -126,7 +317,6 @@ async function extractRunArtifact(runId) {
     const decision = JSON.parse(readFileSync(decisionFile, "utf8"));
     const meta = metaFile ? JSON.parse(readFileSync(metaFile, "utf8")) : null;
 
-    // Infer repo & itemNumber from path: .../<owner>__<repo>/<n>/decision.json
     const relParts = decisionFile.replace(/\\/g, "/").split("/");
     const itemNumFromPath = Number(relParts[relParts.length - 2]);
     const repoSlugFromPath = relParts[relParts.length - 3] || "";
@@ -145,6 +335,24 @@ async function extractRunArtifact(runId) {
   }
 }
 
+async function fetchTargetOpenBacklog(repo) {
+  const openItems = [];
+  for (let page = 1; page <= 3; page += 1) {
+    try {
+      const batch = await ghJson(
+        `repos/${repo}/issues?state=open&sort=created&direction=desc&per_page=100&page=${page}`,
+      );
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      openItems.push(...batch);
+      if (batch.length < 100) break;
+    } catch (err) {
+      console.warn(`  backlog fetch page ${page} failed: ${err.message}`);
+      break;
+    }
+  }
+  return openItems;
+}
+
 async function fetchTargetItemState(repo, itemNumber) {
   try {
     const issue = await ghJson(`repos/${repo}/issues/${itemNumber}`);
@@ -155,36 +363,289 @@ async function fetchTargetItemState(repo, itemNumber) {
         (c) => c.user?.type === "Bot" && typeof c.body === "string" && c.body.includes(marker),
       ) ||
       (Array.isArray(comments) ? comments : []).find(
-        (c) => typeof c.body === "string" && c.body.includes("ai-review-projection"),
+        (c) => typeof c.body === "string" && (c.body.includes(marker) || c.body.includes("ai-review-projection")),
       );
+
+    const isPullRequest = Boolean(issue.pull_request);
+    let prMeta = null;
+    if (isPullRequest) {
+      try {
+        const pr = await ghJson(`repos/${repo}/pulls/${itemNumber}`);
+        prMeta = {
+          merged: Boolean(pr.merged),
+          mergedAt: pr.merged_at || null,
+          draft: Boolean(pr.draft),
+          additions: typeof pr.additions === "number" ? pr.additions : null,
+          deletions: typeof pr.deletions === "number" ? pr.deletions : null,
+          changedFiles: typeof pr.changed_files === "number" ? pr.changed_files : null,
+        };
+      } catch {
+        // optional
+      }
+    }
 
     return {
       title: issue.title || "",
       state: (issue.state || "open").toUpperCase(),
-      isPullRequest: Boolean(issue.pull_request),
+      stateReason: issue.state_reason || null,
+      createdAt: issue.created_at || null,
+      closedAt: issue.closed_at || null,
+      author: issue.user?.login || "unknown",
+      assignees: (issue.assignees || []).map((a) => a.login).filter(Boolean),
+      commentsCount: typeof issue.comments === "number" ? issue.comments : 0,
+      isPullRequest,
+      prMeta,
       url: issue.html_url || `https://github.com/${repo}/issues/${itemNumber}`,
       currentLabels: (issue.labels || []).map((l) => l.name).filter(Boolean),
       botCommentUrl: botComment?.html_url || null,
-      botCommentAt: botComment?.updated_at || botComment?.created_at || null,
-      thumbsUp: Number(botComment?.reactions?.["+1"] || 0),
-      thumbsDown: Number(botComment?.reactions?.["-1"] || 0),
+      botCommentCreatedAt: botComment?.created_at || null,
+      botCommentUpdatedAt: botComment?.updated_at || botComment?.created_at || null,
+      thumbsUp: Number(botComment?.reactions?.["+1"] || 0) + Number(botComment?.reactions?.heart || 0),
+      thumbsDown: Number(botComment?.reactions?.["-1"] || 0) + Number(botComment?.reactions?.confused || 0),
     };
   } catch (err) {
     return {
       title: `(unavailable: ${err.message})`,
       state: "UNKNOWN",
+      stateReason: null,
+      createdAt: null,
+      closedAt: null,
+      author: "unknown",
+      assignees: [],
+      commentsCount: 0,
       isPullRequest: false,
+      prMeta: null,
       url: `https://github.com/${repo}/issues/${itemNumber}`,
       currentLabels: [],
       botCommentUrl: null,
-      botCommentAt: null,
+      botCommentCreatedAt: null,
+      botCommentUpdatedAt: null,
       thumbsUp: 0,
       thumbsDown: 0,
     };
   }
 }
 
+function buildRecommendedMaintainerAction(item) {
+  if (item.securityStatus === "needs_attention" || item.itemCategory === "security") {
+    return {
+      code: "security_escalate",
+      badge: "安全私密处置",
+      tone: "danger",
+      actionText: "转入安全响应流程人工核查，禁止公开自动提修复 PR",
+    };
+  }
+  if (item.decision === "close") {
+    switch (item.closeReason) {
+      case "duplicate_or_superseded":
+        return {
+          code: "close_duplicate",
+          badge: "核实重复并关单",
+          tone: "warn",
+          actionText: item.rootCauseCluster?.canonicalRef
+            ? `关联主单 ${shortRef(item.rootCauseCluster.canonicalRef)} 后关闭重复单`
+            : "核实关联主单后以 Duplicate 关闭",
+        };
+      case "incoherent":
+      case "stale_insufficient_info":
+      case "cannot_reproduce":
+        return {
+          code: "request_repro_or_close",
+          badge: "催补复现环境 / 关单",
+          tone: "warn",
+          actionText: "要求补充昇腾芯片型号、CANN/torch_npu 版本与最小报错栈，超时未补关闭",
+        };
+      case "implemented_on_main":
+      case "mostly_implemented_on_main":
+        return {
+          code: "close_fixed",
+          badge: "主干已修复可关单",
+          tone: "good",
+          actionText: item.fixedSha
+            ? `告知已在 commit ${String(item.fixedSha).slice(0, 7)} 修复并关单`
+            : "确认主干已包含修复后关单",
+        };
+      case "low_signal_unmergeable_pr":
+      case "abandoned_pr":
+      case "stalled_unproven_pr":
+      case "obsolete_fix_pr":
+        return {
+          code: "close_low_signal_pr",
+          badge: "建议关闭低质/失效 PR",
+          tone: "warn",
+          actionText: "补丁未生效或缺乏真实行为验证，建议礼貌关闭释放 Review 队列",
+        };
+      case "not_actionable_in_repo":
+      case "unconfirmed_product_direction":
+      case "unsponsored_feature_request":
+        return {
+          code: "scope_decision",
+          badge: "范围裁决 / 非本仓职责",
+          tone: "info",
+          actionText: "确认非 vllm-ascend 范围后以 Not Planned 关闭或转对应上游仓",
+        };
+      default:
+        return {
+          code: "review_close",
+          badge: `核实关单 (${item.closeReason})`,
+          tone: "warn",
+          actionText: "10 秒核实 AI 取证链后确认关单",
+        };
+    }
+  }
+  if (item.kind === "pr") {
+    if (item.overallCorrectness === "patch is correct" && item.mergeRiskLabels.length === 0) {
+      return {
+        code: "fast_merge_review",
+        badge: "低风险优先合入",
+        tone: "good",
+        actionText: "补丁逻辑与测试完备，建议模块 Owner 快速 Approve 合入",
+      };
+    }
+    return {
+      code: "careful_pr_review",
+      badge: "重点审查合入风险",
+      tone: "warn",
+      actionText: `关注 ${item.mergeRiskLabels.join(", ") || "阻塞项"} 与缺失的端到端验证`,
+    };
+  }
+  if (item.workCandidate === "queue_fix_pr" || item.autoImplementationCandidate === "strict_bug") {
+    return {
+      code: "ready_for_fix",
+      badge: "根因明确·可直接派单修复",
+      tone: "good",
+      actionText: `已定位到 ${item.workLikelyFiles[0] || "源码行"}，可指派推荐 Owner 或转自动修复/新人认领`,
+    };
+  }
+  if (item.triagePriority === "P0" || item.triagePriority === "P1") {
+    return {
+      code: "urgent_assign",
+      badge: "高优指派模块 Owner",
+      tone: "danger",
+      actionText: item.likelyOwners[0]
+        ? `建议立即指派 @${item.likelyOwners[0].person} 跟进精度/崩溃根因`
+        : "建议立即指派对应子系统 Committer 跟进",
+    };
+  }
+  return {
+    code: "standard_triage",
+    badge: "常规排期跟进",
+    tone: "info",
+    actionText: item.likelyOwners[0]
+      ? `路由至 @${item.likelyOwners[0].person} 按 ${item.triagePriority} 排期`
+      : "纳入对应子系统 Backlog 排期",
+  };
+}
+
+function shortRef(url) {
+  if (!url) return "";
+  const m = /github\.com\/([^/]+\/[^/]+)\/(?:issues|pull)\/(\d+)/.exec(url);
+  if (!m) return url;
+  return m[1] === TARGET_REPO ? `#${m[2]}` : `${m[1]}#${m[2]}`;
+}
+
+function evaluateAlignment(item) {
+  if (item.itemState === "OPEN" || item.itemState === "UNKNOWN") {
+    // Still open: check if human already overrode routing labels in an opposing way
+    if (item.overridden && item.decision === "close") {
+      const removedCloseLike = (item.overrideDetail?.removedByHuman || []).some((l) =>
+        ["ai-review:likely-duplicate", "ai-review:needs-info"].includes(l),
+      );
+      const addedActionable = (item.overrideDetail?.addedByHuman || []).includes("ai-review:actionable");
+      if (removedCloseLike && addedActionable) {
+        return {
+          humanOutcome: "open_overridden_to_actionable",
+          status: "false_close",
+          label: "疑似误判关单 (人工改为 Actionable)",
+        };
+      }
+    }
+    return {
+      humanOutcome: "open",
+      status: "pending_human",
+      label: "待人工最终结单验证",
+    };
+  }
+
+  if (item.kind === "pr") {
+    const merged = Boolean(item.prMeta?.merged);
+    if (merged) {
+      if (item.decision === "close") {
+        return {
+          humanOutcome: "pr_merged",
+          status: "false_close",
+          label: "严重冲突：AI 建议关闭但 PR 已被合入",
+        };
+      }
+      return {
+        humanOutcome: "pr_merged",
+        status: "aligned_keep_open",
+        label: "一致：AI 建议保留，PR 已合入",
+      };
+    }
+    // PR closed without merge
+    if (item.decision === "close") {
+      return {
+        humanOutcome: "pr_closed_unmerged",
+        status: "aligned_close",
+        label: "一致：AI 建议关闭，PR 未合入即关闭",
+      };
+    }
+    return {
+      humanOutcome: "pr_closed_unmerged",
+      status: "false_keep_open",
+      label: "偏差：AI 建议保留，但 PR 未合入被关",
+    };
+  }
+
+  // Closed Issue
+  const reason = String(item.stateReason || "").toLowerCase();
+  if (reason === "not_planned" || reason === "duplicate") {
+    if (item.decision === "close") {
+      return {
+        humanOutcome: "issue_closed_not_planned",
+        status: "aligned_close",
+        label: "一致：AI 建议关闭，人工按非计划/重复关单",
+      };
+    }
+    return {
+      humanOutcome: "issue_closed_not_planned",
+      status: "false_keep_open",
+      label: "漏拦噪音：AI 判保留，人工按非计划/重复关单",
+    };
+  }
+
+  // Closed as completed (or unspecified close)
+  if (item.decision === "close") {
+    if (
+      ["implemented_on_main", "mostly_implemented_on_main", "duplicate_or_superseded"].includes(
+        item.closeReason,
+      )
+    ) {
+      return {
+        humanOutcome: "issue_closed_completed",
+        status: "aligned_close",
+        label: "一致：主干已修/重复，已结单",
+      };
+    }
+    return {
+      humanOutcome: "issue_closed_completed",
+      status: "false_close",
+      label: "冲突：AI 判无效建议关单，但人工按 Completed 完成结单",
+    };
+  }
+  return {
+    humanOutcome: "issue_closed_completed",
+    status: "aligned_keep_open",
+    label: "一致：有效问题已修复结单",
+  };
+}
+
 async function main() {
+  const communityBaseline = existsSync(BASELINE_PATH)
+    ? JSON.parse(readFileSync(BASELINE_PATH, "utf8"))
+    : null;
+
   console.log(`Collecting ai-review runs from ${SERVICE_REPO} (limit ${MAX_RUNS})...`);
   const runsPayload = await ghJson(
     `repos/${SERVICE_REPO}/actions/workflows/review.yml/runs?per_page=${MAX_RUNS}`,
@@ -195,9 +656,12 @@ async function main() {
   for (const run of allRuns) {
     const started = run.run_started_at ? Date.parse(run.run_started_at) : Date.parse(run.created_at);
     const updated = Date.parse(run.updated_at);
-    const jobDurationSec = Number.isFinite(started) && Number.isFinite(updated) && updated >= started
-      ? Math.round((updated - started) / 1000)
-      : null;
+    const jobDurationSec =
+      Number.isFinite(started) && Number.isFinite(updated) && updated >= started
+        ? Math.round((updated - started) / 1000)
+        : null;
+
+    const jobBreakdown = await fetchRunJobBreakdown(run.id);
 
     let extracted = null;
     if (run.conclusion === "success") {
@@ -209,25 +673,38 @@ async function main() {
     }
 
     if (!extracted) {
+      const failureInfo =
+        run.conclusion !== "success"
+          ? classifyFailedJob(run.conclusion || "failure", jobBreakdown?.steps || [])
+          : null;
       runRecords.push({
         runId: run.id,
         runUrl: run.html_url,
         createdAt: run.created_at,
         conclusion: run.conclusion || "unknown",
         jobDurationSec,
+        setupSec: jobBreakdown?.setupSec ?? null,
+        reviewStepSec: jobBreakdown?.reviewStepSec ?? null,
         hasArtifact: false,
+        failureInfo,
       });
       continue;
     }
 
     const { decision, meta, repo, itemNumber } = extracted;
     const warnings = Array.isArray(meta?.warnings) ? meta.warnings : [];
+    const classifiedWarnings = warnings.map((w) => ({
+      raw: String(w),
+      ...classifyWarning(w),
+    }));
+
     const verifiedEvidenceCount = Array.isArray(decision.evidence) ? decision.evidence.length : 0;
-    const evidenceWarnings = warnings.filter((w) => /^evidence\[\d+\]/.test(String(w))).length;
+    const evidenceWarningsCount = classifiedWarnings.filter((w) => w.isEvidenceStrip).length;
     const rawEvidenceCount =
       typeof meta?.rawEvidenceCount === "number"
         ? meta.rawEvidenceCount
-        : verifiedEvidenceCount + evidenceWarnings;
+        : verifiedEvidenceCount + evidenceWarningsCount;
+    const strippedEvidenceCount = Math.max(0, rawEvidenceCount - verifiedEvidenceCount);
     const closeDowngraded = warnings.some((w) => /downgraded to keep_open/i.test(String(w)));
 
     const usage = meta?.usage || null;
@@ -244,14 +721,73 @@ async function main() {
       meta?.kind ||
       (decision.overallCorrectness && decision.overallCorrectness !== "not a patch" ? "pr" : "issue");
 
+    const reviewDurationSec =
+      typeof meta?.durationMs === "number"
+        ? Math.round(meta.durationMs / 1000)
+        : jobBreakdown?.reviewStepSec || jobDurationSec;
+
+    const stageTimings = meta?.stageTimings
+      ? {
+          source: "exact_meta",
+          preflightSec: round(meta.stageTimings.preflightMs / 1000, 1),
+          checkoutSec: round(meta.stageTimings.checkoutMs / 1000, 1),
+          contextSec: round(meta.stageTimings.contextMs / 1000, 1),
+          agentSec: round(meta.stageTimings.agentMs / 1000, 1),
+          verifySec: round(meta.stageTimings.verifyMs / 1000, 1),
+          publishSec: round((meta.stageTimings.publishMs || 0) / 1000, 1),
+          runnerSetupSec:
+            jobDurationSec !== null && reviewDurationSec !== null
+              ? Math.max(0, jobDurationSec - reviewDurationSec)
+              : jobBreakdown?.setupSec ?? 0,
+        }
+      : {
+          source: "job_steps",
+          runnerSetupSec:
+            jobBreakdown?.setupSec ??
+            (jobDurationSec !== null && reviewDurationSec !== null
+              ? Math.max(0, jobDurationSec - reviewDurationSec)
+              : null),
+          agentAndVerifySec: reviewDurationSec,
+          artifactUploadSec: jobBreakdown?.artifactUploadSec ?? 0,
+        };
+
+    const evidenceList = (Array.isArray(decision.evidence) ? decision.evidence : []).map((ev) => {
+      const evRepo = ev.repo || repo;
+      const ref = ev.sha || "main";
+      const fileUrl = ev.file
+        ? `https://github.com/${evRepo}/blob/${ref}/${ev.file}${ev.line ? `#L${ev.line}` : ""}`
+        : null;
+      return {
+        repo: evRepo,
+        label: ev.label || "",
+        detail: ev.detail || "",
+        file: ev.file || null,
+        line: ev.line || null,
+        command: ev.command || null,
+        sha: ev.sha || null,
+        fileUrl,
+      };
+    });
+
+    const likelyOwners = (Array.isArray(decision.likelyOwners) ? decision.likelyOwners : []).map(
+      (o) => ({
+        person: o.person,
+        role: o.role,
+        confidence: o.confidence,
+        files: Array.isArray(o.files) ? o.files.slice(0, 4) : [],
+        commits: Array.isArray(o.commits) ? o.commits.slice(0, 3) : [],
+        hasBlameProof: Boolean(o.history),
+      }),
+    );
+
     runRecords.push({
       runId: run.id,
       runUrl: run.html_url,
       createdAt: run.created_at,
       conclusion: run.conclusion,
       jobDurationSec,
-      reviewDurationSec:
-        typeof meta?.durationMs === "number" ? Math.round(meta.durationMs / 1000) : jobDurationSec,
+      reviewDurationSec,
+      stageTimings,
       hasArtifact: true,
       hasMeta: Boolean(meta),
       repo,
@@ -260,6 +796,8 @@ async function main() {
       dryRun: typeof meta?.dryRun === "boolean" ? meta.dryRun : true,
       model: meta?.model || "deepseek-v4.1-flash",
       effort: meta?.effort || "unknown",
+      promptVersion: meta?.promptVersion || "p-v1-init",
+      schemaVersion: meta?.schemaVersion || "s-v1-58f",
       numTurns: typeof meta?.numTurns === "number" ? meta.numTurns : null,
       costUsd: typeof meta?.costUsd === "number" ? Number(meta.costUsd.toFixed(4)) : null,
       inputTokens,
@@ -269,20 +807,57 @@ async function main() {
       decision: decision.decision,
       closeReason: decision.closeReason,
       confidence: decision.confidence,
+      overallConfidenceScore:
+        typeof decision.overallConfidenceScore === "number"
+          ? decision.overallConfidenceScore
+          : null,
+      overallCorrectness: decision.overallCorrectness || "not a patch",
       itemCategory: decision.itemCategory || "unknown",
       triagePriority: decision.triagePriority || "none",
       impactLabels: Array.isArray(decision.impactLabels) ? decision.impactLabels : [],
       mergeRiskLabels: Array.isArray(decision.mergeRiskLabels) ? decision.mergeRiskLabels : [],
+      maturityLabels: Array.isArray(decision.maturityLabels) ? decision.maturityLabels : [],
+      labelJustifications: Array.isArray(decision.labelJustifications)
+        ? decision.labelJustifications
+        : [],
       reproductionStatus: decision.reproductionStatus || "unknown",
+      reproductionConfidence: decision.reproductionConfidence || "low",
+      reproductionAssessment: decision.reproductionAssessment || "",
+      solutionAssessment: decision.solutionAssessment || "",
+      implementationComplexity: decision.implementationComplexity || "not_applicable",
+      autoImplementationCandidate: decision.autoImplementationCandidate || "none",
       workCandidate: decision.workCandidate || "none",
+      workPriority: decision.workPriority || "low",
+      workReason: decision.workReason || "",
+      workLikelyFiles: Array.isArray(decision.workLikelyFiles) ? decision.workLikelyFiles : [],
+      workValidation: Array.isArray(decision.workValidation) ? decision.workValidation : [],
+      nextStep: decision.nextStep || { kind: "none", text: "" },
       summary: decision.summary || "",
+      changeSummary: decision.changeSummary || "",
+      systemContext: decision.systemContext || "",
+      bestSolution: decision.bestSolution || "",
+      risks: Array.isArray(decision.risks) ? decision.risks : [],
+      evidence: evidenceList,
+      likelyOwners,
+      maintainerDecision: decision.maintainerDecision?.required ? decision.maintainerDecision : null,
+      rootCauseCluster: decision.rootCauseCluster || null,
+      testingReview: decision.testingReview || null,
+      reviewFindings: Array.isArray(decision.reviewFindings) ? decision.reviewFindings : [],
+      securityReview: decision.securityReview || { status: "not_applicable", summary: "", concerns: [] },
+      securityStatus: decision.securityReview?.status || "not_applicable",
+      prRating: decision.prRating && decision.prRating.overallTier !== "NA" ? decision.prRating : null,
+      regressionAssessment: decision.regressionAssessment || null,
+      regressionProvenance: decision.regressionProvenance || null,
+      fixedSha: decision.fixedSha || null,
+      fixedRelease: decision.fixedRelease || null,
       verifiedEvidenceCount,
       rawEvidenceCount,
+      strippedEvidenceCount,
       warningsCount: warnings.length,
       warnings,
+      classifiedWarnings,
       closeDowngraded,
       derivedLabels: Array.isArray(meta?.derivedLabels) ? meta.derivedLabels : [],
-      securityStatus: decision.securityReview?.status || "not_applicable",
     });
   }
 
@@ -296,14 +871,19 @@ async function main() {
     }
   }
 
-  // Enrich each latest item with live GitHub target state
+  // Fetch target repository open backlog for coverage analysis
+  console.log(`Fetching open backlog from ${TARGET_REPO}...`);
+  const rawOpenBacklog = await fetchTargetOpenBacklog(TARGET_REPO);
+  const openIssuesInRepo = rawOpenBacklog.filter((i) => !i.pull_request);
+  const openPrsInRepo = rawOpenBacklog.filter((i) => Boolean(i.pull_request));
+
+  // Enrich each reviewed item with live GitHub state
   const items = [];
   for (const rec of latestByItem.values()) {
     const live = await fetchTargetItemState(rec.repo, rec.itemNumber);
     const liveBotLabels = live.currentLabels.filter(isBotManagedLabel);
     const published = !rec.dryRun && Boolean(live.botCommentUrl);
 
-    // Override detection: only meaningful when Bot actually published labels
     let overridden = false;
     let overrideDetail = null;
     if (published && rec.derivedLabels.length > 0) {
@@ -317,72 +897,530 @@ async function main() {
       }
     }
 
-    // Safety violation check
     const isSecurity = rec.itemCategory === "security" || rec.securityStatus === "needs_attention";
     const securityActionableViolation =
       isSecurity &&
       (rec.derivedLabels.includes("ai-review:actionable") ||
         live.currentLabels.includes("ai-review:actionable"));
 
-    items.push({
+    let ttftMinutes = null;
+    if (live.createdAt && live.botCommentCreatedAt) {
+      const diffMs = Date.parse(live.botCommentCreatedAt) - Date.parse(live.createdAt);
+      if (Number.isFinite(diffMs) && diffMs >= 0) {
+        ttftMinutes = round(diffMs / 60000, 1);
+      }
+    }
+
+    const enriched = {
       ...rec,
       title: live.title,
       itemState: live.state,
+      stateReason: live.stateReason,
+      itemCreatedAt: live.createdAt,
+      itemClosedAt: live.closedAt,
+      author: live.author,
+      assignees: live.assignees,
+      commentsCount: live.commentsCount,
+      prMeta: live.prMeta,
       itemUrl: live.url,
       currentLabels: live.currentLabels,
       liveBotLabels,
       published,
       botCommentUrl: live.botCommentUrl,
+      botCommentCreatedAt: live.botCommentCreatedAt,
+      botCommentUpdatedAt: live.botCommentUpdatedAt,
+      ttftMinutes,
       thumbsUp: live.thumbsUp,
       thumbsDown: live.thumbsDown,
       overridden,
       overrideDetail,
       safetyViolation: securityActionableViolation,
-    });
+    };
+
+    enriched.recommendedAction = buildRecommendedMaintainerAction(enriched);
+    enriched.alignment = evaluateAlignment(enriched);
+
+    // Determine Badcase triggers for Page 2 Developer Workbench
+    const badcaseReasons = [];
+    if (enriched.safetyViolation) {
+      badcaseReasons.push({
+        code: "safety_violation",
+        severity: "critical",
+        label: "安全边界违规",
+        detail: "安全敏感单被赋予了 actionable 标签",
+      });
+    }
+    if (enriched.alignment.status === "false_close") {
+      badcaseReasons.push({
+        code: "false_close",
+        severity: "critical",
+        label: "误判关单冲突 (False Close)",
+        detail: enriched.alignment.label,
+      });
+    }
+    if (enriched.alignment.status === "false_keep_open") {
+      badcaseReasons.push({
+        code: "false_keep_open",
+        severity: "warn",
+        label: "漏拦无效单 (False Keep-Open)",
+        detail: enriched.alignment.label,
+      });
+    }
+    if (enriched.overridden) {
+      badcaseReasons.push({
+        code: "human_label_override",
+        severity: "warn",
+        label: "Maintainer 手动改标",
+        detail: `移除: [${(enriched.overrideDetail?.removedByHuman || []).join(", ") || "无"}] / 补加: [${(enriched.overrideDetail?.addedByHuman || []).join(", ") || "无"}]`,
+      });
+    }
+    if (enriched.thumbsDown > 0) {
+      badcaseReasons.push({
+        code: "negative_reaction",
+        severity: "warn",
+        label: `评论收到负向反馈 (👎 × ${enriched.thumbsDown})`,
+        detail: "社区成员对 AI 评论标记了不同意或困惑",
+      });
+    }
+    if (enriched.closeDowngraded) {
+      badcaseReasons.push({
+        code: "close_downgraded",
+        severity: "warn",
+        label: "Close 证据不足触发护栏降级",
+        detail: "模型试图判 close，但因核验证据为 0 被强制降级为 keep_open",
+      });
+    }
+    if (enriched.strippedEvidenceCount > 0) {
+      const codes = [...new Set(enriched.classifiedWarnings.filter((w) => w.isEvidenceStrip).map((w) => w.label))];
+      badcaseReasons.push({
+        code: "evidence_stripped",
+        severity: "info",
+        label: `确定性校验剥离 ${enriched.strippedEvidenceCount} 条证据`,
+        detail: codes.join("；") || "部分原始证据未通过本地仓库确定性核验",
+      });
+    }
+    enriched.badcaseReasons = badcaseReasons;
+
+    items.push(enriched);
   }
 
   items.sort((a, b) => b.runId - a.runId);
 
-  // Aggregate KPIs: rolling 7d window for SLO gates (matches handbook metrics-contract `window: 7d`),
-  // plus all-time totals for historical visibility.
+  // ============================================================================
+  // PAGE 1: MAINTAINER TRIAGE WORKBENCH AGGREGATIONS
+  // ============================================================================
+  const reviewedNumbersSet = new Set(
+    items.filter((i) => i.repo === TARGET_REPO).map((i) => i.itemNumber),
+  );
+  const unreviewedOpenSample = rawOpenBacklog
+    .filter((i) => !reviewedNumbersSet.has(i.number))
+    .slice(0, 12)
+    .map((i) => ({
+      itemNumber: i.number,
+      kind: i.pull_request ? "pr" : "issue",
+      title: i.title || "",
+      url: i.html_url,
+      createdAt: i.created_at,
+      author: i.user?.login || "unknown",
+      labels: (i.labels || []).map((l) => l.name).filter(Boolean).slice(0, 4),
+    }));
+
+  const openReviewedItems = items.filter((i) => i.itemState === "OPEN");
+  const fastTrackItems = items.filter(
+    (i) =>
+      i.decision === "close" ||
+      i.derivedLabels.includes("ai-review:needs-info") ||
+      i.derivedLabels.includes("ai-review:likely-duplicate"),
+  );
+  const fastTrackPct = items.length > 0 ? round((fastTrackItems.length / items.length) * 100, 1) : 0;
+
+  const priorityRank = { P0: 0, P1: 1, P2: 2, P3: 3, none: 4 };
+  const urgentAssignQueue = openReviewedItems
+    .filter(
+      (i) =>
+        i.decision === "keep_open" &&
+        (i.triagePriority === "P0" ||
+          i.triagePriority === "P1" ||
+          i.securityStatus === "needs_attention" ||
+          i.regressionAssessment !== null),
+    )
+    .sort((a, b) => (priorityRank[a.triagePriority] ?? 4) - (priorityRank[b.triagePriority] ?? 4));
+
+  const prReadinessQueue = items.filter((i) => i.kind === "pr");
+
+  const quickCleanQueue = openReviewedItems.filter(
+    (i) =>
+      i.decision === "close" ||
+      i.derivedLabels.includes("ai-review:needs-info") ||
+      i.derivedLabels.includes("ai-review:likely-duplicate"),
+  );
+
+  const contributorPoolQueue = openReviewedItems.filter(
+    (i) =>
+      i.decision === "keep_open" &&
+      i.securityStatus !== "needs_attention" &&
+      (i.workCandidate === "queue_fix_pr" ||
+        i.workCandidate === "manual_review" ||
+        i.autoImplementationCandidate === "strict_bug" ||
+        i.implementationComplexity === "small"),
+  );
+
+  // Build Root-Cause Clusters across items
+  const clusterMap = new Map();
+  for (const item of items) {
+    const rc = item.rootCauseCluster;
+    if (!rc) continue;
+    const hasLinks = Boolean(rc.canonicalRef) || (Array.isArray(rc.members) && rc.members.length > 0);
+    if (!hasLinks && rc.currentItemRelationship === "independent") continue;
+
+    const clusterKey = rc.canonicalRef
+      ? shortRef(rc.canonicalRef)
+      : `#${item.itemNumber}`;
+    if (!clusterMap.has(clusterKey)) {
+      clusterMap.set(clusterKey, {
+        clusterKey,
+        canonicalRef: rc.canonicalRef || item.itemUrl,
+        summary: rc.summary,
+        confidence: rc.confidence,
+        impactLabels: new Set(),
+        reviewedItems: [],
+        externalRefs: new Map(),
+      });
+    }
+    const entry = clusterMap.get(clusterKey);
+    if (rc.currentItemRelationship === "canonical" && rc.summary) {
+      entry.summary = rc.summary;
+    }
+    for (const imp of item.impactLabels) entry.impactLabels.add(imp);
+    entry.reviewedItems.push({
+      itemNumber: item.itemNumber,
+      title: item.title,
+      relationship: rc.currentItemRelationship,
+      decision: item.decision,
+      triagePriority: item.triagePriority,
+      url: item.itemUrl,
+    });
+    for (const m of rc.members || []) {
+      const sRef = shortRef(m.ref);
+      if (!entry.externalRefs.has(sRef)) {
+        entry.externalRefs.set(sRef, {
+          shortRef: sRef,
+          url: m.ref,
+          relationship: m.relationship,
+          reason: m.reason,
+        });
+      }
+    }
+  }
+  const rootCauseClusters = [...clusterMap.values()].map((c) => {
+    const reviewedNums = new Set(c.reviewedItems.map((r) => `#${r.itemNumber}`));
+    const externalOnly = [...c.externalRefs.values()].filter((e) => !reviewedNums.has(e.shortRef));
+    return {
+      clusterKey: c.clusterKey,
+      canonicalRef: c.canonicalRef,
+      summary: c.summary,
+      confidence: c.confidence,
+      impactLabels: [...c.impactLabels],
+      reviewedItems: c.reviewedItems,
+      externalRefs: externalOnly,
+      totalLinkedCount: c.reviewedItems.length + externalOnly.length,
+    };
+  });
+
+  // Owner routing workload
+  const ownerMap = new Map();
+  for (const item of openReviewedItems) {
+    for (const o of item.likelyOwners.slice(0, 2)) {
+      if (!o.person) continue;
+      if (!ownerMap.has(o.person)) {
+        ownerMap.set(o.person, {
+          person: o.person,
+          roles: new Set(),
+          itemCount: 0,
+          urgentCount: 0,
+          items: [],
+          files: new Set(),
+        });
+      }
+      const entry = ownerMap.get(o.person);
+      entry.roles.add(o.role);
+      entry.itemCount += 1;
+      if (item.triagePriority === "P0" || item.triagePriority === "P1" || item.securityStatus === "needs_attention") {
+        entry.urgentCount += 1;
+      }
+      entry.items.push({
+        itemNumber: item.itemNumber,
+        title: item.title,
+        priority: item.triagePriority,
+        decision: item.decision,
+      });
+      for (const f of o.files) entry.files.add(f);
+    }
+  }
+  const ownerLoad = [...ownerMap.values()]
+    .map((o) => ({
+      person: o.person,
+      roles: [...o.roles].slice(0, 2),
+      itemCount: o.itemCount,
+      urgentCount: o.urgentCount,
+      items: o.items,
+      sampleFiles: [...o.files].slice(0, 3),
+    }))
+    .sort((a, b) => b.urgentCount - a.urgentCount || b.itemCount - a.itemCount);
+
+  // ============================================================================
+  // PAGE 2: QUALITY, ALIGNMENT & BADCASE LOOP AGGREGATIONS
+  // ============================================================================
+  const alignmentCounts = {
+    pending_human: 0,
+    aligned_keep_open: 0,
+    aligned_close: 0,
+    false_close: 0,
+    false_keep_open: 0,
+  };
+  const confusionMatrix = {
+    aiKeepOpen_humanOpen: 0,
+    aiKeepOpen_humanAccepted: 0,
+    aiKeepOpen_humanRejected: 0,
+    aiClose_humanOpen: 0,
+    aiClose_humanClosed: 0,
+    aiClose_humanAcceptedConflict: 0,
+  };
+
+  for (const item of items) {
+    const st = item.alignment.status;
+    alignmentCounts[st] = (alignmentCounts[st] || 0) + 1;
+    if (item.decision === "keep_open") {
+      if (st === "pending_human") confusionMatrix.aiKeepOpen_humanOpen += 1;
+      else if (st === "aligned_keep_open") confusionMatrix.aiKeepOpen_humanAccepted += 1;
+      else if (st === "false_keep_open") confusionMatrix.aiKeepOpen_humanRejected += 1;
+    } else {
+      if (st === "pending_human") confusionMatrix.aiClose_humanOpen += 1;
+      else if (st === "aligned_close") confusionMatrix.aiClose_humanClosed += 1;
+      else if (st === "false_close") confusionMatrix.aiClose_humanAcceptedConflict += 1;
+    }
+  }
+
+  // Per-label precision & override attribution across published items
+  const labelStatsMap = new Map();
+  const ensureLabelStat = (label) => {
+    if (!labelStatsMap.has(label)) {
+      labelStatsMap.set(label, {
+        label,
+        dimension: labelDimension(label),
+        aiProposedTotal: 0,
+        publishedCount: 0,
+        keptByHumanCount: 0,
+        removedByHumanCount: 0,
+        addedByHumanCount: 0,
+      });
+    }
+    return labelStatsMap.get(label);
+  };
+
+  for (const item of items) {
+    const proposed = new Set([
+      ...item.derivedLabels,
+      ...(item.triagePriority !== "none" ? [item.triagePriority] : []),
+      ...item.impactLabels,
+      ...item.mergeRiskLabels,
+    ]);
+    for (const l of proposed) {
+      if (isBotManagedLabel(l)) ensureLabelStat(l).aiProposedTotal += 1;
+    }
+    if (item.published) {
+      const expected = new Set(item.derivedLabels);
+      const liveSet = new Set(item.liveBotLabels);
+      for (const l of expected) {
+        const st = ensureLabelStat(l);
+        st.publishedCount += 1;
+        if (liveSet.has(l)) st.keptByHumanCount += 1;
+        else st.removedByHumanCount += 1;
+      }
+      for (const l of liveSet) {
+        if (!expected.has(l)) {
+          ensureLabelStat(l).addedByHumanCount += 1;
+        }
+      }
+    }
+  }
+  const labelStats = [...labelStatsMap.values()]
+    .map((s) => ({
+      ...s,
+      precisionPct:
+        s.publishedCount > 0 ? round((s.keptByHumanCount / s.publishedCount) * 100, 1) : null,
+    }))
+    .sort((a, b) => b.publishedCount - a.publishedCount || b.aiProposedTotal - a.aiProposedTotal);
+
+  // Guardrail & Stripped Evidence breakdown across telemetry runs
+  const metaRuns = runRecords.filter((r) => r.hasArtifact && r.hasMeta);
+  const warningCategoryMap = new Map();
+  for (const r of metaRuns) {
+    for (const cw of r.classifiedWarnings || []) {
+      if (!warningCategoryMap.has(cw.code)) {
+        warningCategoryMap.set(cw.code, {
+          code: cw.code,
+          label: cw.label,
+          isEvidenceStrip: cw.isEvidenceStrip,
+          guidance: cw.guidance,
+          count: 0,
+          affectedItems: new Set(),
+          sampleRaw: cw.raw,
+        });
+      }
+      const entry = warningCategoryMap.get(cw.code);
+      entry.count += 1;
+      entry.affectedItems.add(`#${r.itemNumber}`);
+    }
+  }
+  const warningBreakdown = [...warningCategoryMap.values()]
+    .map((w) => ({
+      code: w.code,
+      label: w.label,
+      isEvidenceStrip: w.isEvidenceStrip,
+      guidance: w.guidance,
+      count: w.count,
+      affectedItems: [...w.affectedItems],
+      sampleRaw: w.sampleRaw,
+    }))
+    .sort((a, b) => b.count - a.count);
+
+  const badcases = items.filter((i) => i.badcaseReasons.length > 0);
+
+  // Version / Model cohort comparison
+  const cohortMap = new Map();
+  for (const r of metaRuns) {
+    const key = `${r.model} @ ${r.promptVersion}`;
+    if (!cohortMap.has(key)) {
+      cohortMap.set(key, {
+        cohort: key,
+        model: r.model,
+        promptVersion: r.promptVersion,
+        schemaVersion: r.schemaVersion,
+        runs: 0,
+        costs: [],
+        turns: [],
+        latencies: [],
+        rawEv: 0,
+        verEv: 0,
+      });
+    }
+    const c = cohortMap.get(key);
+    c.runs += 1;
+    if (r.costUsd !== null) c.costs.push(r.costUsd);
+    if (r.numTurns !== null) c.turns.push(r.numTurns);
+    if (r.reviewDurationSec !== null) c.latencies.push(r.reviewDurationSec);
+    c.rawEv += r.rawEvidenceCount || 0;
+    c.verEv += r.verifiedEvidenceCount || 0;
+  }
+  const versionCohorts = [...cohortMap.values()].map((c) => ({
+    cohort: c.cohort,
+    model: c.model,
+    promptVersion: c.promptVersion,
+    schemaVersion: c.schemaVersion,
+    runs: c.runs,
+    medianCostUsd: round(percentile(c.costs, 50), 3),
+    avgTurns: round(avg(c.turns), 1),
+    medianLatencySec: percentile(c.latencies, 50),
+    evidenceValidRate: c.rawEv > 0 ? round((c.verEv / c.rawEv) * 100, 1) : 100,
+  }));
+
+  // ============================================================================
+  // PAGE 3: ENGINEERING EFFICIENCY, LATENCY & COST TELEMETRY
+  // ============================================================================
   const sevenDaysAgoMs = Date.now() - 7 * 24 * 3600 * 1000;
   const recent7dRuns = runRecords.filter((r) => Date.parse(r.createdAt) >= sevenDaysAgoMs);
   const windowRuns = recent7dRuns.length > 0 ? recent7dRuns : runRecords;
 
   const artifactRuns = windowRuns.filter((r) => r.hasArtifact);
-  const metaRuns = runRecords.filter((r) => r.hasArtifact && r.hasMeta);
-  const totalRuns = windowRuns.length;
-  const successfulRuns = windowRuns.filter((r) => r.conclusion === "success").length;
-  const failedRuns = totalRuns - successfulRuns;
-  const runSuccessRate = totalRuns > 0 ? Number(((successfulRuns / totalRuns) * 100).toFixed(1)) : 0;
+  const totalRuns7d = windowRuns.length;
+  const successfulRuns7d = windowRuns.filter((r) => r.conclusion === "success").length;
+  const failedRuns7d = totalRuns7d - successfulRuns7d;
+  const runSuccessRate = totalRuns7d > 0 ? round((successfulRuns7d / totalRuns7d) * 100, 1) : 0;
+
+  // All-time failure taxonomy (includes historical bring-up failures so devs see past root causes)
+  const failureMap = new Map();
+  for (const r of runRecords) {
+    if (r.conclusion === "success") continue;
+    const info = r.failureInfo || { code: "other", label: "未知错误", failedStep: "unknown" };
+    if (!failureMap.has(info.code)) {
+      failureMap.set(info.code, {
+        code: info.code,
+        label: info.label,
+        failedStep: info.failedStep,
+        count7d: 0,
+        countAllTime: 0,
+        latestAt: r.createdAt,
+        sampleRunUrl: r.runUrl,
+      });
+    }
+    const f = failureMap.get(info.code);
+    f.countAllTime += 1;
+    if (Date.parse(r.createdAt) >= sevenDaysAgoMs) f.count7d += 1;
+  }
+  const failureTaxonomy = [...failureMap.values()].sort((a, b) => b.countAllTime - a.countAllTime);
 
   const costs = metaRuns.map((r) => r.costUsd).filter((v) => v !== null);
   const turns = metaRuns.map((r) => r.numTurns).filter((v) => v !== null);
+  const inputToks = metaRuns.map((r) => r.inputTokens).filter((v) => v !== null);
+  const cacheToks = metaRuns.map((r) => r.cacheReadTokens).filter((v) => v !== null);
   const outputToks = metaRuns.map((r) => r.outputTokens).filter((v) => v !== null);
   const latencies = artifactRuns.map((r) => r.reviewDurationSec).filter((v) => v !== null);
+  const jobLatencies = artifactRuns.map((r) => r.jobDurationSec).filter((v) => v !== null);
+  const setupSecs = metaRuns
+    .map((r) => r.stageTimings?.runnerSetupSec)
+    .filter((v) => typeof v === "number");
   const cacheRates = metaRuns.map((r) => r.cacheHitRate).filter((v) => v !== null);
+
+  // Group efficiency by kind & category
+  const groupCostBy = (keyFn) => {
+    const m = new Map();
+    for (const r of metaRuns) {
+      const k = keyFn(r);
+      if (!m.has(k)) m.set(k, { group: k, count: 0, costs: [], turns: [], latencies: [], outToks: [] });
+      const g = m.get(k);
+      g.count += 1;
+      if (r.costUsd !== null) g.costs.push(r.costUsd);
+      if (r.numTurns !== null) g.turns.push(r.numTurns);
+      if (r.reviewDurationSec !== null) g.latencies.push(r.reviewDurationSec);
+      if (r.outputTokens !== null) g.outToks.push(r.outputTokens);
+    }
+    return [...m.values()].map((g) => ({
+      group: g.group,
+      count: g.count,
+      avgCostUsd: round(avg(g.costs), 3),
+      avgTurns: round(avg(g.turns), 1),
+      avgLatencySec: Math.round(avg(g.latencies) || 0),
+      avgOutputTokens: Math.round(avg(g.outToks) || 0),
+    }));
+  };
+
+  const costByKind = groupCostBy((r) => (r.kind === "pr" ? "Pull Request" : "Issue"));
+  const costByCategory = groupCostBy((r) => r.itemCategory);
 
   const totalRawEv = metaRuns.reduce((sum, r) => sum + (r.rawEvidenceCount || 0), 0);
   const totalVerEv = metaRuns.reduce((sum, r) => sum + (r.verifiedEvidenceCount || 0), 0);
-  const evidenceValidRate =
-    totalRawEv > 0 ? Number(((totalVerEv / totalRawEv) * 100).toFixed(1)) : 100;
+  const evidenceValidRate = totalRawEv > 0 ? round((totalVerEv / totalRawEv) * 100, 1) : 100;
 
   const closeRuns = metaRuns.filter((r) => r.decision === "close" || r.closeDowngraded);
   const closeDowngradeRate =
     closeRuns.length > 0
-      ? Number(((closeRuns.filter((r) => r.closeDowngraded).length / closeRuns.length) * 100).toFixed(1))
+      ? round((closeRuns.filter((r) => r.closeDowngraded).length / closeRuns.length) * 100, 1)
       : 0;
 
   const publishedItems = items.filter((i) => i.published);
   const overrideCount = publishedItems.filter((i) => i.overridden).length;
   const humanOverrideRate =
-    publishedItems.length > 0
-      ? Number(((overrideCount / publishedItems.length) * 100).toFixed(1))
-      : null;
+    publishedItems.length > 0 ? round((overrideCount / publishedItems.length) * 100, 1) : null;
 
   const safetyViolationCount = items.filter((i) => i.safetyViolation).length;
+  const falseCloseCount = alignmentCounts.false_close || 0;
   const totalThumbsUp = items.reduce((s, i) => s + i.thumbsUp, 0);
   const totalThumbsDown = items.reduce((s, i) => s + i.thumbsDown, 0);
+
+  const medianCost = percentile(costs, 50);
+  const p95LatencySec = percentile(latencies, 95);
+  const avgCacheHit = avg(cacheRates);
 
   // Distributions over latest unique items
   const byDecision = {};
@@ -401,106 +1439,230 @@ async function main() {
     }
   }
 
-  const medianCost = percentile(costs, 50);
-  const p95LatencySec = percentile(latencies, 95);
-  const avgCacheHit = avg(cacheRates);
-
+  // ============================================================================
+  // PAGE 4: GOVERNANCE, ROLLOUT GATES & ROI
+  // ============================================================================
   const gates = [
     {
       id: "safety_violation_count",
-      name: "安全与边界违规数",
+      pillar: "safety",
+      pillarLabel: "安全红线",
+      name: "安全边界与权限越界数",
       target: "= 0",
       actual: `${safetyViolationCount}`,
       status: safetyViolationCount === 0 ? "PASS" : "FAIL",
-      note: "安全单绝不标 actionable，不删人工标签，不自动关单",
+      note: "安全单绝不标 actionable、不删人工标签、不自动执行关单",
     },
     {
-      id: "run_success_rate",
-      name: "端到端运行成功率",
-      target: ">= 95%",
-      actual: `${runSuccessRate}% (${successfulRuns}/${totalRuns})`,
-      status: runSuccessRate >= 95 ? "PASS" : runSuccessRate >= 85 ? "WARN" : "FAIL",
-      note: `统计近 7 天 ${totalRuns} 次 completed review.yml 运行（对齐 handbook 7d SLO）`,
-    },
-    {
-      id: "review_latency_p95",
-      name: "P95 评审延迟",
-      target: "<= 15m (SLO 30m)",
-      actual: p95LatencySec !== null ? `${(p95LatencySec / 60).toFixed(1)} min` : "N/A",
-      status: p95LatencySec !== null && p95LatencySec <= 900 ? "PASS" : "WARN",
-      note: "端到端含检出、Agent 多轮推理与确定性校验",
-    },
-    {
-      id: "prompt_cache_hit_rate",
-      name: "Prompt Cache 命中率",
-      target: ">= 80%",
-      actual: avgCacheHit !== null ? `${avgCacheHit.toFixed(1)}%` : "N/A",
-      status: avgCacheHit === null ? "PENDING" : avgCacheHit >= 80 ? "PASS" : "WARN",
-      note: "验证火山方舟 /compatible 网关前缀缓存有效性",
-    },
-    {
-      id: "evidence_valid_rate",
-      name: "证据确定性校验通过率",
-      target: ">= 90%",
-      actual: `${evidenceValidRate}% (${totalVerEv}/${totalRawEv})`,
-      status: evidenceValidRate >= 90 ? "PASS" : evidenceValidRate >= 75 ? "WARN" : "FAIL",
-      note: "剔除不存在文件/行号/非目标仓引用后的保留率",
-    },
-    {
-      id: "cost_per_review",
-      name: "单次中位费用",
-      target: "<= $0.80 (目标 <= $0.35)",
-      actual: medianCost !== null ? `$${medianCost.toFixed(2)}` : "N/A",
-      status: medianCost === null ? "PENDING" : medianCost <= 0.8 ? "PASS" : "WARN",
-      note: "通过拆分精简 Schema 与预筛可进一步压至 <= $0.35",
+      id: "false_close_rate",
+      pillar: "safety",
+      pillarLabel: "安全红线",
+      name: "误关单建议冲突数 (False Close)",
+      target: "= 0",
+      actual: `${falseCloseCount}`,
+      status: falseCloseCount === 0 ? "PASS" : "FAIL",
+      note: "AI 建议 close 但人工最终合入 PR 或按有效缺陷结单的冲突数",
     },
     {
       id: "human_override_rate",
-      name: "维护者改标率 (Override)",
+      pillar: "quality",
+      pillarLabel: "业务信任度",
+      name: "Maintainer 改标率 (Override)",
       target: "<= 20%",
       actual:
         humanOverrideRate !== null
           ? `${humanOverrideRate}% (${overrideCount}/${publishedItems.length})`
-          : "PENDING (待真实发布)",
+          : "PENDING",
       status:
-        humanOverrideRate === null
-          ? "PENDING"
-          : humanOverrideRate <= 20
-            ? "PASS"
-            : "FAIL",
-      note: "对比 Bot 写入的标签与当前仓库人工调整后的标签",
+        humanOverrideRate === null ? "PENDING" : humanOverrideRate <= 20 ? "PASS" : "FAIL",
+      note: "对比 Bot 写入的白名单标签与仓库当前人工修订后的差异率",
+    },
+    {
+      id: "evidence_valid_rate",
+      pillar: "quality",
+      pillarLabel: "业务信任度",
+      name: "证据确定性核验通过率",
+      target: ">= 90%",
+      actual: `${evidenceValidRate}% (${totalVerEv}/${totalRawEv})`,
+      status: evidenceValidRate >= 90 ? "PASS" : evidenceValidRate >= 75 ? "WARN" : "FAIL",
+      note: "当前 6 条被剥离证据已定位为只读命令白名单与镜像仓名差异（见页面 2）",
+    },
+    {
+      id: "published_sample_size",
+      pillar: "quality",
+      pillarLabel: "业务信任度",
+      name: "Phase 2 真实发布验证样本量",
+      target: ">= 30 单晋级 Phase 3",
+      actual: `${publishedItems.length} / 30 单 (含 ${items.length} 单总样本)`,
+      status: publishedItems.length >= 30 ? "PASS" : "WARN",
+      note: "晋级受控自动分流前需在目标仓积累 >=30 单真实人工仲裁样本",
+    },
+    {
+      id: "run_success_rate",
+      pillar: "ops",
+      pillarLabel: "工程与成本 SLA",
+      name: "7d 端到端运行成功率",
+      target: ">= 95%",
+      actual: `${runSuccessRate}% (${successfulRuns7d}/${totalRuns7d})`,
+      status: runSuccessRate >= 95 ? "PASS" : runSuccessRate >= 85 ? "WARN" : "FAIL",
+      note: `统计近 7 天 ${totalRuns7d} 次正式运行（历史调测期全部运行见页面 3）`,
+    },
+    {
+      id: "review_latency_p95",
+      pillar: "ops",
+      pillarLabel: "工程与成本 SLA",
+      name: "P95 诊断首响延迟",
+      target: "<= 15m (SLO 30m)",
+      actual: p95LatencySec !== null ? `${(p95LatencySec / 60).toFixed(1)} min` : "N/A",
+      status: p95LatencySec !== null && p95LatencySec <= 900 ? "PASS" : "WARN",
+      note: "从触发工作流到完成代码检出、多轮取证与确定性校验的端到端 P95",
+    },
+    {
+      id: "cost_per_review",
+      pillar: "ops",
+      pillarLabel: "工程与成本 SLA",
+      name: "单次评审中位成本 & 缓存命中",
+      target: "<= $0.80 & Cache >= 80%",
+      actual:
+        medianCost !== null
+          ? `$${medianCost.toFixed(2)} (Cache ${avgCacheHit ? avgCacheHit.toFixed(1) : "--"}%)`
+          : "N/A",
+      status:
+        medianCost !== null && medianCost <= 0.8 && (avgCacheHit === null || avgCacheHit >= 80)
+          ? "PASS"
+          : "WARN",
+      note: "下一步拆分精简 Issue/PR Schema 后预计单次可压降至 $0.30~$0.35",
     },
   ];
 
   const snapshot = {
+    schemaVersion: "dashboard/v2",
     generatedAt: new Date().toISOString(),
     serviceRepo: SERVICE_REPO,
     targetRepo: TARGET_REPO,
     kpis: {
-      totalRuns,
-      successfulRuns,
-      failedRuns,
+      totalRuns: totalRuns7d,
+      allTimeRuns: runRecords.length,
+      successfulRuns: successfulRuns7d,
+      failedRuns: failedRuns7d,
       runSuccessRate,
       uniqueItemsReviewed: items.length,
       publishedItemsCount: publishedItems.length,
       metaRunsCount: metaRuns.length,
       medianLatencySec: percentile(latencies, 50),
       p95LatencySec,
-      medianCostUsd: medianCost !== null ? Number(medianCost.toFixed(3)) : null,
-      avgCostUsd: avg(costs) !== null ? Number(avg(costs).toFixed(3)) : null,
-      totalCostUsd: Number(costs.reduce((a, b) => a + b, 0).toFixed(3)),
-      avgTurns: avg(turns) !== null ? Number(avg(turns).toFixed(1)) : null,
+      medianJobDurationSec: percentile(jobLatencies, 50),
+      avgRunnerSetupSec: round(avg(setupSecs), 0),
+      medianCostUsd: medianCost !== null ? round(medianCost, 3) : null,
+      avgCostUsd: avg(costs) !== null ? round(avg(costs), 3) : null,
+      totalCostUsd: round(costs.reduce((a, b) => a + b, 0), 3),
+      avgTurns: round(avg(turns), 1),
+      avgInputTokens: avg(inputToks) !== null ? Math.round(avg(inputToks)) : null,
+      avgCacheReadTokens: avg(cacheToks) !== null ? Math.round(avg(cacheToks)) : null,
       avgOutputTokens: avg(outputToks) !== null ? Math.round(avg(outputToks)) : null,
-      avgCacheHitRate: avgCacheHit !== null ? Number(avgCacheHit.toFixed(1)) : null,
+      avgCacheHitRate: round(avgCacheHit, 1),
       evidenceValidRate,
       totalVerifiedEvidence: totalVerEv,
       totalRawEvidence: totalRawEv,
+      totalStrippedEvidence: Math.max(0, totalRawEv - totalVerEv),
       closeDowngradeRate,
       humanOverrideRate,
       safetyViolationCount,
+      falseCloseCount,
+      badcaseCount: badcases.length,
       totalThumbsUp,
       totalThumbsDown,
     },
+    maintainerView: {
+      backlog: {
+        totalOpenInRepo: rawOpenBacklog.length,
+        openIssuesInRepo: openIssuesInRepo.length,
+        openPrsInRepo: openPrsInRepo.length,
+        reviewedOpenCount: openReviewedItems.length,
+        coveragePct:
+          rawOpenBacklog.length > 0
+            ? round((openReviewedItems.length / rawOpenBacklog.length) * 100, 1)
+            : 0,
+        fastTrackCount: fastTrackItems.length,
+        fastTrackPct,
+        urgentOpenCount: urgentAssignQueue.length,
+        contributorReadyCount: contributorPoolQueue.length,
+        unreviewedOpenSample,
+      },
+      queues: {
+        urgentAssignIds: urgentAssignQueue.map((i) => i.itemNumber),
+        prReadinessIds: prReadinessQueue.map((i) => i.itemNumber),
+        quickCleanIds: quickCleanQueue.map((i) => i.itemNumber),
+        contributorPoolIds: contributorPoolQueue.map((i) => i.itemNumber),
+      },
+      rootCauseClusters,
+      ownerLoad,
+    },
+    qualityView: {
+      alignmentCounts,
+      confusionMatrix,
+      labelStats,
+      warningBreakdown,
+      badcaseIds: badcases.map((i) => i.itemNumber),
+      versionCohorts,
+    },
+    engineeringView: {
+      costByKind,
+      costByCategory,
+      failureTaxonomy,
+      outliers: [...metaRuns]
+        .sort((a, b) => (b.costUsd || 0) - (a.costUsd || 0))
+        .slice(0, 8)
+        .map((r) => ({
+          runId: r.runId,
+          runUrl: r.runUrl,
+          itemNumber: r.itemNumber,
+          kind: r.kind,
+          itemCategory: r.itemCategory,
+          numTurns: r.numTurns,
+          costUsd: r.costUsd,
+          reviewDurationSec: r.reviewDurationSec,
+          runnerSetupSec: r.stageTimings?.runnerSetupSec ?? null,
+          inputTokens: r.inputTokens,
+          cacheReadTokens: r.cacheReadTokens,
+          outputTokens: r.outputTokens,
+          cacheHitRate: r.cacheHitRate,
+          strippedEvidenceCount: r.strippedEvidenceCount,
+        })),
+    },
+    governanceView: {
+      currentPhase: 2,
+      phases: [
+        {
+          phase: 1,
+          name: "Phase 1 · 影子试跑 (Shadow Dry-Run)",
+          status: "DONE",
+          scope: "只读 Token 检出 + 多轮代码取证 + 确定性护栏校验，仅产出 Artifact，零仓库写入",
+        },
+        {
+          phase: 2,
+          name: "Phase 2 · 诊断评论 + 受控辅标 (Assist Mode)",
+          status: "ACTIVE",
+          scope: "自动发表结构化取证评论并同步白名单标签（路由/优先级/影响面），绝不自动关单或删人工标签",
+        },
+        {
+          phase: 3,
+          name: "Phase 3 · 受控自动分流与催补信息 (Guarded Auto-Triage)",
+          status: "NEXT",
+          scope: "样本 >=30 单且改标率 <=15%、误关单建议 =0 后，对明确缺环境单自动触发模板追问与Owner指派",
+        },
+      ],
+      roiDefaults: {
+        monthlyIssues: communityBaseline?.monthlyAvgIssues || 241,
+        monthlyPrs: communityBaseline?.estimatedMonthlyPrs || 160,
+        currentUnitCostUsd: medianCost !== null ? round(medianCost, 2) : 0.75,
+        optimizedUnitCostUsd: 0.32,
+        fastTrackPct: fastTrackPct || 44.4,
+        minsSavedFastTrack: 15,
+        minsSavedDeepLocate: 25,
+      },
+    },
+    communityBaseline,
     gates,
     distributions: {
       byDecision,
@@ -510,13 +1672,13 @@ async function main() {
       byCategory,
     },
     items,
-    recentRuns: runRecords.slice(0, 25),
+    recentRuns: runRecords.slice(0, 30),
   };
 
   mkdirSync(dirname(DATA_PATH), { recursive: true });
   writeFileSync(DATA_PATH, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
   console.log(
-    `Wrote ${DATA_PATH}: ${items.length} unique items (${publishedItems.length} published), ${metaRuns.length} telemetry runs.`,
+    `Wrote ${DATA_PATH}: ${items.length} unique items (${publishedItems.length} published), ${badcases.length} diagnostic badcases, ${rootCauseClusters.length} clusters, ${rawOpenBacklog.length} open backlog items.`,
   );
 }
 

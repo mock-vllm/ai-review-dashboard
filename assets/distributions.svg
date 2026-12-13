@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="340" viewBox="0 0 1120 340" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
   <rect width="1120" height="340" rx="16" fill="#0d1117"/>
   <rect x="14" y="14" width="530" height="312" rx="12" fill="#161b22" stroke="#30363d"/>
-  <text x="28" y="42" fill="#f0f6fc" font-size="15" font-weight="700">分流路由 &amp; 影响面标签分布</text>
+  <text x="28" y="42" fill="#f0f6fc" font-size="15" font-weight="700">分诊路由 &amp; 影响面分布</text>
   
     <text x="24" y="77" fill="#c9d1d9" font-size="12">impact:accuracy</text>
     <rect x="235" y="64" width="230" height="16" rx="4" fill="#21262d"/>
@@ -40,8 +40,8 @@
     <rect x="235" y="288" width="77" height="16" rx="4" fill="#a78bfa"/>
     <text x="320" y="301" fill="#f0f6fc" font-size="12" font-weight="600">1</text>
 
-  <rect x="560" y="14" width="546" height="312" rx="12" fill="#161b22" stroke="#30363d"/>
-  <text x="580" y="42" fill="#f0f6fc" font-size="15" font-weight="700">单条评审成本 ($USD) 与轮次对比</text>
+  <rect x="562" y="14" width="544" height="312" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="580" y="42" fill="#f0f6fc" font-size="15" font-weight="700">单次评审成本与多轮探索趋势 (USD / Turns)</text>
   
     <text x="580" y="78" fill="#c9d1d9" font-size="12" font-weight="600"># 71</text>
     <rect x="655" y="64" width="240" height="18" rx="4" fill="#21262d"/>
