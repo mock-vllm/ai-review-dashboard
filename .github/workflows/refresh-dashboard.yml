@@ -9,7 +9,7 @@ on:
       max_runs:
         description: "Max recent ai-review runs to inspect"
         required: false
-        default: "40"
+        default: "80"
         type: string
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
           DASHBOARD_TOKEN: ${{ secrets.DASHBOARD_TOKEN }}
           SERVICE_REPO: ${{ vars.SERVICE_REPO || 'mock-vllm/ai-review-service' }}
           TARGET_REPO: ${{ vars.TARGET_REPO || 'mock-vllm/mock-vllm-ascend' }}
-          MAX_RUNS: ${{ inputs.max_runs || '40' }}
+          MAX_RUNS: ${{ inputs.max_runs || '80' }}
         run: |
           if [ -z "$DASHBOARD_TOKEN" ]; then
             echo "::error::Missing secret DASHBOARD_TOKEN (needs read-only Actions on ai-review-service and Issues on mock-vllm-ascend)."

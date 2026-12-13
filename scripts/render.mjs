@@ -1240,10 +1240,12 @@ function renderWebHtml(data) {
         <div class="role-banner-left">
           <span class="badge badge-purple">AI Review 算法与规则研发视角</span>
           <div class="role-banner-desc">
-            <strong>聚焦模型准确性闭环：</strong>追踪「AI 建议 vs 人工最终结单」冲突矩阵、逐标签人工改标归因、确定性校验器剥离的幻觉/命令错误及具体修复处方。
+            <strong>聚焦模型准确性闭环：</strong>追踪业务 Maintainer 表情验收准确率（👍/👀/👎）、「AI 建议 vs 人工最终结单」冲突矩阵、逐标签改标归因及确定性护栏剥离处方。
           </div>
         </div>
       </div>
+
+      <div class="panel" id="q-eval-scorecard"></div>
 
       <div class="kpi-grid" id="q-kpis"></div>
 
@@ -1423,7 +1425,8 @@ function renderWebHtml(data) {
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
         <div class="drawer-mode-switch">
           <button class="mode-btn active" data-drmode="maintainer">👩‍⚖️ Maintainer 处置视角</button>
-          <button class="mode-btn" data-drmode="developer">🛠️ Developer 模型诊断视角</button>
+          <button class="mode-btn" data-drmode="comment">💬 AI 完整评论原文</button>
+          <button class="mode-btn" data-drmode="developer">🛠️ Developer 诊断视角</button>
         </div>
         <div id="dr-ext-links" style="display:flex;gap:6px;margin-top:10px;"></div>
       </div>
@@ -1814,6 +1817,16 @@ function renderWebHtml(data) {
           const pubBadge = item.published
             ? '<span class="badge badge-good">已回写社区评论+标签</span>'
             : '<span class="badge badge-neutral">Phase 1 影子试跑</span>';
+          const evalBadge =
+            item.evalVerdict === "accurate"
+              ? '<span class="badge badge-good">👍 业务评: 准确</span>'
+              : item.evalVerdict === "partial"
+                ? '<span class="badge badge-warn">👀 业务评: 部分准确</span>'
+                : item.evalVerdict === "inaccurate"
+                  ? '<span class="badge badge-danger">👎 业务评: 不准确</span>'
+                  : item.botCommentUrl
+                    ? \`<a class="btn btn-xs" href="\${esc(item.botCommentUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="在 GitHub AI 评论点 👍 / 👀 / 👎 打分">去评论打分 ↗</a>\`
+                    : "";
 
           return \`
           <div class="triage-card" onclick="window._openItem(\${item.itemNumber}, 'maintainer')">
@@ -1825,6 +1838,7 @@ function renderWebHtml(data) {
                 <span class="triage-title">\${esc(item.title)}</span>
               </div>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                \${evalBadge}
                 \${pubBadge}
                 <a class="btn btn-xs" href="\${esc(item.itemUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">GitHub ↗</a>
               </div>
@@ -1851,6 +1865,48 @@ function renderWebHtml(data) {
       const k = DATA.kpis;
       const qv = DATA.qualityView || {};
       const cm = qv.confusionMatrix || {};
+      const es = qv.evalScorecard || {
+        publishedTotal: k.publishedItemsCount || 0,
+        ratedCount: 0,
+        unratedPublishedCount: k.publishedItemsCount || 0,
+        accurateCount: 0,
+        partialCount: 0,
+        inaccurateCount: 0,
+        strictAccuracyPct: null,
+        usableAccuracyPct: null,
+      };
+
+      document.getElementById("q-eval-scorecard").innerHTML = \`
+        <div class="panel-header" style="margin-bottom:12px;">
+          <div>
+            <h3 class="panel-title">🎯 业务 Maintainer 验收准确率计分板 (GitHub 评论原生表情打分)</h3>
+            <p class="panel-sub">业务同学直接在 mock-vllm-ascend 的 AI 评论左下角点击表情即可打分：<strong>👍 准确可用 (1.0)</strong> · <strong>👀 部分准确/局部微调 (0.5)</strong> · <strong>👎 不准确 (0.0，可回复错因)</strong>，每 4 小时自动汇总</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-good">👍 准确可用: \${es.accurateCount}</span>
+            <span class="badge badge-warn">👀 部分准确: \${es.partialCount}</span>
+            <span class="badge badge-danger">👎 不准确: \${es.inaccurateCount}</span>
+            <span class="badge badge-neutral">⏳ 待打分: \${es.unratedPublishedCount} / \${es.publishedTotal}</span>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
+          <div class="roi-box">
+            <div style="font-size:12px;color:var(--text-muted);">综合分诊可用率 ((👍 + 0.5×👀) / 已评)</div>
+            <div class="big" style="color:var(--good);">\${es.usableAccuracyPct !== null ? es.usableAccuracyPct + "%" : "待业务打分"}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">目标达标线 >= 80%</div>
+          </div>
+          <div class="roi-box">
+            <div style="font-size:12px;color:var(--text-muted);">严格完全准确率 (👍 / 已评)</div>
+            <div class="big" style="color:var(--accent);">\${es.strictAccuracyPct !== null ? es.strictAccuracyPct + "%" : "待业务打分"}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">分流方向、标签与代码定位均无需微调</div>
+          </div>
+          <div class="roi-box">
+            <div style="font-size:12px;color:var(--text-muted);">当前验收覆盖进度</div>
+            <div class="big">\${es.ratedCount} / \${es.publishedTotal} <span style="font-size:13px;font-weight:600;">单已评</span></div>
+            <div style="font-size:11.5px;color:var(--text-muted);">涵盖量化、ACLGraph、分布式PD、模型适配、RFC</div>
+          </div>
+        </div>
+      \`;
 
       const qKpis = [
         {
@@ -2594,6 +2650,18 @@ function renderWebHtml(data) {
             </ul>
           </div>\` : ""}
         \`;
+      } else if (state.drawerMode === "comment") {
+        body.innerHTML = \`
+          <div class="drawer-sec">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <h4 style="margin:0;">💬 已回写至仓库的 AI 评论全文</h4>
+              \${item.botCommentUrl ? \`<a class="btn btn-primary btn-xs" href="\${esc(item.botCommentUrl)}" target="_blank" rel="noopener">去 GitHub 评论点 👍 / 👀 / 👎 打分 ↗</a>\` : ""}
+            </div>
+            \${item.botCommentBody
+              ? \`<pre style="white-space:pre-wrap;word-break:break-word;padding:14px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:12.5px;line-height:1.6;margin:0;">\${esc(item.botCommentBody)}</pre>\`
+              : '<div style="color:var(--text-muted);padding:14px;">该单为 Phase 1 影子试跑产物，未向仓库写入公开评论。</div>'}
+          </div>
+        \`;
       } else {
         // Developer Diagnostics Mode
         body.innerHTML = \`
@@ -2662,7 +2730,8 @@ function renderWebHtml(data) {
       const headers = [
         "itemNumber", "kind", "title", "triagePriority", "decision", "closeReason",
         "recommendedAction", "likelyOwner", "impactLabels", "verifiedEvidence",
-        "rawEvidence", "published", "overridden", "costUsd", "numTurns", "reviewDurationSec", "itemUrl"
+        "rawEvidence", "published", "evalVerdict", "thumbsUp", "partialVotes", "thumbsDown",
+        "overridden", "costUsd", "numTurns", "reviewDurationSec", "itemUrl", "botCommentUrl"
       ];
       const rows = (DATA.items || []).map((i) => [
         i.itemNumber,
@@ -2677,11 +2746,16 @@ function renderWebHtml(data) {
         i.verifiedEvidenceCount,
         i.rawEvidenceCount,
         i.published,
+        i.evalVerdict || "unrated",
+        i.thumbsUp ?? 0,
+        i.partialVotes ?? 0,
+        i.thumbsDown ?? 0,
         i.overridden,
         i.costUsd ?? "",
         i.numTurns ?? "",
         i.reviewDurationSec ?? "",
         i.itemUrl,
+        i.botCommentUrl || "",
       ]);
       const csv =
         "\uFEFF" +

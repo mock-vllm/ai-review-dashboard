@@ -28,7 +28,7 @@ const BASELINE_PATH = join(ROOT, "data", "community-baseline.json");
 
 const SERVICE_REPO = process.env.SERVICE_REPO || "mock-vllm/ai-review-service";
 const TARGET_REPO = process.env.TARGET_REPO || "mock-vllm/mock-vllm-ascend";
-const MAX_RUNS = Math.max(5, Number(process.env.MAX_RUNS || "40"));
+const MAX_RUNS = Math.max(5, Number(process.env.MAX_RUNS || "80"));
 
 function resolveToken() {
   const fromEnv =
@@ -213,7 +213,7 @@ function classifyWarning(warningText) {
   };
 }
 
-function classifyFailedJob(conclusion, steps = []) {
+function classifyFailedJob(conclusion, steps = [], jobDurationSec = null) {
   if (conclusion === "cancelled") {
     return {
       code: "cancelled",
@@ -225,10 +225,14 @@ function classifyFailedJob(conclusion, steps = []) {
     (s) => s.conclusion === "failure" || s.conclusion === "timed_out",
   );
   const stepName = failedStepObj?.name || "unknown";
-  if (/timeout/i.test(conclusion) || failedStepObj?.conclusion === "timed_out") {
+  if (
+    /timeout/i.test(conclusion) ||
+    failedStepObj?.conclusion === "timed_out" ||
+    (typeof jobDurationSec === "number" && jobDurationSec >= 1450)
+  ) {
     return {
       code: "timeout",
-      label: "Agent 推理或任务超时",
+      label: "高并发长尾探索触及 25m 软超时",
       failedStep: stepName,
     };
   }
@@ -398,10 +402,27 @@ async function fetchTargetItemState(repo, itemNumber) {
       url: issue.html_url || `https://github.com/${repo}/issues/${itemNumber}`,
       currentLabels: (issue.labels || []).map((l) => l.name).filter(Boolean),
       botCommentUrl: botComment?.html_url || null,
+      botCommentBody: typeof botComment?.body === "string"
+        ? botComment.body.replace(/<!--[\s\S]*?-->/g, "").trim()
+        : null,
       botCommentCreatedAt: botComment?.created_at || null,
       botCommentUpdatedAt: botComment?.updated_at || botComment?.created_at || null,
-      thumbsUp: Number(botComment?.reactions?.["+1"] || 0) + Number(botComment?.reactions?.heart || 0),
-      thumbsDown: Number(botComment?.reactions?.["-1"] || 0) + Number(botComment?.reactions?.confused || 0),
+      reactions: {
+        plusOne: Number(botComment?.reactions?.["+1"] || 0),
+        minusOne: Number(botComment?.reactions?.["-1"] || 0),
+        eyes: Number(botComment?.reactions?.eyes || 0),
+        confused: Number(botComment?.reactions?.confused || 0),
+        heart: Number(botComment?.reactions?.heart || 0),
+        rocket: Number(botComment?.reactions?.rocket || 0),
+      },
+      thumbsUp:
+        Number(botComment?.reactions?.["+1"] || 0) +
+        Number(botComment?.reactions?.heart || 0) +
+        Number(botComment?.reactions?.rocket || 0),
+      thumbsDown: Number(botComment?.reactions?.["-1"] || 0),
+      partialVotes:
+        Number(botComment?.reactions?.eyes || 0) +
+        Number(botComment?.reactions?.confused || 0),
     };
   } catch (err) {
     return {
@@ -418,10 +439,13 @@ async function fetchTargetItemState(repo, itemNumber) {
       url: `https://github.com/${repo}/issues/${itemNumber}`,
       currentLabels: [],
       botCommentUrl: null,
+      botCommentBody: null,
       botCommentCreatedAt: null,
       botCommentUpdatedAt: null,
+      reactions: { plusOne: 0, minusOne: 0, eyes: 0, confused: 0, heart: 0, rocket: 0 },
       thumbsUp: 0,
       thumbsDown: 0,
+      partialVotes: 0,
     };
   }
 }
@@ -675,10 +699,11 @@ async function main() {
     if (!extracted) {
       const failureInfo =
         run.conclusion !== "success"
-          ? classifyFailedJob(run.conclusion || "failure", jobBreakdown?.steps || [])
+          ? classifyFailedJob(run.conclusion || "failure", jobBreakdown?.steps || [], jobDurationSec)
           : null;
       runRecords.push({
         runId: run.id,
+        headSha: run.head_sha || null,
         runUrl: run.html_url,
         createdAt: run.created_at,
         conclusion: run.conclusion || "unknown",
@@ -782,6 +807,7 @@ async function main() {
 
     runRecords.push({
       runId: run.id,
+      headSha: run.head_sha || null,
       runUrl: run.html_url,
       createdAt: run.created_at,
       conclusion: run.conclusion,
@@ -927,11 +953,22 @@ async function main() {
       liveBotLabels,
       published,
       botCommentUrl: live.botCommentUrl,
+      botCommentBody: live.botCommentBody,
       botCommentCreatedAt: live.botCommentCreatedAt,
       botCommentUpdatedAt: live.botCommentUpdatedAt,
       ttftMinutes,
+      reactions: live.reactions,
       thumbsUp: live.thumbsUp,
       thumbsDown: live.thumbsDown,
+      partialVotes: live.partialVotes,
+      evalVerdict:
+        live.thumbsDown > 0 && live.thumbsDown >= live.thumbsUp
+          ? "inaccurate"
+          : live.thumbsUp > 0 && live.partialVotes === 0 && live.thumbsDown === 0
+            ? "accurate"
+            : live.partialVotes > 0 || (live.thumbsUp > 0 && live.thumbsDown > 0)
+              ? "partial"
+              : "unrated",
       overridden,
       overrideDetail,
       safetyViolation: securityActionableViolation,
@@ -1287,6 +1324,27 @@ async function main() {
 
   const badcases = items.filter((i) => i.badcaseReasons.length > 0);
 
+  // Maintainer Reaction-Based Accuracy Scorecard (👍 = 1.0, 👀/😕 = 0.5, 👎 = 0.0)
+  const evalAccurateCount = items.filter((i) => i.evalVerdict === "accurate").length;
+  const evalPartialCount = items.filter((i) => i.evalVerdict === "partial").length;
+  const evalInaccurateCount = items.filter((i) => i.evalVerdict === "inaccurate").length;
+  const evalRatedCount = evalAccurateCount + evalPartialCount + evalInaccurateCount;
+  const evalUnratedCount = items.filter((i) => i.published && i.evalVerdict === "unrated").length;
+  const evalScorecard = {
+    publishedTotal: items.filter((i) => i.published).length,
+    ratedCount: evalRatedCount,
+    unratedPublishedCount: evalUnratedCount,
+    accurateCount: evalAccurateCount,
+    partialCount: evalPartialCount,
+    inaccurateCount: evalInaccurateCount,
+    strictAccuracyPct:
+      evalRatedCount > 0 ? round((evalAccurateCount / evalRatedCount) * 100, 1) : null,
+    usableAccuracyPct:
+      evalRatedCount > 0
+        ? round(((evalAccurateCount + 0.5 * evalPartialCount) / evalRatedCount) * 100, 1)
+        : null,
+  };
+
   // Version / Model cohort comparison
   const cohortMap = new Map();
   for (const r of metaRuns) {
@@ -1329,8 +1387,18 @@ async function main() {
   // PAGE 3: ENGINEERING EFFICIENCY, LATENCY & COST TELEMETRY
   // ============================================================================
   const sevenDaysAgoMs = Date.now() - 7 * 24 * 3600 * 1000;
-  const recent7dRuns = runRecords.filter((r) => Date.parse(r.createdAt) >= sevenDaysAgoMs);
-  const windowRuns = recent7dRuns.length > 0 ? recent7dRuns : runRecords;
+  const nonCancelledRuns = runRecords.filter((r) => r.conclusion !== "cancelled");
+  const latestHeadSha = nonCancelledRuns[0]?.headSha || null;
+  const currentReleaseRuns = latestHeadSha
+    ? nonCancelledRuns.filter((r) => r.headSha === latestHeadSha)
+    : [];
+  const recent7dRuns = nonCancelledRuns.filter((r) => Date.parse(r.createdAt) >= sevenDaysAgoMs);
+  const windowRuns =
+    currentReleaseRuns.length >= 5
+      ? currentReleaseRuns
+      : recent7dRuns.length > 0
+        ? recent7dRuns
+        : nonCancelledRuns;
 
   const artifactRuns = windowRuns.filter((r) => r.hasArtifact);
   const totalRuns7d = windowRuns.length;
@@ -1599,6 +1667,7 @@ async function main() {
       ownerLoad,
     },
     qualityView: {
+      evalScorecard,
       alignmentCounts,
       confusionMatrix,
       labelStats,
