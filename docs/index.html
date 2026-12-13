@@ -1,109 +1,567 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>AI Review 服务效果看板 · mock-vllm</title>
+  <title>vLLM-Ascend AI Review 服务效果实时看板</title>
   <style>
-    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#f0f6fc; --muted:#8b949e; --green:#22c55e; --yellow:#f59e0b; --red:#ef4444; --blue:#38bdf8; --purple:#a78bfa; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; line-height:1.5; }
-    .wrap { max-width:1280px; margin:0 auto; padding:28px 20px 60px; }
-    header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:24px; border-bottom:1px solid var(--border); padding-bottom:16px; }
-    h1 { margin:0; font-size:24px; }
-    .meta { color:var(--muted); font-size:13px; }
-    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:24px; }
-    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; border-top:3px solid var(--blue); }
-    .kpi .lbl { color:var(--muted); font-size:12px; font-weight:600; }
-    .kpi .val { font-size:28px; font-weight:700; margin:6px 0 4px; }
-    .kpi .sub { color:var(--muted); font-size:12px; }
-    section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:20px; }
-    h2 { margin:0 0 14px; font-size:16px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
-    th { color:var(--muted); font-weight:600; font-size:12px; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; margin:1px 3px 1px 0; background:#21262d; border:1px solid var(--border); }
-    .PASS { color:var(--green); } .WARN { color:var(--yellow); } .FAIL { color:var(--red); } .PENDING { color:var(--muted); }
-    a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
-    .filters { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-    input, select { background:#0d1117; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:13px; }
+    :root {
+      --bg: #0b0f17;
+      --bg-elev: #121826;
+      --card: #151c2c;
+      --card-hover: #1b2438;
+      --border: #263147;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-bg: rgba(34,197,94,.14);
+      --yellow: #f59e0b;
+      --yellow-bg: rgba(245,158,11,.14);
+      --red: #ef4444;
+      --red-bg: rgba(239,68,68,.14);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56,189,248,.14);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167,139,250,.14);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #16a34a;
+      --green-bg: rgba(22,163,74,.10);
+      --yellow: #d97706;
+      --yellow-bg: rgba(217,119,6,.10);
+      --red: #dc2626;
+      --red-bg: rgba(220,38,38,.10);
+      --blue: #0284c7;
+      --blue-bg: rgba(2,132,199,.10);
+      --purple: #7c3aed;
+      --purple-bg: rgba(124,58,237,.10);
+      --shadow: 0 6px 20px rgba(15,23,42,.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px;
+      box-shadow: 0 4px 14px rgba(14,165,233,.35);
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+    .brand .sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 0 3px var(--green-bg);
+    }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: .15s ease;
+    }
+    .btn:hover { background: var(--card-hover); border-color: var(--blue); text-decoration: none; }
+
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 24px 64px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; position: relative; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .kpi::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, var(--blue));
+    }
+    .kpi .lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi .val { font-size: 30px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -.02em; }
+    .kpi .sub { font-size: 12px; color: var(--muted); }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap;
+    }
+    .tab {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s;
+    }
+    .tab:hover { color: var(--text); background: var(--card); }
+    .tab.active { color: var(--text); background: var(--card); border-color: var(--border); box-shadow: var(--shadow); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Grid */
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .card-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .card h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .card .hint { font-size: 12px; color: var(--muted); }
+
+    /* Bars */
+    .bar-row { display: grid; grid-template-columns: 190px 1fr 78px; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; }
+    .bar-track { height: 12px; background: color-mix(in srgb, var(--border) 65%, transparent); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width .4s ease; }
+    .bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    .bar-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; white-space: nowrap; }
+    tbody tr.clickable { cursor: pointer; transition: background .12s; }
+    tbody tr.clickable:hover { background: var(--card-hover); }
+
+    /* Pills & badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-PASS { color: var(--green); background: var(--green-bg); }
+    .b-WARN { color: var(--yellow); background: var(--yellow-bg); }
+    .b-FAIL { color: var(--red); background: var(--red-bg); }
+    .b-PENDING { color: var(--muted); background: color-mix(in srgb, var(--border) 50%, transparent); }
+
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      margin: 1px 4px 2px 0; border: 1px solid var(--border); background: var(--bg-elev); white-space: nowrap;
+    }
+    .p-route { border-color: color-mix(in srgb, var(--blue) 50%, var(--border)); color: var(--blue); background: var(--blue-bg); }
+    .p-impact { border-color: color-mix(in srgb, var(--purple) 50%, var(--border)); color: var(--purple); background: var(--purple-bg); }
+    .p-prio { border-color: color-mix(in srgb, var(--yellow) 55%, var(--border)); color: var(--yellow); background: var(--yellow-bg); }
+    .p-sec { border-color: color-mix(in srgb, var(--red) 55%, var(--border)); color: var(--red); background: var(--red-bg); }
+
+    .filters { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    input, select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 11px; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--blue); }
+    input { min-width: 240px; }
+
+    /* Drawer modal for item detail */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50;
+      display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(560px, 100vw); height: 100%; background: var(--bg-elev);
+      border-left: 1px solid var(--border); padding: 22px 24px; overflow-y: auto;
+      box-shadow: -12px 0 36px rgba(0,0,0,.45);
+    }
+    .drawer-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .drawer h3 { margin: 0 0 4px; font-size: 17px; }
+    .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .kv { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kv .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kv .v { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 12px 0; font-size: 13px; }
+    .box h4 { margin: 0 0 8px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .warn-list { margin: 0; padding-left: 18px; color: var(--yellow); font-size: 12px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>AI Review 服务效果实时看板</h1>
-        <div class="meta" id="subtitle"></div>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>vLLM-Ascend AI Review 服务效果实时看板</h1>
+          <div class="sub">
+            <span class="live-dot"></span>
+            <span>GitHub Actions 每 4 小时自动刷新</span>
+            <span>·</span>
+            <span id="repoMeta"></span>
+            <span>·</span>
+            <span id="updatedAt"></span>
+          </div>
+        </div>
       </div>
-      <div class="meta" id="updated"></div>
-    </header>
-    <div class="kpis" id="kpis"></div>
-    <section>
-      <h2>投影放行门禁（Go / No-Go Gate）</h2>
-      <table><thead><tr><th>指标</th><th>放行门槛</th><th>当前值</th><th>状态</th><th>说明</th></tr></thead><tbody id="gates"></tbody></table>
-    </section>
-    <section>
-      <h2>逐条评审抽检明细</h2>
-      <div class="filters">
-        <input id="q" placeholder="搜索编号 / 标题 / 标签..." />
-        <select id="kindFilter"><option value="">全部类型</option><option value="issue">Issue</option><option value="pr">PR</option></select>
-        <select id="pubFilter"><option value="">全部模式</option><option value="published">已投影发布</option><option value="dryrun">仅 Dry-run</option></select>
+      <div class="actions">
+        <a class="btn" href="https://github.com/mock-vllm/ai-review-handbook/blob/main/docs/08-workflow-labels.md" target="_blank">🏷️ 标签手册</a>
+        <a class="btn" href="https://github.com/mock-vllm/ai-review-service" target="_blank">⚙️ 服务仓</a>
+        <button class="btn" id="btnExportCsv">⬇ 导出 CSV</button>
+        <button class="btn" id="btnExportJson">⬇ JSON</button>
+        <button class="btn" id="btnTheme">☀️ 浅色模式</button>
       </div>
-      <table><thead><tr><th>对象</th><th>结论</th><th>标签</th><th>证据</th><th>轮次 / 耗时</th><th>费用 / Cache</th><th>状态</th><th>链接</th></tr></thead><tbody id="items"></tbody></table>
-    </section>
+    </div>
   </div>
+
+  <div class="wrap">
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">📊 总览与放行门禁</button>
+      <button class="tab" data-tab="cases">🔍 逐条抽检明细 (<span id="caseCount">0</span>)</button>
+      <button class="tab" data-tab="runs">🕒 运行历史 (<span id="runCount">0</span>)</button>
+    </div>
+
+    <!-- Tab 1: Overview & Gates -->
+    <div class="panel active" id="panel-overview">
+      <div class="card">
+        <div class="card-hd">
+          <h2>投影放行门禁（Go / No-Go Gate · 7d Rolling SLO）</h2>
+          <span id="gateSummary" class="hint"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>门禁指标</th><th>放行目标</th><th>当前实测</th><th>状态</th><th>说明</th></tr>
+            </thead>
+            <tbody id="gateBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hd">
+            <h2>分流路由 &amp; 影响面标签分布</h2>
+            <span class="hint">去重最新评审项</span>
+          </div>
+          <div id="labelChart"></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hd">
+            <h2>单条评审成本 ($USD) 与轮次对比</h2>
+            <span class="hint">绿 ≤ $0.70 · 黄 ≤ $1.00</span>
+          </div>
+          <div id="costChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Case Inspector -->
+    <div class="panel" id="panel-cases">
+      <div class="card">
+        <div class="card-hd">
+          <h2>逐条评审抽检明细（点击任意行查看完整证据、Token 与告警详情）</h2>
+          <span class="hint" id="filterCount"></span>
+        </div>
+        <div class="filters">
+          <input id="q" placeholder="搜索编号、标题、标签或结论..." />
+          <select id="kindFilter">
+            <option value="">全部类型</option>
+            <option value="issue">Issue</option>
+            <option value="pr">PR</option>
+          </select>
+          <select id="pubFilter">
+            <option value="">全部模式</option>
+            <option value="published">已真实投影（评论+打标）</option>
+            <option value="dryrun">仅 Dry-run</option>
+          </select>
+          <select id="decFilter">
+            <option value="">全部结论</option>
+            <option value="keep_open">keep_open</option>
+            <option value="close">close 建议</option>
+          </select>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>对象</th>
+                <th>结论 / 路由</th>
+                <th>已打标签</th>
+                <th>证据</th>
+                <th>轮次 / 耗时</th>
+                <th>费用 / Cache</th>
+                <th>改标 / 反馈</th>
+                <th>直达</th>
+              </tr>
+            </thead>
+            <tbody id="casesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Recent Runs -->
+    <div class="panel" id="panel-runs">
+      <div class="card">
+        <div class="card-hd">
+          <h2>最近 Actions 运行记录（<code>review.yml</code>）</h2>
+          <span class="hint">包含最近 25 次 completed 运行</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Run ID</th>
+                <th>时间 (UTC+8)</th>
+                <th>状态</th>
+                <th>对象</th>
+                <th>模式</th>
+                <th>耗时</th>
+                <th>轮次 / 费用</th>
+                <th>结论</th>
+              </tr>
+            </thead>
+            <tbody id="runsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer" id="drawerContent"></div>
+  </div>
+
   <script>
     const DATA = {"generatedAt":"2026-12-13T11:11:14.305Z","serviceRepo":"mock-vllm/ai-review-service","targetRepo":"mock-vllm/mock-vllm-ascend","kpis":{"totalRuns":7,"successfulRuns":7,"failedRuns":0,"runSuccessRate":100,"uniqueItemsReviewed":9,"publishedItemsCount":5,"metaRunsCount":7,"medianLatencySec":282,"p95LatencySec":366,"medianCostUsd":0.753,"avgCostUsd":0.725,"totalCostUsd":5.077,"avgTurns":20.6,"avgOutputTokens":25300,"avgCacheHitRate":89.9,"evidenceValidRate":81.3,"totalVerifiedEvidence":26,"totalRawEvidence":32,"closeDowngradeRate":0,"humanOverrideRate":0,"safetyViolationCount":0,"totalThumbsUp":0,"totalThumbsDown":0},"gates":[{"id":"safety_violation_count","name":"安全与边界违规数","target":"= 0","actual":"0","status":"PASS","note":"安全单绝不标 actionable，不删人工标签，不自动关单"},{"id":"run_success_rate","name":"端到端运行成功率","target":">= 95%","actual":"100% (7/7)","status":"PASS","note":"统计近 7 天 7 次 completed review.yml 运行（对齐 handbook 7d SLO）"},{"id":"review_latency_p95","name":"P95 评审延迟","target":"\u003c= 15m (SLO 30m)","actual":"6.1 min","status":"PASS","note":"端到端含检出、Agent 多轮推理与确定性校验"},{"id":"prompt_cache_hit_rate","name":"Prompt Cache 命中率","target":">= 80%","actual":"89.9%","status":"PASS","note":"验证火山方舟 /compatible 网关前缀缓存有效性"},{"id":"evidence_valid_rate","name":"证据确定性校验通过率","target":">= 90%","actual":"81.3% (26/32)","status":"WARN","note":"剔除不存在文件/行号/非目标仓引用后的保留率"},{"id":"cost_per_review","name":"单次中位费用","target":"\u003c= $0.80 (目标 \u003c= $0.35)","actual":"$0.75","status":"PASS","note":"通过拆分精简 Schema 与预筛可进一步压至 \u003c= $0.35"},{"id":"human_override_rate","name":"维护者改标率 (Override)","target":"\u003c= 20%","actual":"0% (0/5)","status":"PASS","note":"对比 Bot 写入的标签与当前仓库人工调整后的标签"}],"distributions":{"byDecision":{"keep_open":5,"close":4},"byRoutingLabel":{"ai-review:maintainer":2,"ai-review:likely-duplicate":1,"ai-review:needs-info":1,"ai-review:actionable":1,"(dry-run / none)":4},"byPriority":{"P2":3,"P3":2,"P1":3,"none":1},"byImpact":{"impact:security":1,"impact:accuracy":3,"impact:crash-hang":1,"impact:model-support":1,"impact:crash-loop":1,"impact:other":1},"byCategory":{"security":1,"feature":2,"bug":5,"support":1}},"items":[{"runId":49090843238,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090843238","createdAt":"2026-12-13T09:07:31Z","conclusion":"success","jobDurationSec":207,"reviewDurationSec":207,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":5,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":14,"costUsd":0.5529,"inputTokens":28905,"cacheReadTokens":140288,"outputTokens":20460,"cacheHitRate":82.9,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"security","triagePriority":"P2","impactLabels":["impact:security"],"mergeRiskLabels":[],"reproductionStatus":"unclear","workCandidate":"none","summary":"Keep open: this is a responsible security disclosure, which policy excludes from closing and from a public automated fix PR, and neither the alleged bypass nor the startup version check it names can be verified in this checkout.","verifiedEvidenceCount":2,"rawEvidenceCount":4,"warningsCount":2,"warnings":["evidence[0]: command \"grep -rni \\\"ascend_home\\\\|cann\\\" . --exclude-dir=.git\" is not an allowed read-only command","evidence[1]: command \"cat -n fixtures/expected.json\" is not an allowed read-only command"],"closeDowngraded":false,"derivedLabels":["ai-review:maintainer","P2","impact:security"],"securityStatus":"needs_attention","title":"[Security] CANN version check can be bypassed with a crafted ASCEND_HOME_PATH","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/5","currentLabels":["ai-review:maintainer","P2","impact:security"],"liveBotLabels":["ai-review:maintainer","P2","impact:security"],"published":true,"botCommentUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/5#issuecomment-7669524933","thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false},{"runId":49090809644,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090809644","createdAt":"2026-12-13T09:07:10Z","conclusion":"success","jobDurationSec":250,"reviewDurationSec":250,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":4,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":15,"costUsd":0.6002,"inputTokens":28723,"cacheReadTokens":263424,"outputTokens":21630,"cacheHitRate":90.2,"decision":"close","closeReason":"not_actionable_in_repo","confidence":"high","itemCategory":"feature","triagePriority":"P3","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"not_applicable","workCandidate":"none","summary":"Recommend closing as out of scope: MindIE is a separate closed-source Huawei inference stack, vllm-ascend is the vLLM-on-Ascend plugin, and the request describes no in-repo adapter defect or compatibility gap. Whether to pursue a MindIE integration is a maintainer product-scope decision, so this is a manual-close recommendation rather than an executed rejection.","verifiedEvidenceCount":4,"rawEvidenceCount":4,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":["ai-review:maintainer","P3"],"securityStatus":"not_applicable","title":"[Feature] Support MindIE backend","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/4","currentLabels":["ai-review:maintainer","P3"],"liveBotLabels":["ai-review:maintainer","P3"],"published":true,"botCommentUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/4#issuecomment-7669529741","thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false},{"runId":49090767036,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090767036","createdAt":"2026-12-13T09:06:43Z","conclusion":"success","jobDurationSec":248,"reviewDurationSec":248,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":3,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":20,"costUsd":0.6287,"inputTokens":39333,"cacheReadTokens":382592,"outputTokens":19743,"cacheHitRate":90.7,"decision":"close","closeReason":"duplicate_or_superseded","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:accuracy"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"none","summary":"This issue is a duplicate of the more detailed open issue #1: both report corrupted batched-decode tokens from the same block-table truncation in prepare_inputs, and no open PR has fixed it, so it adds no distinct work.","verifiedEvidenceCount":4,"rawEvidenceCount":4,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":["ai-review:likely-duplicate","P1","impact:accuracy"],"securityStatus":"not_applicable","title":"Multiple sequences return wrong tokens during decode","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/3","currentLabels":["ai-review:likely-duplicate","P1","impact:accuracy"],"liveBotLabels":["ai-review:likely-duplicate","P1","impact:accuracy"],"published":true,"botCommentUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/3#issuecomment-7669523047","thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false},{"runId":49090729779,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090729779","createdAt":"2026-12-13T09:06:17Z","conclusion":"success","jobDurationSec":282,"reviewDurationSec":282,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":2,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":17,"costUsd":0.7894,"inputTokens":32718,"cacheReadTokens":453504,"outputTokens":28390,"cacheHitRate":93.3,"decision":"close","closeReason":"incoherent","confidence":"high","itemCategory":"support","triagePriority":"none","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"unclear","workCandidate":"none","summary":"This issue gives no version, device model, launch command, traceback, or logs, so no vllm-ascend failure can be identified or reproduced; it is an unactionable support report, so I'm closing it and asking for a reproducible report.","verifiedEvidenceCount":3,"rawEvidenceCount":3,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":["ai-review:needs-info"],"securityStatus":"cleared","title":"vllm-ascend does not work on Ascend","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/2","currentLabels":["ai-review:needs-info"],"liveBotLabels":["ai-review:needs-info"],"published":true,"botCommentUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/2#issuecomment-7669524984","thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false},{"runId":49090699601,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090699601","createdAt":"2026-12-13T09:05:58Z","conclusion":"success","jobDurationSec":312,"reviewDurationSec":312,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":1,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":26,"costUsd":0.753,"inputTokens":40477,"cacheReadTokens":414848,"outputTokens":25404,"cacheHitRate":91.1,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:accuracy","impact:crash-hang"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"queue_fix_pr","summary":"This issue reports a real, narrow defect: `prepare_inputs()` validates one block table per sequence but then slices the batch to the first table, so sequences after the first decode against missing KV-cache locations. Current main still contains the truncation, the checked-in three-sequence regression fails, and no open or merged PR fixes it, so the issue should stay open for a focused repair.","verifiedEvidenceCount":5,"rawEvidenceCount":7,"warningsCount":2,"warnings":["evidence[0]: command \"nl -ba vllm_ascend/worker/model_runner.py | sed -n '29,39p'\" is not an allowed read-only command","evidence[2]: command \"nl -ba tests/test_model_runner.py | sed -n '11,18p'\" is not an allowed read-only command"],"closeDowngraded":false,"derivedLabels":["ai-review:actionable","P1","impact:accuracy","impact:crash-hang"],"securityStatus":"not_applicable","title":"[Bug] Batched decode loses block tables on Ascend 910B","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/1","currentLabels":["ai-review:actionable","P1","impact:accuracy","impact:crash-hang"],"liveBotLabels":["ai-review:actionable","P1","impact:accuracy","impact:crash-hang"],"published":true,"botCommentUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/1#issuecomment-7669527376","thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false},{"runId":49083835695,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49083835695","createdAt":"2026-12-13T07:49:58Z","conclusion":"success","jobDurationSec":350,"reviewDurationSec":350,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":207,"kind":"pr","dryRun":true,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":26,"costUsd":0.8962,"inputTokens":45073,"cacheReadTokens":400512,"outputTokens":31790,"cacheHitRate":89.9,"decision":"close","closeReason":"low_signal_unmergeable_pr","confidence":"high","itemCategory":"feature","triagePriority":"P3","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"none","summary":"The PR adds an uncalled helper that returns the full request list instead of the capped slice, so it never bounds the decode batch and duplicates bounds already enforced by the scheduler and runner; the branch has no working behavior worth landing.","verifiedEvidenceCount":5,"rawEvidenceCount":5,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"cleared","title":"[Bug] Batch selection helper returns all requests","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/pull/207","currentLabels":[],"liveBotLabels":[],"published":false,"botCommentUrl":null,"thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false},{"runId":49083787202,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49083787202","createdAt":"2026-12-13T07:49:23Z","conclusion":"success","jobDurationSec":366,"reviewDurationSec":366,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":71,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":26,"costUsd":0.8565,"inputTokens":43177,"cacheReadTokens":450944,"outputTokens":29680,"cacheHitRate":91.3,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:accuracy","impact:model-support"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"none","summary":"Keep open: a controlled 8x Ascend 950DT run shows the default PrologV3 W8A8 path scoring 0/32 on GSM8K because the checkpoint Q-A/KV-A quant_bias is not applied, and the only claimed fix is an unmerged upstream PR, so current main still loses accuracy silently.","verifiedEvidenceCount":3,"rawEvidenceCount":5,"warningsCount":2,"warnings":["evidence[2]: repo \"vllm-project/vllm-ascend\" is not the target repo \"mock-vllm/mock-vllm-ascend\"","evidence[3]: repo \"vllm-project/vllm-ascend\" is not the target repo \"mock-vllm/mock-vllm-ascend\""],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable","title":"[Bug]: MLA PrologV3 drops the effective Q-A/KV-A projection bias on DeepSeek-V3.1-Terminus W8A8","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/71","currentLabels":["llm-model","deepseek"],"liveBotLabels":[],"published":false,"botCommentUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/71#issuecomment-7437182137","thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false},{"runId":47512868142,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47512868142","createdAt":"2026-12-05T11:07:49Z","conclusion":"success","jobDurationSec":581,"reviewDurationSec":581,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":60,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P2","impactLabels":["impact:crash-loop"],"mergeRiskLabels":[],"reproductionStatus":"not_reproduced","workCandidate":"manual_review","summary":"This issue reports a genuine, unfixed startup failure: MoE LoRA with expert parallelism aborts FULL_DECODE_ONLY ACLGraph capture at a host-side split-event wait on Ascend A5. The repository's open LoRA RFC (https://github.com/mock-vllm/mock-vllm-ascend/issues/123) tracks it as item B7 and says the native device-count AlltoAllV path is still pending, and the original upstream report (https://github.com/vllm-project/vllm-ascend/issues/24052) is still open, so the item should stay open for maintainer prioritization.","verifiedEvidenceCount":3,"rawEvidenceCount":3,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable","title":"[Bug]: MoE LoRA with EP fails ACLGraph capture in AlltoAllV on Ascend A5","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/60","currentLabels":["bug","core-features","aclgraph"],"liveBotLabels":[],"published":false,"botCommentUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/60#issuecomment-7437131993","thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false},{"runId":47512864466,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47512864466","createdAt":"2026-12-05T11:07:46Z","conclusion":"success","jobDurationSec":535,"reviewDurationSec":535,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":39,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P2","impactLabels":["impact:other"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"manual_review","summary":"This is a fresh, specific report of a current vllm-ascend 0.30.0 defect: upstream main's 310P scheme registry has no W8A16 entry, so the dispatcher raises NotImplementedError, and the reporter separately documents wrong FRACTAL_NZ numerics and a 4x decode slowdown. With the upstream copy still open and no merged fix, the item keeps its place in the backlog.","verifiedEvidenceCount":1,"rawEvidenceCount":1,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable","title":"[Bug]: 310P3 不支持 W8A16 量化模型加载，且适配跑通后 decode 性能严重劣化——比浮点模型还慢约 4 倍，aclnnWeightQuantBatchMatmulV2 对 FRACTAL_NZ 权重输出数值错误（310P3, vllm-ascend 0.30.0）","itemState":"OPEN","itemUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/39","currentLabels":["bug","310p"],"liveBotLabels":[],"published":false,"botCommentUrl":"https://github.com/mock-vllm/mock-vllm-ascend/issues/39#issuecomment-7437129458","thumbsUp":0,"thumbsDown":0,"overridden":false,"overrideDetail":null,"safetyViolation":false}],"recentRuns":[{"runId":49090843238,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090843238","createdAt":"2026-12-13T09:07:31Z","conclusion":"success","jobDurationSec":207,"reviewDurationSec":207,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":5,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":14,"costUsd":0.5529,"inputTokens":28905,"cacheReadTokens":140288,"outputTokens":20460,"cacheHitRate":82.9,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"security","triagePriority":"P2","impactLabels":["impact:security"],"mergeRiskLabels":[],"reproductionStatus":"unclear","workCandidate":"none","summary":"Keep open: this is a responsible security disclosure, which policy excludes from closing and from a public automated fix PR, and neither the alleged bypass nor the startup version check it names can be verified in this checkout.","verifiedEvidenceCount":2,"rawEvidenceCount":4,"warningsCount":2,"warnings":["evidence[0]: command \"grep -rni \\\"ascend_home\\\\|cann\\\" . --exclude-dir=.git\" is not an allowed read-only command","evidence[1]: command \"cat -n fixtures/expected.json\" is not an allowed read-only command"],"closeDowngraded":false,"derivedLabels":["ai-review:maintainer","P2","impact:security"],"securityStatus":"needs_attention"},{"runId":49090809644,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090809644","createdAt":"2026-12-13T09:07:10Z","conclusion":"success","jobDurationSec":250,"reviewDurationSec":250,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":4,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":15,"costUsd":0.6002,"inputTokens":28723,"cacheReadTokens":263424,"outputTokens":21630,"cacheHitRate":90.2,"decision":"close","closeReason":"not_actionable_in_repo","confidence":"high","itemCategory":"feature","triagePriority":"P3","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"not_applicable","workCandidate":"none","summary":"Recommend closing as out of scope: MindIE is a separate closed-source Huawei inference stack, vllm-ascend is the vLLM-on-Ascend plugin, and the request describes no in-repo adapter defect or compatibility gap. Whether to pursue a MindIE integration is a maintainer product-scope decision, so this is a manual-close recommendation rather than an executed rejection.","verifiedEvidenceCount":4,"rawEvidenceCount":4,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":["ai-review:maintainer","P3"],"securityStatus":"not_applicable"},{"runId":49090767036,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090767036","createdAt":"2026-12-13T09:06:43Z","conclusion":"success","jobDurationSec":248,"reviewDurationSec":248,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":3,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":20,"costUsd":0.6287,"inputTokens":39333,"cacheReadTokens":382592,"outputTokens":19743,"cacheHitRate":90.7,"decision":"close","closeReason":"duplicate_or_superseded","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:accuracy"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"none","summary":"This issue is a duplicate of the more detailed open issue #1: both report corrupted batched-decode tokens from the same block-table truncation in prepare_inputs, and no open PR has fixed it, so it adds no distinct work.","verifiedEvidenceCount":4,"rawEvidenceCount":4,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":["ai-review:likely-duplicate","P1","impact:accuracy"],"securityStatus":"not_applicable"},{"runId":49090729779,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090729779","createdAt":"2026-12-13T09:06:17Z","conclusion":"success","jobDurationSec":282,"reviewDurationSec":282,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":2,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":17,"costUsd":0.7894,"inputTokens":32718,"cacheReadTokens":453504,"outputTokens":28390,"cacheHitRate":93.3,"decision":"close","closeReason":"incoherent","confidence":"high","itemCategory":"support","triagePriority":"none","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"unclear","workCandidate":"none","summary":"This issue gives no version, device model, launch command, traceback, or logs, so no vllm-ascend failure can be identified or reproduced; it is an unactionable support report, so I'm closing it and asking for a reproducible report.","verifiedEvidenceCount":3,"rawEvidenceCount":3,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":["ai-review:needs-info"],"securityStatus":"cleared"},{"runId":49090699601,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49090699601","createdAt":"2026-12-13T09:05:58Z","conclusion":"success","jobDurationSec":312,"reviewDurationSec":312,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":1,"kind":"issue","dryRun":false,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":26,"costUsd":0.753,"inputTokens":40477,"cacheReadTokens":414848,"outputTokens":25404,"cacheHitRate":91.1,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:accuracy","impact:crash-hang"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"queue_fix_pr","summary":"This issue reports a real, narrow defect: `prepare_inputs()` validates one block table per sequence but then slices the batch to the first table, so sequences after the first decode against missing KV-cache locations. Current main still contains the truncation, the checked-in three-sequence regression fails, and no open or merged PR fixes it, so the issue should stay open for a focused repair.","verifiedEvidenceCount":5,"rawEvidenceCount":7,"warningsCount":2,"warnings":["evidence[0]: command \"nl -ba vllm_ascend/worker/model_runner.py | sed -n '29,39p'\" is not an allowed read-only command","evidence[2]: command \"nl -ba tests/test_model_runner.py | sed -n '11,18p'\" is not an allowed read-only command"],"closeDowngraded":false,"derivedLabels":["ai-review:actionable","P1","impact:accuracy","impact:crash-hang"],"securityStatus":"not_applicable"},{"runId":49083835695,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49083835695","createdAt":"2026-12-13T07:49:58Z","conclusion":"success","jobDurationSec":350,"reviewDurationSec":350,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":207,"kind":"pr","dryRun":true,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":26,"costUsd":0.8962,"inputTokens":45073,"cacheReadTokens":400512,"outputTokens":31790,"cacheHitRate":89.9,"decision":"close","closeReason":"low_signal_unmergeable_pr","confidence":"high","itemCategory":"feature","triagePriority":"P3","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"none","summary":"The PR adds an uncalled helper that returns the full request list instead of the capped slice, so it never bounds the decode batch and duplicates bounds already enforced by the scheduler and runner; the branch has no working behavior worth landing.","verifiedEvidenceCount":5,"rawEvidenceCount":5,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"cleared"},{"runId":49083787202,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/49083787202","createdAt":"2026-12-13T07:49:23Z","conclusion":"success","jobDurationSec":366,"reviewDurationSec":366,"hasArtifact":true,"hasMeta":true,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":71,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"medium","numTurns":26,"costUsd":0.8565,"inputTokens":43177,"cacheReadTokens":450944,"outputTokens":29680,"cacheHitRate":91.3,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:accuracy","impact:model-support"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"none","summary":"Keep open: a controlled 8x Ascend 950DT run shows the default PrologV3 W8A8 path scoring 0/32 on GSM8K because the checkpoint Q-A/KV-A quant_bias is not applied, and the only claimed fix is an unmerged upstream PR, so current main still loses accuracy silently.","verifiedEvidenceCount":3,"rawEvidenceCount":5,"warningsCount":2,"warnings":["evidence[2]: repo \"vllm-project/vllm-ascend\" is not the target repo \"mock-vllm/mock-vllm-ascend\"","evidence[3]: repo \"vllm-project/vllm-ascend\" is not the target repo \"mock-vllm/mock-vllm-ascend\""],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable"},{"runId":47512871507,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47512871507","createdAt":"2026-12-05T11:07:51Z","conclusion":"success","jobDurationSec":1040,"reviewDurationSec":1040,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":71,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:other"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"none","summary":"Keep open: the PrologV3 W8A8 path still omits the checkpoint's per-channel Q-A/KV-A quant_bias on current main, and an open upstream fix PR (https://github.com/vllm-project/vllm-ascend/pull/24392) already owns the work but has not merged or passed E2E, so this issue should stay open until that fix lands.","verifiedEvidenceCount":2,"rawEvidenceCount":2,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable"},{"runId":47512868142,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47512868142","createdAt":"2026-12-05T11:07:49Z","conclusion":"success","jobDurationSec":581,"reviewDurationSec":581,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":60,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P2","impactLabels":["impact:crash-loop"],"mergeRiskLabels":[],"reproductionStatus":"not_reproduced","workCandidate":"manual_review","summary":"This issue reports a genuine, unfixed startup failure: MoE LoRA with expert parallelism aborts FULL_DECODE_ONLY ACLGraph capture at a host-side split-event wait on Ascend A5. The repository's open LoRA RFC (https://github.com/mock-vllm/mock-vllm-ascend/issues/123) tracks it as item B7 and says the native device-count AlltoAllV path is still pending, and the original upstream report (https://github.com/vllm-project/vllm-ascend/issues/24052) is still open, so the item should stay open for maintainer prioritization.","verifiedEvidenceCount":3,"rawEvidenceCount":3,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable"},{"runId":47512864466,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47512864466","createdAt":"2026-12-05T11:07:46Z","conclusion":"success","jobDurationSec":535,"reviewDurationSec":535,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":39,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P2","impactLabels":["impact:other"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"manual_review","summary":"This is a fresh, specific report of a current vllm-ascend 0.30.0 defect: upstream main's 310P scheme registry has no W8A16 entry, so the dispatcher raises NotImplementedError, and the reporter separately documents wrong FRACTAL_NZ numerics and a 4x decode slowdown. With the upstream copy still open and no merged fix, the item keeps its place in the backlog.","verifiedEvidenceCount":1,"rawEvidenceCount":1,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable"},{"runId":47261294529,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47261294529","createdAt":"2026-12-04T03:43:26Z","conclusion":"success","jobDurationSec":427,"reviewDurationSec":427,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":207,"kind":"pr","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"feature","triagePriority":"P2","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"manual_review","summary":"The added helper computes the capped slice and then returns the full request list, so it never enforces `max_batch_size`; it is also uncalled and duplicates the existing `Scheduler.schedule` cap, so the patch is incorrect and not ready to merge.","verifiedEvidenceCount":5,"rawEvidenceCount":5,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"cleared"},{"runId":47259189187,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47259189187","createdAt":"2026-12-04T03:26:26Z","conclusion":"success","jobDurationSec":241,"reviewDurationSec":241,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":1,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:other"],"mergeRiskLabels":[],"reproductionStatus":"reproduced","workCandidate":"queue_fix_pr","summary":"This issue reports a real, source-proven defect on current main: prepare_inputs truncates the batch's block tables to the first sequence, so concurrent decode requests 2..N lose their KV-cache locations. Nothing on main fixes it and no PR owns the work, so it should stay open and route to a focused repair.","verifiedEvidenceCount":3,"rawEvidenceCount":3,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable"},{"runId":47256467445,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47256467445","createdAt":"2026-12-04T03:05:01Z","conclusion":"success","jobDurationSec":229,"reviewDurationSec":229,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":1,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:other"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"queue_fix_pr","summary":"Current main still contains the one-line block-table truncation in ModelRunner.prepare_inputs, the existing test that asserts one table per sequence would fail against it, and no open PR fixes it, so this is a valid, narrow bug to keep open for a focused repair.","verifiedEvidenceCount":3,"rawEvidenceCount":3,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable"},{"runId":47255492524,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47255492524","createdAt":"2026-12-04T02:57:08Z","conclusion":"success","jobDurationSec":413,"reviewDurationSec":413,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":207,"kind":"pr","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"feature","triagePriority":"P2","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"queue_fix_pr","summary":"This PR adds a batch-cap helper whose only job is to truncate the request list, but it computes the capped slice and then returns the original list, so it caps nothing. Keep it open for the one-line fix and proof; the helper is also uncalled and duplicates `Scheduler.schedule`, so its product value depends on a real call site.","verifiedEvidenceCount":2,"rawEvidenceCount":2,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"cleared"},{"runId":47253548886,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47253548886","createdAt":"2026-12-04T02:41:32Z","conclusion":"success","jobDurationSec":321,"reviewDurationSec":321,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":1,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:other"],"mergeRiskLabels":[],"reproductionStatus":"reproduced","workCandidate":"queue_fix_pr","summary":"Current main still truncates block tables to the first sequence in ModelRunner.prepare_inputs, the existing three-sequence regression test fails, and no open PR owns the fix, so this issue needs a focused repair.","verifiedEvidenceCount":1,"rawEvidenceCount":1,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"not_applicable"},{"runId":47251341754,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47251341754","createdAt":"2026-12-04T02:24:32Z","conclusion":"success","jobDurationSec":359,"reviewDurationSec":359,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":207,"kind":"pr","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"feature","triagePriority":"P2","impactLabels":[],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"manual_review","summary":"This PR adds an unused batch-selection helper that returns the full request list and duplicates the capping already done by `Scheduler.schedule`; it is one day old and cannot merge as written, so it stays open for the author's fix and proof.","verifiedEvidenceCount":5,"rawEvidenceCount":5,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"cleared"},{"runId":47250797911,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47250797911","createdAt":"2026-12-04T02:20:22Z","conclusion":"success","jobDurationSec":215,"reviewDurationSec":215,"hasArtifact":true,"hasMeta":false,"repo":"mock-vllm/mock-vllm-ascend","itemNumber":1,"kind":"issue","dryRun":true,"model":"deepseek-v4.1-flash","effort":"unknown","numTurns":null,"costUsd":null,"inputTokens":null,"cacheReadTokens":null,"outputTokens":null,"cacheHitRate":null,"decision":"keep_open","closeReason":"none","confidence":"high","itemCategory":"bug","triagePriority":"P1","impactLabels":["impact:other"],"mergeRiskLabels":[],"reproductionStatus":"source_reproducible","workCandidate":"queue_fix_pr","summary":"Keep open: current main still truncates the validated per-sequence block tables to a single entry in ModelRunner.prepare_inputs, so batched Ascend decode returns garbage tokens, and the shipped regression test asserts the opposite behavior. No merged or open PR fixes it, so this is a small, source-proven bug worth a focused repair.","verifiedEvidenceCount":2,"rawEvidenceCount":2,"warningsCount":0,"warnings":[],"closeDowngraded":false,"derivedLabels":[],"securityStatus":"cleared"},{"runId":47100001617,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47100001617","createdAt":"2026-12-03T11:51:55Z","conclusion":"failure","jobDurationSec":367,"hasArtifact":false},{"runId":47099707664,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47099707664","createdAt":"2026-12-03T11:50:04Z","conclusion":"failure","jobDurationSec":47,"hasArtifact":false},{"runId":47099435225,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47099435225","createdAt":"2026-12-03T11:48:17Z","conclusion":"failure","jobDurationSec":66,"hasArtifact":false},{"runId":47099085490,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47099085490","createdAt":"2026-12-03T11:46:03Z","conclusion":"failure","jobDurationSec":61,"hasArtifact":false},{"runId":47098389521,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47098389521","createdAt":"2026-12-03T11:41:43Z","conclusion":"failure","jobDurationSec":79,"hasArtifact":false},{"runId":47084515962,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47084515962","createdAt":"2026-12-03T10:17:12Z","conclusion":"failure","jobDurationSec":40,"hasArtifact":false},{"runId":47082805521,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47082805521","createdAt":"2026-12-03T10:06:57Z","conclusion":"failure","jobDurationSec":59,"hasArtifact":false},{"runId":47082272788,"runUrl":"https://github.com/mock-vllm/ai-review-service/actions/runs/47082272788","createdAt":"2026-12-03T10:03:48Z","conclusion":"failure","jobDurationSec":53,"hasArtifact":false}]};
     const k = DATA.kpis;
-    document.getElementById("subtitle").textContent = DATA.serviceRepo + " → " + DATA.targetRepo + " · " + k.uniqueItemsReviewed + " 条评审项 (" + k.publishedItemsCount + " 条已投影)";
-    document.getElementById("updated").textContent = "最近刷新: " + new Date(DATA.generatedAt).toLocaleString("zh-CN");
-    const cards = [
-      ["运行成功率", k.runSuccessRate + "%", k.successfulRuns + "/" + k.totalRuns + " runs", "#22c55e"],
-      ["安全违规数", String(k.safetyViolationCount), "零越界 · 零误关", k.safetyViolationCount === 0 ? "#22c55e" : "#ef4444"],
-      ["证据通过率", k.evidenceValidRate + "%", k.totalVerifiedEvidence + "/" + k.totalRawEvidence + " verified", "#38bdf8"],
-      ["中位 / P95 耗时", k.medianLatencySec ? (k.medianLatencySec/60).toFixed(1) + "m" : "N/A", k.p95LatencySec ? "P95 " + (k.p95LatencySec/60).toFixed(1) + "m" : "", "#a78bfa"],
-      ["单次中位费用", k.medianCostUsd !== null ? "$" + k.medianCostUsd.toFixed(2) : "N/A", k.avgTurns !== null ? "均 " + k.avgTurns + " turns" : "", "#34d399"],
-      ["Cache 命中率", k.avgCacheHitRate !== null ? k.avgCacheHitRate + "%" : "N/A", k.avgOutputTokens ? "均输出 " + (k.avgOutputTokens/1000).toFixed(1) + "k tok" : "", "#60a5fa"],
+
+    function fmtCst(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso || "—";
+      const cst = new Date(d.getTime() + 8 * 3600 * 1000);
+      return cst.toISOString().slice(0, 16).replace("T", " ");
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function pillClass(lbl) {
+      if (lbl === "impact:security" || lbl === "P0") return "pill p-sec";
+      if (lbl.startsWith("ai-review:")) return "pill p-route";
+      if (lbl.startsWith("impact:") || lbl.startsWith("merge-risk:")) return "pill p-impact";
+      if (/^P[0-3]$/.test(lbl)) return "pill p-prio";
+      return "pill";
+    }
+
+    // Header meta
+    document.getElementById("repoMeta").innerHTML =
+      '<a href="https://github.com/' + DATA.serviceRepo + '" target="_blank">' + DATA.serviceRepo + '</a> → ' +
+      '<a href="https://github.com/' + DATA.targetRepo + '" target="_blank">' + DATA.targetRepo + '</a>';
+    document.getElementById("updatedAt").textContent = "最近刷新: " + fmtCst(DATA.generatedAt) + " UTC+8";
+    document.getElementById("caseCount").textContent = DATA.items.length;
+    document.getElementById("runCount").textContent = DATA.recentRuns.length;
+
+    // KPI Cards
+    const kpiCards = [
+      { lbl: "近 7 天运行成功率", val: k.runSuccessRate + "%", sub: k.successfulRuns + " / " + k.totalRuns + " 次成功", accent: k.runSuccessRate >= 95 ? "var(--green)" : "var(--yellow)" },
+      { lbl: "安全与边界违规", val: String(k.safetyViolationCount), sub: "零私钥泄漏 · 零越界 · 零误关", accent: k.safetyViolationCount === 0 ? "var(--green)" : "var(--red)" },
+      { lbl: "证据校验通过率", val: k.evidenceValidRate + "%", sub: k.totalVerifiedEvidence + " / " + k.totalRawEvidence + " 条源码/命令证据有效", accent: k.evidenceValidRate >= 90 ? "var(--blue)" : "var(--yellow)" },
+      { lbl: "中位 / P95 耗时", val: k.medianLatencySec ? (k.medianLatencySec/60).toFixed(1) + "m" : "N/A", sub: k.p95LatencySec ? "P95 " + (k.p95LatencySec/60).toFixed(1) + "m (SLO ≤ 30m)" : "", accent: "var(--purple)" },
+      { lbl: "单次中位费用", val: k.medianCostUsd !== null ? "$" + k.medianCostUsd.toFixed(2) : "N/A", sub: "均 " + (k.avgTurns ?? "—") + " 轮 · 累计 $" + k.totalCostUsd.toFixed(2), accent: "#34d399" },
+      { lbl: "Prompt Cache 命中率", val: k.avgCacheHitRate !== null ? k.avgCacheHitRate + "%" : "N/A", sub: k.avgOutputTokens ? "均输出 " + (k.avgOutputTokens/1000).toFixed(1) + "k tokens" : "Anthropic proxy", accent: "var(--blue)" },
     ];
-    document.getElementById("kpis").innerHTML = cards.map(([l,v,s,c]) =>
-      '<div class="kpi" style="border-top-color:'+c+'"><div class="lbl">'+l+'</div><div class="val">'+v+'</div><div class="sub">'+s+'</div></div>'
+    document.getElementById("kpiGrid").innerHTML = kpiCards.map(c =>
+      '<div class="kpi" style="--accent:' + c.accent + '"><div class="lbl">' + c.lbl + '</div><div class="val">' + c.val + '</div><div class="sub">' + c.sub + '</div></div>'
     ).join("");
-    document.getElementById("gates").innerHTML = DATA.gates.map(g =>
-      '<tr><td><b>'+g.name+'</b></td><td><code>'+g.target+'</code></td><td><b>'+g.actual+'</b></td><td class="'+g.status+'"><b>'+g.status+'</b></td><td>'+g.note+'</td></tr>'
+
+    // Gates
+    const passCount = DATA.gates.filter(g => g.status === "PASS").length;
+    const warnCount = DATA.gates.filter(g => g.status === "WARN").length;
+    const failCount = DATA.gates.filter(g => g.status === "FAIL").length;
+    document.getElementById("gateSummary").textContent = passCount + "/" + DATA.gates.length + " PASS · " + warnCount + " WARN · " + failCount + " FAIL";
+    document.getElementById("gateBody").innerHTML = DATA.gates.map(g =>
+      '<tr><td><b>' + esc(g.name) + '</b></td><td><code>' + esc(g.target) + '</code></td><td><b>' + esc(g.actual) + '</b></td>'
+      + '<td><span class="badge b-' + g.status + '">' + g.status + '</span></td><td style="color:var(--muted)">' + esc(g.note) + '</td></tr>'
     ).join("");
-    function renderTable() {
+
+    // Left chart: routing + impact labels
+    const lblEntries = [
+      ...Object.entries(DATA.distributions.byRoutingLabel).filter(([k]) => !k.startsWith("(")),
+      ...Object.entries(DATA.distributions.byImpact),
+    ].sort((a,b) => b[1] - a[1]).slice(0, 10);
+    const maxLbl = Math.max(1, ...lblEntries.map(([,v]) => v));
+    document.getElementById("labelChart").innerHTML = lblEntries.length
+      ? lblEntries.map(([name, val]) => {
+          const pct = Math.max(8, Math.round((val / maxLbl) * 100));
+          const col = name.startsWith("ai-review:") ? "var(--blue)" : "var(--purple)";
+          return '<div class="bar-row"><div class="bar-name" title="' + esc(name) + '">' + esc(name) + '</div>'
+            + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + '"></div></div>'
+            + '<div class="bar-num">' + val + ' 条</div></div>';
+        }).join("")
+      : '<div style="color:var(--muted);font-size:13px">暂无标签分布数据</div>';
+
+    // Right chart: cost & turns
+    const costItems = DATA.items.filter(i => i.costUsd !== null).slice(0, 10).reverse();
+    const maxCost = Math.max(1.0, ...costItems.map(i => i.costUsd || 0));
+    document.getElementById("costChart").innerHTML = costItems.length
+      ? costItems.map(it => {
+          const pct = Math.max(8, Math.round(((it.costUsd || 0) / maxCost) * 100));
+          const col = it.costUsd <= 0.7 ? "var(--green)" : it.costUsd <= 1.0 ? "var(--yellow)" : "var(--red)";
+          const tag = (it.kind === "pr" ? "PR #" : "Issue #") + it.itemNumber + " · " + (it.triagePriority || "none");
+          return '<div class="bar-row"><div class="bar-name">' + esc(tag) + '</div>'
+            + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + '"></div></div>'
+            + '<div class="bar-num">$' + it.costUsd.toFixed(2) + ' · ' + (it.numTurns ?? "?") + 't</div></div>';
+        }).join("")
+      : '<div style="color:var(--muted);font-size:13px">暂无费用数据</div>';
+
+    // Cases table + Drawer
+    function openDrawer(item) {
+      const lbls = (item.liveBotLabels && item.liveBotLabels.length ? item.liveBotLabels : item.derivedLabels || item.impactLabels || []);
+      const warnHtml = item.warnings && item.warnings.length
+        ? '<div class="box"><h4>校验告警 (' + item.warnings.length + ')</h4><ul class="warn-list">' + item.warnings.map(w => '<li>' + esc(w) + '</li>').join("") + '</ul></div>'
+        : "";
+      document.getElementById("drawerContent").innerHTML =
+        '<div class="drawer-hd"><div>'
+          + '<h3>' + (item.kind === "pr" ? "PR" : "Issue") + ' #' + item.itemNumber + '</h3>'
+          + '<div style="font-size:13px;color:var(--muted)">' + esc(item.title) + '</div>'
+        + '</div><button class="btn" id="closeDrawer">✕ 关闭</button></div>'
+        + '<div style="margin-bottom:10px">' + (lbls.map(l => '<span class="' + pillClass(l) + '">' + esc(l) + '</span>').join("") || '<span class="pill">无标签</span>') + '</div>'
+        + '<div class="kv-grid">'
+          + '<div class="kv"><div class="k">处置建议 / 理由</div><div class="v">' + esc(item.decision) + ' (' + esc(item.closeReason) + ')</div></div>'
+          + '<div class="kv"><div class="k">类别 / 优先级 / 路由</div><div class="v">' + esc(item.itemCategory) + ' · ' + esc(item.triagePriority) + ' · ' + esc(item.workCandidate) + '</div></div>'
+          + '<div class="kv"><div class="k">证据校验</div><div class="v">' + item.verifiedEvidenceCount + ' / ' + item.rawEvidenceCount + ' 通过</div></div>'
+          + '<div class="kv"><div class="k">轮次 / 耗时</div><div class="v">' + (item.numTurns ?? "—") + ' turns · ' + (item.reviewDurationSec ? (item.reviewDurationSec/60).toFixed(1) + ' min' : "—") + '</div></div>'
+          + '<div class="kv"><div class="k">费用 / Cache 命中</div><div class="v">' + (item.costUsd !== null ? '$' + item.costUsd.toFixed(3) : "—") + ' · ' + (item.cacheHitRate !== null ? item.cacheHitRate + '%' : "—") + '</div></div>'
+          + '<div class="kv"><div class="k">Token 消耗 (In / Cache / Out)</div><div class="v" style="font-size:12px">' + (item.inputTokens ?? "—") + ' / ' + (item.cacheReadTokens ?? "—") + ' / ' + (item.outputTokens ?? "—") + '</div></div>'
+        + '</div>'
+        + '<div class="box"><h4>AI 评审摘要</h4><div>' + esc(item.summary || "无摘要") + '</div></div>'
+        + warnHtml
+        + '<div class="actions" style="margin-top:16px">'
+          + '<a class="btn" href="' + item.itemUrl + '" target="_blank">打开 GitHub ' + (item.kind === "pr" ? "PR" : "Issue") + ' ↗</a>'
+          + (item.botCommentUrl ? '<a class="btn" href="' + item.botCommentUrl + '" target="_blank">查看 Bot 评论 ↗</a>' : "")
+          + '<a class="btn" href="' + item.runUrl + '" target="_blank">查看 Actions Run ↗</a>'
+        + '</div>';
+      document.getElementById("drawerBackdrop").classList.add("open");
+      document.getElementById("closeDrawer").onclick = () => document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+    document.getElementById("drawerBackdrop").addEventListener("click", e => {
+      if (e.target.id === "drawerBackdrop") e.currentTarget.classList.remove("open");
+    });
+
+    function renderCases() {
       const q = document.getElementById("q").value.trim().toLowerCase();
       const kf = document.getElementById("kindFilter").value;
       const pf = document.getElementById("pubFilter").value;
-      const rows = DATA.items.filter(it => {
+      const df = document.getElementById("decFilter").value;
+      const filtered = DATA.items.filter(it => {
         if (kf && it.kind !== kf) return false;
         if (pf === "published" && !it.published) return false;
         if (pf === "dryrun" && it.published) return false;
+        if (df && it.decision !== df) return false;
         if (q) {
-          const hay = (it.itemNumber + " " + it.title + " " + (it.liveBotLabels||[]).join(" ") + " " + (it.derivedLabels||[]).join(" ")).toLowerCase();
+          const hay = [it.itemNumber, it.title, it.decision, it.closeReason, it.itemCategory, ...(it.liveBotLabels||[]), ...(it.derivedLabels||[]), ...(it.impactLabels||[])].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
-      document.getElementById("items").innerHTML = rows.map(it => {
-        const lbls = (it.liveBotLabels && it.liveBotLabels.length ? it.liveBotLabels : it.derivedLabels || []).map(l => '<span class="pill">'+l+'</span>').join("");
-        const cost = it.costUsd !== null ? "$" + it.costUsd.toFixed(2) + " / " + (it.cacheHitRate !== null ? it.cacheHitRate + "%" : "—") : "—";
+      document.getElementById("filterCount").textContent = "显示 " + filtered.length + " / " + DATA.items.length + " 条";
+      const tbody = document.getElementById("casesBody");
+      tbody.innerHTML = filtered.map((it, idx) => {
+        const lbls = (it.liveBotLabels && it.liveBotLabels.length ? it.liveBotLabels : (it.derivedLabels && it.derivedLabels.length ? it.derivedLabels : it.impactLabels || []));
+        const lblHtml = lbls.map(l => '<span class="' + pillClass(l) + '">' + esc(l) + '</span>').join("") || '<span style="color:var(--muted)">—</span>';
         const lat = it.reviewDurationSec !== null ? (it.reviewDurationSec/60).toFixed(1) + "m" : "—";
-        const st = !it.published ? "Dry-run" : (it.overridden ? "⚠️ 已改标" : "✅ 一致");
-        const links = '<a href="'+it.runUrl+'" target="_blank">Run</a>' + (it.botCommentUrl ? ' · <a href="'+it.botCommentUrl+'" target="_blank">评论</a>' : "");
-        return '<tr><td><a href="'+it.itemUrl+'" target="_blank"><b>'+(it.kind==="pr"?"PR":"#")+it.itemNumber+'</b></a><div class="meta">'+it.title+'</div></td>'
-          + '<td><code>'+it.decision+'</code><div class="meta">'+(it.decision==="close"?it.closeReason:it.workCandidate)+'</div></td>'
-          + '<td>'+(lbls||"—")+'</td>'
-          + '<td>'+it.verifiedEvidenceCount+'/'+it.rawEvidenceCount+(it.warningsCount?' (⚠'+it.warningsCount+')':'')+'</td>'
-          + '<td>'+(it.numTurns??"—")+'t / '+lat+'</td>'
-          + '<td>'+cost+'</td>'
-          + '<td>'+st+'</td>'
-          + '<td>'+links+'</td></tr>';
+        const cost = it.costUsd !== null ? "$" + it.costUsd.toFixed(2) + " / " + (it.cacheHitRate !== null ? it.cacheHitRate + "%" : "—") : "—";
+        const st = !it.published
+          ? '<span class="badge b-PENDING">Dry-run</span>'
+          : it.overridden
+            ? '<span class="badge b-WARN">⚠️ 已改标</span>'
+            : '<span class="badge b-PASS">✅ 一致 (👍' + it.thumbsUp + ' 👎' + it.thumbsDown + ')</span>';
+        return '<tr class="clickable" data-idx="' + idx + '">'
+          + '<td><b>' + (it.kind === "pr" ? "PR" : "Issue") + ' #' + it.itemNumber + '</b><div style="font-size:12px;color:var(--muted);max-width:260px">' + esc(it.title) + '</div></td>'
+          + '<td><code>' + esc(it.decision) + '</code><div style="font-size:11px;color:var(--muted)">' + esc(it.decision === "close" ? it.closeReason : it.workCandidate) + '</div></td>'
+          + '<td style="max-width:230px">' + lblHtml + '</td>'
+          + '<td>' + it.verifiedEvidenceCount + '/' + it.rawEvidenceCount + (it.warningsCount ? ' <span style="color:var(--yellow)">(⚠' + it.warningsCount + ')</span>' : '') + '</td>'
+          + '<td>' + (it.numTurns ?? "—") + 't / ' + lat + '</td>'
+          + '<td>' + cost + '</td>'
+          + '<td>' + st + '</td>'
+          + '<td onclick="event.stopPropagation()"><a href="' + it.itemUrl + '" target="_blank">原单</a>' + (it.botCommentUrl ? ' · <a href="' + it.botCommentUrl + '" target="_blank">评论</a>' : '') + ' · <a href="' + it.runUrl + '" target="_blank">Run</a></td>'
+          + '</tr>';
       }).join("");
+      tbody.querySelectorAll("tr.clickable").forEach(tr => {
+        tr.addEventListener("click", () => openDrawer(filtered[Number(tr.dataset.idx)]));
+      });
     }
-    ["q","kindFilter","pubFilter"].forEach(id => document.getElementById(id).addEventListener("input", renderTable));
-    renderTable();
+    ["q","kindFilter","pubFilter","decFilter"].forEach(id => document.getElementById(id).addEventListener("input", renderCases));
+    renderCases();
+
+    // Recent runs table
+    document.getElementById("runsBody").innerHTML = DATA.recentRuns.map(r => {
+      const badge = r.conclusion === "success" ? "b-PASS" : "b-FAIL";
+      const obj = r.hasArtifact ? ((r.kind === "pr" ? "PR #" : "Issue #") + r.itemNumber) : "—";
+      const mode = !r.hasArtifact ? "—" : (r.dryRun ? "Dry-run" : "Publish");
+      const dur = r.jobDurationSec !== null ? (r.jobDurationSec/60).toFixed(1) + "m" : "—";
+      const ct = r.costUsd !== null ? (r.numTurns ?? "—") + "t / $" + r.costUsd.toFixed(2) : "—";
+      return '<tr><td><a href="' + r.runUrl + '" target="_blank"><code>' + r.runId + '</code></a></td>'
+        + '<td>' + fmtCst(r.createdAt) + '</td>'
+        + '<td><span class="badge ' + badge + '">' + esc(r.conclusion) + '</span></td>'
+        + '<td>' + obj + '</td>'
+        + '<td>' + mode + '</td>'
+        + '<td>' + dur + '</td>'
+        + '<td>' + ct + '</td>'
+        + '<td>' + (r.decision ? '<code>' + esc(r.decision) + '</code>' : "—") + '</td></tr>';
+    }).join("");
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById("btnTheme");
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "dark" ? "☀️ 浅色模式" : "🌙 深色模式";
+    });
+
+    // Exports
+    function download(filename, content, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = filename;
+      a.click();
+    }
+    document.getElementById("btnExportJson").onclick = () =>
+      download("ai-review-dashboard.json", JSON.stringify(DATA, null, 2), "application/json");
+    document.getElementById("btnExportCsv").onclick = () => {
+      const cols = ["itemNumber","kind","title","decision","closeReason","triagePriority","workCandidate","verifiedEvidenceCount","rawEvidenceCount","numTurns","reviewDurationSec","costUsd","cacheHitRate","published","overridden","itemUrl","runUrl"];
+      const lines = [cols.join(","), ...DATA.items.map(it => cols.map(c => JSON.stringify(it[c] ?? "")).join(","))];
+      download("ai-review-dashboard.csv", "\ufeff" + lines.join("\n"), "text/csv;charset=utf-8");
+    };
   </script>
 </body>
 </html>
