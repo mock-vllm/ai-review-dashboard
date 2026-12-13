@@ -1,6 +1,6 @@
 # AI Review 服务效果实时看板（vLLM-Ascend）
 
-> **自动定时刷新**（GitHub Actions 每 4 小时采集一次 + 支持手动触发） · 最近更新：**2026-12-13 18:03 UTC+8**  
+> **自动定时刷新**（GitHub Actions 每 4 小时采集一次 + 支持手动触发） · 最近更新：**2026-12-13 19:11 UTC+8**  
 > 服务仓：[`mock-vllm/ai-review-service`](https://github.com/mock-vllm/ai-review-service) · 目标仓：[`mock-vllm/mock-vllm-ascend`](https://github.com/mock-vllm/mock-vllm-ascend) · 覆盖 **9** 条去重评审项（其中 **5** 条已真实投影评论+打标）
 
 ![KPI Overview](assets/kpi-cards.svg)
