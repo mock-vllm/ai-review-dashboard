@@ -1,0 +1,55 @@
+name: refresh-dashboard
+
+on:
+  schedule:
+    # Refresh every 4 hours automatically
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      max_runs:
+        description: "Max recent ai-review runs to inspect"
+        required: false
+        default: "40"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-ai-review-dashboard
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect live metrics from ai-review-service and mock-vllm-ascend
+        env:
+          DASHBOARD_TOKEN: ${{ secrets.DASHBOARD_TOKEN }}
+          SERVICE_REPO: ${{ vars.SERVICE_REPO || 'mock-vllm/ai-review-service' }}
+          TARGET_REPO: ${{ vars.TARGET_REPO || 'mock-vllm/mock-vllm-ascend' }}
+          MAX_RUNS: ${{ inputs.max_runs || '40' }}
+        run: |
+          if [ -z "$DASHBOARD_TOKEN" ]; then
+            echo "::error::Missing secret DASHBOARD_TOKEN (needs read-only Actions on ai-review-service and Issues on mock-vllm-ascend)."
+            exit 1
+          fi
+          node scripts/collect.mjs
+      - name: Render SVG charts, README dashboard, and interactive HTML
+        run: node scripts/render.mjs
+      - name: Commit updated dashboard snapshot
+        run: |
+          git config user.name "ai-review-dashboard[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dashboard.json assets/ README.md docs/index.html
+          if git diff --cached --quiet; then
+            echo "No dashboard changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(dashboard): refresh metrics snapshot ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git push origin main

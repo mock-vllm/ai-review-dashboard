@@ -1,0 +1,15 @@
+{
+  "name": "@mock-vllm/ai-review-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scheduled live effectiveness dashboard for mock-vllm AI review service",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "render": "node scripts/render.mjs",
+    "refresh": "node scripts/collect.mjs && node scripts/render.mjs"
+  }
+}
