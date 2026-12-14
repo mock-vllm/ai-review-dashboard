@@ -869,6 +869,13 @@ async function main() {
       rootCauseCluster: decision.rootCauseCluster || null,
       testingReview: decision.testingReview || null,
       reviewFindings: Array.isArray(decision.reviewFindings) ? decision.reviewFindings : [],
+      matchedDomains: Array.isArray(decision.matchedDomains)
+        ? decision.matchedDomains
+        : Array.isArray(meta?.matchedDomains)
+          ? meta.matchedDomains
+          : [],
+      compiledRuleCount: typeof meta?.compiledRuleCount === "number" ? meta.compiledRuleCount : 0,
+      staticSignalsCount: typeof meta?.staticSignalsCount === "number" ? meta.staticSignalsCount : 0,
       securityReview: decision.securityReview || { status: "not_applicable", summary: "", concerns: [] },
       securityStatus: decision.securityReview?.status || "not_applicable",
       prRating: decision.prRating && decision.prRating.overallTier !== "NA" ? decision.prRating : null,
