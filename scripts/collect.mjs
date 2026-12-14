@@ -28,7 +28,7 @@ const BASELINE_PATH = join(ROOT, "data", "community-baseline.json");
 
 const SERVICE_REPO = process.env.SERVICE_REPO || "mock-vllm/ai-review-service";
 const TARGET_REPO = process.env.TARGET_REPO || "mock-vllm/mock-vllm-ascend";
-const MAX_RUNS = Math.max(5, Number(process.env.MAX_RUNS || "80"));
+const MAX_RUNS = Math.max(5, Number(process.env.MAX_RUNS || "120"));
 
 function resolveToken() {
   const fromEnv =
@@ -314,26 +314,33 @@ async function extractRunArtifact(runId) {
     execFileSync("unzip", ["-o", "-q", zipPath, "-d", extractDir], { stdio: "ignore" });
 
     const files = findFiles(extractDir);
-    const decisionFile = files.find((f) => f.endsWith("/decision.json") || f.endsWith("\\decision.json"));
-    const metaFile = files.find((f) => f.endsWith("/meta.json") || f.endsWith("\\meta.json"));
+    const decisionFiles = files
+      .filter((f) => f.endsWith("/decision.json") || f.endsWith("\\decision.json"))
+      .sort();
 
-    if (!decisionFile) return null;
-    const decision = JSON.parse(readFileSync(decisionFile, "utf8"));
-    const meta = metaFile ? JSON.parse(readFileSync(metaFile, "utf8")) : null;
+    if (decisionFiles.length === 0) return [];
+    const results = [];
+    for (const decisionFile of decisionFiles) {
+      const dir = dirname(decisionFile);
+      const metaFile = join(dir, "meta.json");
+      const decision = JSON.parse(readFileSync(decisionFile, "utf8"));
+      const meta = existsSync(metaFile) ? JSON.parse(readFileSync(metaFile, "utf8")) : null;
 
-    const relParts = decisionFile.replace(/\\/g, "/").split("/");
-    const itemNumFromPath = Number(relParts[relParts.length - 2]);
-    const repoSlugFromPath = relParts[relParts.length - 3] || "";
-    const repoFromPath = repoSlugFromPath.includes("__")
-      ? repoSlugFromPath.replace("__", "/")
-      : TARGET_REPO;
+      const relParts = decisionFile.replace(/\\/g, "/").split("/");
+      const itemNumFromPath = Number(relParts[relParts.length - 2]);
+      const repoSlugFromPath = relParts[relParts.length - 3] || "";
+      const repoFromPath = repoSlugFromPath.includes("__")
+        ? repoSlugFromPath.replace("__", "/")
+        : TARGET_REPO;
 
-    return {
-      decision,
-      meta,
-      repo: meta?.repo || repoFromPath,
-      itemNumber: Number.isInteger(meta?.itemNumber) ? meta.itemNumber : itemNumFromPath,
-    };
+      results.push({
+        decision,
+        meta,
+        repo: meta?.repo || repoFromPath,
+        itemNumber: Number.isInteger(meta?.itemNumber) ? meta.itemNumber : itemNumFromPath,
+      });
+    }
+    return results;
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -341,7 +348,7 @@ async function extractRunArtifact(runId) {
 
 async function fetchTargetOpenBacklog(repo) {
   const openItems = [];
-  for (let page = 1; page <= 3; page += 1) {
+  for (let page = 1; page <= 8; page += 1) {
     try {
       const batch = await ghJson(
         `repos/${repo}/issues?state=open&sort=created&direction=desc&per_page=100&page=${page}`,
@@ -671,10 +678,19 @@ async function main() {
     : null;
 
   console.log(`Collecting ai-review runs from ${SERVICE_REPO} (limit ${MAX_RUNS})...`);
-  const runsPayload = await ghJson(
-    `repos/${SERVICE_REPO}/actions/workflows/review.yml/runs?per_page=${MAX_RUNS}`,
-  );
-  const allRuns = (runsPayload.workflow_runs || []).filter((r) => r.status === "completed");
+  const allRunsRaw = [];
+  const totalPages = Math.ceil(MAX_RUNS / 100);
+  for (let page = 1; page <= totalPages; page += 1) {
+    const perPage = Math.min(100, MAX_RUNS - allRunsRaw.length);
+    if (perPage <= 0) break;
+    const runsPayload = await ghJson(
+      `repos/${SERVICE_REPO}/actions/workflows/review.yml/runs?per_page=${perPage}&page=${page}`,
+    );
+    const batch = runsPayload.workflow_runs || [];
+    allRunsRaw.push(...batch);
+    if (batch.length < perPage) break;
+  }
+  const allRuns = allRunsRaw.filter((r) => r.status === "completed");
 
   const runRecords = [];
   for (const run of allRuns) {
@@ -687,16 +703,16 @@ async function main() {
 
     const jobBreakdown = await fetchRunJobBreakdown(run.id);
 
-    let extracted = null;
+    let extractedList = [];
     if (run.conclusion === "success") {
       try {
-        extracted = await extractRunArtifact(run.id);
+        extractedList = (await extractRunArtifact(run.id)) || [];
       } catch (err) {
         console.warn(`  run ${run.id}: artifact extraction skipped (${err.message})`);
       }
     }
 
-    if (!extracted) {
+    if (extractedList.length === 0) {
       const failureInfo =
         run.conclusion !== "success"
           ? classifyFailedJob(run.conclusion || "failure", jobBreakdown?.steps || [], jobDurationSec)
@@ -716,6 +732,7 @@ async function main() {
       continue;
     }
 
+    for (const extracted of extractedList) {
     const { decision, meta, repo, itemNumber } = extracted;
     const warnings = Array.isArray(meta?.warnings) ? meta.warnings : [];
     const classifiedWarnings = warnings.map((w) => ({
@@ -892,6 +909,7 @@ async function main() {
       closeDowngraded,
       derivedLabels: Array.isArray(meta?.derivedLabels) ? meta.derivedLabels : [],
     });
+    }
   }
 
   // Latest artifact-bearing run per (repo, itemNumber)

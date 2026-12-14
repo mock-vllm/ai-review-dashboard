@@ -5,14 +5,14 @@
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
     <rect width="172" height="4" rx="2" fill="#38bdf8"/>
     <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">快速分流减负占比</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">40%</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">12/30 单可快速处置</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">17.9%</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">46/257 单可快速处置</text>
   </g>
   <g transform="translate(200, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
     <rect width="172" height="4" rx="2" fill="#f97316"/>
     <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">高优/安全待指派</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">11 单</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">33 单</text>
     <text x="14" y="95" fill="#8b949e" font-size="11">P0/P1 · 精度 · 安全</text>
   </g>
   <g transform="translate(384, 18)">
@@ -26,21 +26,21 @@
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
     <rect width="172" height="4" rx="2" fill="#22c55e"/>
     <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">证据确定性核验</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">94.7%</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">177/187 保留 (4 诊断单)</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">94.5%</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">1265/1339 保留 (59 诊断单)</text>
   </g>
   <g transform="translate(752, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
     <rect width="172" height="4" rx="2" fill="#a78bfa"/>
     <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">诊断首响中位 / P95</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">14.6m</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">P95 22.3m</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">3.9m</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">P95 9.3m</text>
   </g>
   <g transform="translate(936, 18)">
     <rect width="172" height="112" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
     <rect width="172" height="4" rx="2" fill="#34d399"/>
     <text x="14" y="30" fill="#8b949e" font-size="12" font-weight="600">单次成本 / Cache</text>
-    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">$1.57</text>
-    <text x="14" y="95" fill="#8b949e" font-size="11">Cache 94.8% · 45.9t</text>
+    <text x="14" y="68" fill="#f0f6fc" font-size="27" font-weight="700">$0.57</text>
+    <text x="14" y="95" fill="#8b949e" font-size="11">Cache 88.6% · 20.9t</text>
   </g>
 </svg>
