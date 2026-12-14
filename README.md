@@ -8,7 +8,7 @@
 > - **视图 3 · [工程效能与成本剖析](https://mock-vllm.github.io/ai-review-dashboard/#engineering)**（面向 `ai-review` 系统工程开发者：阶段耗时拆解、Token 成本结构、长尾高耗异常单、历史故障分类）
 > - **视图 4 · [阶段准入门禁与社区 ROI](https://mock-vllm.github.io/ai-review-dashboard/#governance)**（面向社区 TC 与汇报：三阶段准入红绿灯 + 基于 `vllm-ascend` 近 90 天 722 单真实基线的月度成本/工时测算器）
 
-- **最近自动刷新**：`2026-12-14 01:01 UTC+8`（GitHub Actions 每 4 小时自动采集并部署）
+- **最近自动刷新**：`2026-12-14 11:03 UTC+8`（GitHub Actions 每 4 小时自动采集并部署）
 - **数据源**：服务仓 [`mock-vllm/ai-review-service`](https://github.com/mock-vllm/ai-review-service) · 目标仓 [`mock-vllm/mock-vllm-ascend`](https://github.com/mock-vllm/mock-vllm-ascend) · 社区基线 `vllm-project/vllm-ascend` (90d / 722 closed issues)
 
 ![核心指标总览](./assets/kpi-cards.svg)
