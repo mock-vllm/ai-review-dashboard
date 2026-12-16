@@ -364,18 +364,89 @@ async function fetchTargetOpenBacklog(repo) {
   return openItems;
 }
 
+const MAINTAINER_ASSOCIATIONS = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+const FEEDBACK_CATEGORIES = new Set(["decision", "label", "rule", "evidence", "missing", "general"]);
+
+function parseSieveFeedbackComment(comment) {
+  if (!comment || typeof comment.body !== "string") return null;
+  if (comment.user?.type === "Bot") return null;
+  const assoc = String(comment.author_association || "").toUpperCase();
+  if (!MAINTAINER_ASSOCIATIONS.has(assoc)) return null;
+
+  const lines = comment.body.replace(/\r\n/g, "\n").split("\n");
+  let cmdIdx = -1;
+  let match = null;
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) continue;
+    match = /^\/(?:sieve|infra-sieve)\s+(wrong|bad|partial|feedback)(?:\s+(.*))?$/i.exec(trimmed);
+    cmdIdx = i;
+    break;
+  }
+  if (!match || cmdIdx < 0) return null;
+
+  const verdict = match[1].toLowerCase() === "partial" ? "partial" : "wrong";
+  let remainder = (match[2] || "").trim();
+  let category = "general";
+  if (remainder.length > 0) {
+    const sp = remainder.search(/\s/);
+    const first = (sp === -1 ? remainder : remainder.slice(0, sp))
+      .replace(/^[:\-–—]+|[:\-–—]+$/g, "")
+      .toLowerCase();
+    if (FEEDBACK_CATEGORIES.has(first)) {
+      category = first;
+      remainder = sp === -1 ? "" : remainder.slice(sp).trim();
+    }
+  }
+  const trailing = lines.slice(cmdIdx + 1).join("\n").trim();
+  const reason = [remainder, trailing].filter(Boolean).join("\n").trim();
+  if (!reason) return null;
+
+  return {
+    commentId: comment.id,
+    commentUrl: comment.html_url || null,
+    author: comment.user?.login || "maintainer",
+    verdict,
+    category,
+    reason,
+    createdAt: comment.created_at || null,
+    badcaseIssueUrl: null,
+  };
+}
+
+async function fetchFeedbackIssueIndex(serviceRepo) {
+  const byCommentId = new Map();
+  try {
+    const issues = await ghJson(
+      `repos/${serviceRepo}/issues?state=all&labels=${encodeURIComponent("infra-sieve:badcase")}&per_page=100`,
+    );
+    for (const iss of Array.isArray(issues) ? issues : []) {
+      const body = typeof iss.body === "string" ? iss.body : "";
+      const m = /<!--\s*infra-sieve-feedback:[^#]+#\d+:comment:(\d+)\s*-->/.exec(body);
+      if (m) {
+        byCommentId.set(Number(m[1]), iss.html_url);
+      }
+    }
+  } catch {
+    // optional if no badcase issues exist yet
+  }
+  return byCommentId;
+}
+
 async function fetchTargetItemState(repo, itemNumber) {
   try {
     const issue = await ghJson(`repos/${repo}/issues/${itemNumber}`);
     const comments = await ghJson(`repos/${repo}/issues/${itemNumber}/comments?per_page=100`);
     const marker = `<!-- ai-review:${repo}#${itemNumber} -->`;
+    const commentList = Array.isArray(comments) ? comments : [];
     const botComment =
-      (Array.isArray(comments) ? comments : []).find(
+      commentList.find(
         (c) => c.user?.type === "Bot" && typeof c.body === "string" && c.body.includes(marker),
       ) ||
-      (Array.isArray(comments) ? comments : []).find(
+      commentList.find(
         (c) => typeof c.body === "string" && (c.body.includes(marker) || c.body.includes("ai-review-projection")),
       );
+    const maintainerFeedbacks = commentList.map(parseSieveFeedbackComment).filter(Boolean);
 
     const isPullRequest = Boolean(issue.pull_request);
     let prMeta = null;
@@ -430,6 +501,7 @@ async function fetchTargetItemState(repo, itemNumber) {
       partialVotes:
         Number(botComment?.reactions?.eyes || 0) +
         Number(botComment?.reactions?.confused || 0),
+      maintainerFeedbacks,
     };
   } catch (err) {
     return {
@@ -453,6 +525,7 @@ async function fetchTargetItemState(repo, itemNumber) {
       thumbsUp: 0,
       thumbsDown: 0,
       partialVotes: 0,
+      maintainerFeedbacks: [],
     };
   }
 }
@@ -928,6 +1001,9 @@ async function main() {
   const openIssuesInRepo = rawOpenBacklog.filter((i) => !i.pull_request);
   const openPrsInRepo = rawOpenBacklog.filter((i) => Boolean(i.pull_request));
 
+  // Fetch logged /sieve badcase issues from service repo for direct cross-linking
+  const feedbackIssueIndex = await fetchFeedbackIssueIndex(SERVICE_REPO);
+
   // Enrich each reviewed item with live GitHub state
   const items = [];
   for (const rec of latestByItem.values()) {
@@ -986,14 +1062,20 @@ async function main() {
       thumbsUp: live.thumbsUp,
       thumbsDown: live.thumbsDown,
       partialVotes: live.partialVotes,
-      evalVerdict:
-        live.thumbsDown > 0 && live.thumbsDown >= live.thumbsUp
-          ? "inaccurate"
-          : live.thumbsUp > 0 && live.partialVotes === 0 && live.thumbsDown === 0
-            ? "accurate"
-            : live.partialVotes > 0 || (live.thumbsUp > 0 && live.thumbsDown > 0)
-              ? "partial"
-              : "unrated",
+      maintainerFeedbacks: (live.maintainerFeedbacks || []).map((fb) => ({
+        ...fb,
+        badcaseIssueUrl: feedbackIssueIndex.get(fb.commentId) || fb.badcaseIssueUrl || null,
+      })),
+      evalVerdict: (() => {
+        const wrongCmds = (live.maintainerFeedbacks || []).filter((f) => f.verdict === "wrong").length;
+        const partialCmds = (live.maintainerFeedbacks || []).filter((f) => f.verdict === "partial").length;
+        const downTotal = live.thumbsDown + wrongCmds;
+        const partialTotal = live.partialVotes + partialCmds;
+        if (downTotal > 0 && downTotal >= live.thumbsUp) return "inaccurate";
+        if (live.thumbsUp > 0 && partialTotal === 0 && downTotal === 0) return "accurate";
+        if (partialTotal > 0 || (live.thumbsUp > 0 && downTotal > 0)) return "partial";
+        return "unrated";
+      })(),
       overridden,
       overrideDetail,
       safetyViolation: securityActionableViolation,
@@ -1004,6 +1086,14 @@ async function main() {
 
     // Determine Badcase triggers for Page 2 Developer Workbench
     const badcaseReasons = [];
+    for (const fb of enriched.maintainerFeedbacks || []) {
+      badcaseReasons.push({
+        code: "sieve_feedback",
+        severity: fb.verdict === "wrong" ? "critical" : "warn",
+        label: `/sieve ${fb.verdict} (${fb.category}) · @${fb.author}`,
+        detail: fb.reason.slice(0, 180),
+      });
+    }
     if (enriched.safetyViolation) {
       badcaseReasons.push({
         code: "safety_violation",

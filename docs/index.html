@@ -2126,8 +2126,8 @@
       document.getElementById("q-eval-scorecard").innerHTML = `
         <div class="panel-header" style="margin-bottom:14px;">
           <div>
-            <h3 class="panel-title">业务 Maintainer 验收准确率计分板 (GitHub 评论原生表情打分)</h3>
-            <p class="panel-sub">业务同学直接在 mock-vllm-ascend 的 AI 评论左下角点击表情即可打分：<strong>👍 准确可用 (1.0)</strong> · <strong>👀 部分准确/局部微调 (0.5)</strong> · <strong>👎 不准确 (0.0，可回复错因)</strong>，每 4 小时自动汇总</p>
+            <h3 class="panel-title">业务 Maintainer 验收准确率计分板 (表情打分 + /sieve 负反馈命令)</h3>
+            <p class="panel-sub">Maintainer 可直接在 <code>infra-sieve</code> 评论点表情打分（<strong>👍 准确可用 (1.0)</strong> · <strong>👀 部分准确 (0.5)</strong> · <strong>👎 不准确 (0.0)</strong>），或回复 <code>/sieve wrong &lt;原因&gt;</code> / <code>/sieve partial &lt;原因&gt;</code> 自动建 Badcase 单并汇入下方诊断池</p>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="badge badge-good">👍 准确可用: ${es.accurateCount}</span>
@@ -2939,6 +2939,30 @@
       } else {
         // Developer Diagnostics Mode
         body.innerHTML = `
+          ${(item.maintainerFeedbacks || []).length ? `
+          <div class="drawer-sec">
+            <h4>Maintainer /sieve 负反馈记录 (${item.maintainerFeedbacks.length})</h4>
+            ${item.maintainerFeedbacks
+              .map(
+                (fb) => `
+              <div class="prescription-card" style="border-left-color:${fb.verdict === "wrong" ? "var(--danger-dot)" : "var(--warn-dot)"};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <span class="badge ${fb.verdict === "wrong" ? "badge-danger" : "badge-warn"}">/sieve ${esc(fb.verdict)}</span>
+                    <span class="badge badge-neutral">${esc(fb.category)}</span>
+                    <strong style="font-size:13px;">@${esc(fb.author)}</strong>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    ${fb.commentUrl ? `<a class="btn btn-xs" href="${esc(fb.commentUrl)}" target="_blank" rel="noopener">原评论 ↗</a>` : ""}
+                    ${fb.badcaseIssueUrl ? `<a class="btn btn-xs" href="${esc(fb.badcaseIssueUrl)}" target="_blank" rel="noopener">Badcase 单 ↗</a>` : ""}
+                  </div>
+                </div>
+                <div style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;">${esc(fb.reason)}</div>
+              </div>`
+              )
+              .join("")}
+          </div>` : ""}
+
           <div class="drawer-sec">
             <h4>人机一致性与标签 Diff</h4>
             <div class="ev-item">
