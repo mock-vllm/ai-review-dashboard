@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_PATH = join(ROOT, "data", "dashboard.json");
 const BASELINE_PATH = join(ROOT, "data", "community-baseline.json");
+const GOLDEN_DATASET_PATH = join(ROOT, "data", "golden-dataset.json");
 
 const SERVICE_REPO = process.env.SERVICE_REPO || "mock-vllm/ai-review-service";
 const TARGET_REPO = process.env.TARGET_REPO || "mock-vllm/mock-vllm-ascend";
@@ -379,13 +380,14 @@ function parseSieveFeedbackComment(comment) {
   for (let i = 0; i < lines.length; i += 1) {
     const trimmed = lines[i].trim();
     if (!trimmed) continue;
-    match = /^\/(?:sieve|infra-sieve)\s+(wrong|bad|partial|feedback)(?:\s+(.*))?$/i.exec(trimmed);
+    match = /^\/(?:sieve|infra-sieve)\s+(good|wrong|bad|partial|feedback)(?:\s+(.*))?$/i.exec(trimmed);
     cmdIdx = i;
     break;
   }
   if (!match || cmdIdx < 0) return null;
 
-  const verdict = match[1].toLowerCase() === "partial" ? "partial" : "wrong";
+  const rawSub = match[1].toLowerCase();
+  const verdict = rawSub === "good" ? "good" : rawSub === "partial" ? "partial" : "wrong";
   let remainder = (match[2] || "").trim();
   let category = "general";
   if (remainder.length > 0) {
@@ -1067,13 +1069,15 @@ async function main() {
         badcaseIssueUrl: feedbackIssueIndex.get(fb.commentId) || fb.badcaseIssueUrl || null,
       })),
       evalVerdict: (() => {
+        const goodCmds = (live.maintainerFeedbacks || []).filter((f) => f.verdict === "good").length;
         const wrongCmds = (live.maintainerFeedbacks || []).filter((f) => f.verdict === "wrong").length;
         const partialCmds = (live.maintainerFeedbacks || []).filter((f) => f.verdict === "partial").length;
+        const upTotal = live.thumbsUp + goodCmds;
         const downTotal = live.thumbsDown + wrongCmds;
         const partialTotal = live.partialVotes + partialCmds;
-        if (downTotal > 0 && downTotal >= live.thumbsUp) return "inaccurate";
-        if (live.thumbsUp > 0 && partialTotal === 0 && downTotal === 0) return "accurate";
-        if (partialTotal > 0 || (live.thumbsUp > 0 && downTotal > 0)) return "partial";
+        if (downTotal > 0 && downTotal >= upTotal) return "inaccurate";
+        if (upTotal > 0 && partialTotal === 0 && downTotal === 0) return "accurate";
+        if (partialTotal > 0 || (upTotal > 0 && downTotal > 0)) return "partial";
         return "unrated";
       })(),
       overridden,
@@ -1087,6 +1091,7 @@ async function main() {
     // Determine Badcase triggers for Page 2 Developer Workbench
     const badcaseReasons = [];
     for (const fb of enriched.maintainerFeedbacks || []) {
+      if (fb.verdict === "good") continue;
       badcaseReasons.push({
         code: "sieve_feedback",
         severity: fb.verdict === "wrong" ? "critical" : "warn",
@@ -1718,6 +1723,238 @@ async function main() {
     },
   ];
 
+  // ==================== PAGE 5: GOLDEN DATASET & REGRESSION VIEW ====================
+  const prevSnapshotsByKey = new Map();
+  if (existsSync(DATA_PATH)) {
+    try {
+      const prevDash = JSON.parse(readFileSync(DATA_PATH, "utf8"));
+      for (const prevCase of prevDash?.datasetView?.cases || []) {
+        if (prevCase?.itemNumber && prevCase?.baselineSnapshot) {
+          const key = `${prevCase.itemNumber}:${prevCase.commentId ?? "manual"}`;
+          prevSnapshotsByKey.set(key, prevCase.baselineSnapshot);
+        }
+      }
+    } catch {
+      // ignore malformed previous dashboard.json
+    }
+  }
+
+  let manualGoldenCases = [];
+  if (existsSync(GOLDEN_DATASET_PATH)) {
+    try {
+      const parsedGolden = JSON.parse(readFileSync(GOLDEN_DATASET_PATH, "utf8"));
+      if (Array.isArray(parsedGolden?.cases)) {
+        manualGoldenCases = parsedGolden.cases;
+      } else if (Array.isArray(parsedGolden)) {
+        manualGoldenCases = parsedGolden;
+      }
+    } catch (err) {
+      console.warn(`  failed to parse ${GOLDEN_DATASET_PATH}: ${err.message}`);
+    }
+  }
+
+  const manualByItem = new Map(
+    manualGoldenCases
+      .filter((c) => c && Number.isFinite(Number(c.itemNumber)))
+      .map((c) => [Number(c.itemNumber), c]),
+  );
+
+  function extractItemSnapshot(item, capturedAt) {
+    if (!item) return null;
+    const verifiedFiles = [
+      ...new Set(
+        (item.evidence || [])
+          .map((e) => e?.file)
+          .filter((f) => typeof f === "string" && f.length > 0),
+      ),
+    ].slice(0, 8);
+    return {
+      decision: item.decision || null,
+      routingLabel: item.routingLabel || null,
+      priority: item.triagePriority || null,
+      workLane: item.workLane || null,
+      verifiedFiles,
+      model: item.model || null,
+      promptVersion: item.promptVersion || null,
+      schemaVersion: item.schemaVersion || null,
+      capturedAt: capturedAt || item.reviewedAt || new Date().toISOString(),
+    };
+  }
+
+  const itemsByNumber = new Map(items.map((i) => [Number(i.itemNumber), i]));
+  const datasetItemNums = new Set([
+    ...items.filter((i) => (i.maintainerFeedbacks || []).length > 0).map((i) => Number(i.itemNumber)),
+    ...manualByItem.keys(),
+  ]);
+
+  const datasetCases = [];
+  for (const num of [...datasetItemNums].sort((a, b) => b - a)) {
+    const item = itemsByNumber.get(num) || null;
+    const manual = manualByItem.get(num) || null;
+    const feedbacks = [...(item?.maintainerFeedbacks || [])].sort((a, b) => {
+      const ta = Date.parse(a.createdAt || "") || 0;
+      const tb = Date.parse(b.createdAt || "") || 0;
+      if (ta !== tb) return ta - tb;
+      return (a.commentId || 0) - (b.commentId || 0);
+    });
+
+    const latestFb = feedbacks.length > 0 ? feedbacks[feedbacks.length - 1] : null;
+    const hadPriorBadcase =
+      feedbacks.some((f) => f.verdict === "wrong" || f.verdict === "partial") ||
+      manual?.hadPriorBadcase === true;
+
+    const rawVerdict = latestFb?.verdict || manual?.verdict || "wrong";
+    const caseType = rawVerdict === "good" ? "good" : rawVerdict === "partial" ? "partial" : "bad";
+    const source =
+      latestFb && manual ? "merged" : latestFb ? "sieve_comment" : "manual_json";
+    const commentId = latestFb?.commentId ?? null;
+    const snapKey = `${num}:${commentId ?? "manual"}`;
+    const currentSnapshot = extractItemSnapshot(item, item?.reviewedAt || null);
+    const baselineSnapshot =
+      manual?.baselineSnapshot ||
+      prevSnapshotsByKey.get(snapKey) ||
+      extractItemSnapshot(item, latestFb?.createdAt || item?.reviewedAt || null);
+
+    const expectations = {
+      expectedDecision: manual?.expectedDecision || null,
+      expectedRoutingLabel: manual?.expectedRoutingLabel || null,
+      forbiddenLabels: Array.isArray(manual?.forbiddenLabels) ? manual.forbiddenLabels : [],
+      mustEvidencePaths: Array.isArray(manual?.mustEvidencePaths) ? manual.mustEvidencePaths : [],
+    };
+    const hasManualAssertions = Boolean(
+      expectations.expectedDecision ||
+        expectations.expectedRoutingLabel ||
+        expectations.forbiddenLabels.length > 0 ||
+        expectations.mustEvidencePaths.length > 0,
+    );
+
+    let regressionStatus = "unreviewed";
+    let regressionDetail = "当前尚无最新 AI 评审产物";
+
+    if (currentSnapshot) {
+      const curRouting = currentSnapshot.routingLabel || "无路由标签";
+      const baseRouting = baselineSnapshot?.routingLabel || "无路由标签";
+      const curDec = currentSnapshot.decision || "--";
+      const baseDec = baselineSnapshot?.decision || "--";
+
+      if (hasManualAssertions) {
+        const failures = [];
+        if (expectations.expectedDecision && currentSnapshot.decision !== expectations.expectedDecision) {
+          failures.push(`决策不符: 期望 ${expectations.expectedDecision}，实际 ${curDec}`);
+        }
+        if (
+          expectations.expectedRoutingLabel &&
+          currentSnapshot.routingLabel !== expectations.expectedRoutingLabel
+        ) {
+          failures.push(`路由不符: 期望 ${expectations.expectedRoutingLabel}，实际 ${curRouting}`);
+        }
+        const curLabels = new Set([...(item?.derivedLabels || []), ...(item?.liveBotLabels || [])]);
+        for (const forbid of expectations.forbiddenLabels) {
+          if (curLabels.has(forbid)) failures.push(`命中禁用标签: ${forbid}`);
+        }
+        for (const reqPath of expectations.mustEvidencePaths) {
+          if (!currentSnapshot.verifiedFiles.some((f) => f.includes(reqPath))) {
+            failures.push(`缺少必含证据路径: ${reqPath}`);
+          }
+        }
+        if (failures.length === 0) {
+          regressionStatus = caseType === "good" && !hadPriorBadcase ? "pass" : "fixed";
+          regressionDetail = `全部结构化断言通过 (${curDec} · ${curRouting})`;
+        } else {
+          regressionStatus = caseType === "good" ? "regressed" : "failing";
+          regressionDetail = failures.join("；");
+        }
+      } else if (caseType === "good") {
+        const drifted =
+          baselineSnapshot &&
+          (currentSnapshot.decision !== baselineSnapshot.decision ||
+            currentSnapshot.routingLabel !== baselineSnapshot.routingLabel);
+        if (drifted) {
+          regressionStatus = "regressed";
+          regressionDetail = `偏离冻结基线: ${baseDec}/${baseRouting} → ${curDec}/${curRouting}`;
+        } else {
+          regressionStatus = hadPriorBadcase ? "fixed" : "pass";
+          regressionDetail = hadPriorBadcase
+            ? `历史坏例已通过 /sieve good 验证转正并保持 (${curDec} · ${curRouting})`
+            : `与冻结基线一致 (${curDec} · ${curRouting})`;
+        }
+      } else {
+        const changed =
+          baselineSnapshot &&
+          (currentSnapshot.decision !== baselineSnapshot.decision ||
+            currentSnapshot.routingLabel !== baselineSnapshot.routingLabel);
+        if (changed) {
+          regressionStatus = "changed";
+          regressionDetail = `重跑输出已变更 (${baseDec}/${baseRouting} → ${curDec}/${curRouting})，待确认后发 /sieve good 转正`;
+        } else {
+          regressionStatus = "failing";
+          regressionDetail = `当前输出仍与旧错快照一致 (${curDec} · ${curRouting})`;
+        }
+      }
+    }
+
+    datasetCases.push({
+      itemNumber: num,
+      kind: item?.kind || manual?.kind || "issue",
+      title: item?.title || manual?.title || `Item #${num}`,
+      itemUrl: item?.itemUrl || `https://github.com/${TARGET_REPO}/issues/${num}`,
+      botCommentUrl: item?.botCommentUrl || null,
+      caseType,
+      source,
+      category: latestFb?.category || manual?.category || "general",
+      reason: latestFb?.reason || manual?.reason || "",
+      author: latestFb?.author || manual?.author || "maintainer",
+      commentId,
+      commentUrl: latestFb?.commentUrl || null,
+      badcaseIssueUrl: latestFb?.badcaseIssueUrl || null,
+      annotatedAt: latestFb?.createdAt || manual?.annotatedAt || null,
+      hadPriorBadcase,
+      historyCount: feedbacks.length,
+      history: feedbacks,
+      baselineSnapshot,
+      currentSnapshot,
+      expectations,
+      regressionStatus,
+      regressionDetail,
+    });
+  }
+
+  const dsGoodCases = datasetCases.filter((c) => c.caseType === "good");
+  const dsBadCases = datasetCases.filter((c) => c.caseType === "bad");
+  const dsPartialCases = datasetCases.filter((c) => c.caseType === "partial");
+  const dsGoodPass = dsGoodCases.filter(
+    (c) => c.regressionStatus === "pass" || c.regressionStatus === "fixed",
+  ).length;
+  const dsGoodRegressed = dsGoodCases.filter((c) => c.regressionStatus === "regressed").length;
+  const dsBadHistory = datasetCases.filter((c) => c.hadPriorBadcase || c.caseType !== "good");
+  const dsBadFixed = dsBadHistory.filter((c) => c.regressionStatus === "fixed").length;
+  const dsBadChanged = dsBadHistory.filter((c) => c.regressionStatus === "changed").length;
+  const dsBadFailing = dsBadHistory.filter((c) => c.regressionStatus === "failing").length;
+
+  const dsByCategory = {};
+  for (const c of datasetCases) {
+    dsByCategory[c.category] = (dsByCategory[c.category] || 0) + 1;
+  }
+
+  const datasetView = {
+    summary: {
+      totalCases: datasetCases.length,
+      goodCount: dsGoodCases.length,
+      badCount: dsBadCases.length,
+      partialCount: dsPartialCases.length,
+      goodPassCount: dsGoodPass,
+      goodRegressedCount: dsGoodRegressed,
+      goodPassRate: dsGoodCases.length > 0 ? round((dsGoodPass / dsGoodCases.length) * 100, 1) : null,
+      badHistoryCount: dsBadHistory.length,
+      badFixedCount: dsBadFixed,
+      badChangedCount: dsBadChanged,
+      badFailingCount: dsBadFailing,
+      badFixRate: dsBadHistory.length > 0 ? round((dsBadFixed / dsBadHistory.length) * 100, 1) : null,
+      byCategory: dsByCategory,
+    },
+    cases: datasetCases,
+  };
+
   const snapshot = {
     schemaVersion: "dashboard/v2",
     generatedAt: new Date().toISOString(),
@@ -1847,6 +2084,7 @@ async function main() {
       },
     },
     communityBaseline,
+    datasetView,
     gates,
     distributions: {
       byDecision,

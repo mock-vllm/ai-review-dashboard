@@ -38,7 +38,7 @@
       --spacing-64: 64px;
       --spacing-96: 96px;
 
-      --page-max-width: 1120px;
+      --page-max-width: min(1480px, 94vw);
       --card-padding: 24px;
       --element-gap: 16px;
 
@@ -365,12 +365,18 @@
       border-radius: var(--radius-buttons);
     }
 
-    /* Role-Isolated 4-Page Navigation Tabs */
+    /* Role-Isolated 5-Page Navigation Tabs */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
       padding: 0;
+    }
+    @media (max-width: 1180px) {
+      .nav-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 8px 0;
+      }
     }
     @media (max-width: 960px) {
       .nav-tabs {
@@ -443,6 +449,7 @@
     .role-aidev::before { background: var(--purple-dot); }
     .role-ops::before { background: var(--good-dot); }
     .role-gov::before { background: var(--warn-dot); }
+    .role-dataset::before { background: #0d9488; }
     .nav-tab-title {
       font-size: 14px;
       font-weight: 600;
@@ -1205,7 +1212,7 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(720px, 95vw);
+      width: min(840px, 95vw);
       background: var(--bg-card);
       border-left: 1px solid var(--border);
       box-shadow: var(--shadow-drawer);
@@ -1363,6 +1370,13 @@
             <span class="nav-count-pill" id="nav-pill-governance">--</span>
           </div>
           <div class="nav-tab-title">4. 阶段准入门禁与 ROI</div>
+        </button>
+        <button class="nav-tab" data-page="dataset" role="tab" aria-selected="false" type="button">
+          <div class="nav-tab-top">
+            <span class="nav-role-tag role-dataset">验证集回归</span>
+            <span class="nav-count-pill" id="nav-pill-dataset">--</span>
+          </div>
+          <div class="nav-tab-title">5. 黄金验证集与回归基准</div>
         </button>
       </nav>
     </div>
@@ -1624,6 +1638,50 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== PAGE 5: GOLDEN DATASET & REGRESSION BENCHMARK ==================== -->
+    <section id="page-dataset" class="page-view">
+      <div class="role-banner">
+        <div class="role-banner-left">
+          <span class="badge badge-info" style="background:rgba(13,148,136,0.12);color:#0f766e;border-color:rgba(13,148,136,0.3);">黄金验证集 · 回归考卷视角</span>
+          <div class="role-banner-desc">
+            <strong>聚焦跨版本功能验证：</strong>沉淀人工精标的 <code>/sieve good</code> 标杆基线与 <code>/sieve bad</code> / <code>partial</code> 错题集，对比「冻结基线/旧错快照 vs 最新版 AI 输出」，持续追踪保真率、退化告警与修复转正进度。
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-xs" href="./golden-dataset.json" target="_blank" rel="noopener">Dataset JSON ↗</a>
+          <button class="btn btn-primary btn-xs" id="btn-export-dataset" type="button">导出验证集 JSON</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="d-kpis"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">黄金验证集题库与回归比对 (Golden Benchmark &amp; Regression Suite)</h2>
+            <p class="panel-sub">在目标仓 Issue / PR 下评论 <code>/sieve good &lt;原因&gt;</code>（自动冻结当前输出为基线）或 <code>/sieve bad &lt;原因&gt;</code>（记录错题并建跟踪单），看板刷新后自动归入本页</p>
+          </div>
+          <div class="filter-inputs">
+            <select id="d-category-filter" class="select-sm" aria-label="按归因维度筛选">
+              <option value="all">全部归因维度</option>
+              <option value="decision">decision (决策)</option>
+              <option value="label">label (标签)</option>
+              <option value="rule">rule (规则)</option>
+              <option value="evidence">evidence (源码证据)</option>
+              <option value="missing">missing (漏报)</option>
+              <option value="general">general (综合)</option>
+            </select>
+            <input id="d-search" class="input-sm" type="search" aria-label="筛选单号、标题或复盘原因" placeholder="筛选单号 / 标题 / 复盘原因..." />
+          </div>
+        </div>
+
+        <div class="queue-toolbar">
+          <div class="pill-tabs" id="d-filter-pills"></div>
+        </div>
+        <div id="d-table"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Dual-Perspective Slide-over Drawer -->
@@ -1656,12 +1714,18 @@
   (function () {
     const DATA = JSON.parse(document.getElementById("dashboard-data").textContent);
     const ITEMS_BY_NUM = new Map((DATA.items || []).map((i) => [Number(i.itemNumber), i]));
+    const DATASET_BY_NUM = new Map(
+      ((DATA.datasetView && DATA.datasetView.cases) || []).map((c) => [Number(c.itemNumber), c])
+    );
 
     const state = {
       page: "maintainer",
       mQueue: "urgent",
       mImpact: "all",
       mSearch: "",
+      dFilter: "all",
+      dCategory: "all",
+      dSearch: "",
       drawerItemNum: null,
       drawerMode: "maintainer",
       roiUnitCost: DATA.governanceView?.roiDefaults?.currentUnitCostUsd || 0.75,
@@ -1739,7 +1803,7 @@
     }
 
     function switchPage(page, updateHash = true) {
-      const allowed = ["maintainer", "quality", "engineering", "governance"];
+      const allowed = ["maintainer", "quality", "engineering", "governance", "dataset"];
       const next = allowed.includes(page) ? page : "maintainer";
       state.page = next;
       document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -1775,6 +1839,13 @@
       const passGates = (DATA.gates || []).filter((g) => g.status === "PASS").length;
       document.getElementById("nav-pill-governance").textContent =
         passGates + "/" + (DATA.gates || []).length + " 门禁通过";
+      const ds = DATA.datasetView?.summary || {};
+      const dsTotal = ds.totalCases || 0;
+      const dsReg = ds.goodRegressedCount || 0;
+      document.getElementById("nav-pill-dataset").textContent =
+        dsTotal > 0
+          ? dsTotal + " 题" + (dsReg > 0 ? " · 🚨" + dsReg + " 退化" : " · " + (ds.goodCount || 0) + "好/" + ((ds.badCount || 0) + (ds.partialCount || 0)) + "坏")
+          : "0 题 · 待录入";
     }
 
     // ==================== PAGE 1: MAINTAINER ====================
@@ -2800,6 +2871,249 @@
       updateRoiCalc();
     }
 
+    // ==================== PAGE 5: GOLDEN DATASET & REGRESSION ====================
+    function datasetCaseTypeBadge(caseType) {
+      if (caseType === "good") return '<span class="badge badge-good">👍 Goodcase</span>';
+      if (caseType === "partial") return '<span class="badge badge-warn">👀 Partial</span>';
+      return '<span class="badge badge-danger">👎 Badcase</span>';
+    }
+
+    function datasetStatusBadge(status) {
+      const map = {
+        pass: ["✅ 基线保真", "badge-good"],
+        fixed: ["✅ 已修复转正", "badge-good"],
+        regressed: ["🚨 基线退化", "badge-danger"],
+        changed: ["🟡 重跑已变·待复核", "badge-warn"],
+        failing: ["❌ 待修复", "badge-danger"],
+        unreviewed: ["⚪ 无最新产物", "badge-neutral"],
+      };
+      const [label, cls] = map[status] || [status || "--", "badge-neutral"];
+      return '<span class="badge ' + cls + '">' + esc(label) + "</span>";
+    }
+
+    function fmtSnapShort(snap) {
+      if (!snap) return '<span style="color:var(--text-muted)">--</span>';
+      const dec = snap.decision || "--";
+      const route = snap.routingLabel ? snap.routingLabel.replace(/^ai-review:/, "") : "无路由";
+      return "<code>" + esc(dec) + "</code> · <code>" + esc(route) + "</code>";
+    }
+
+    function renderDatasetPage() {
+      const dv = DATA.datasetView || { summary: {}, cases: [] };
+      const s = dv.summary || {};
+      const cases = dv.cases || [];
+
+      const kpiCards = [
+        {
+          icon: ICONS.database,
+          badgeTone: "badge-info",
+          label: "黄金验证集总题数",
+          badge: (s.goodCount || 0) + " 好 · " + (s.badCount || 0) + " 坏 · " + (s.partialCount || 0) + " 半对",
+          value: (s.totalCases || 0) + " 题",
+          sub: "通过 /sieve good|bad|partial 评论或 golden-dataset.json 沉淀",
+        },
+        {
+          icon: ICONS.check,
+          badgeTone: s.goodRegressedCount > 0 ? "badge-danger" : "badge-good",
+          label: "Goodcase 基线保真率",
+          badge: "目标 100%",
+          value: s.goodPassRate !== null && s.goodPassRate !== undefined ? s.goodPassRate + "%" : "待录入",
+          sub: (s.goodPassCount || 0) + " / " + (s.goodCount || 0) + " 道标杆题与冻结基线保持一致",
+        },
+        {
+          icon: ICONS.wrench,
+          badgeTone: (s.badChangedCount || 0) > 0 ? "badge-warn" : "badge-info",
+          label: "历史坏例修复转正率",
+          badge: (s.badChangedCount || 0) + " 题重跑待复核",
+          value: s.badFixRate !== null && s.badFixRate !== undefined ? s.badFixRate + "%" : "待录入",
+          sub: (s.badFixedCount || 0) + " 已转正 · " + (s.badFailingCount || 0) + " 待修 · 共 " + (s.badHistoryCount || 0) + " 历史坏例",
+        },
+        {
+          icon: ICONS.alert,
+          badgeTone: (s.goodRegressedCount || 0) > 0 ? "badge-danger" : "badge-good",
+          label: "基线退化告警 (Regression)",
+          badge: "红线 = 0",
+          value: (s.goodRegressedCount || 0) + " 单",
+          sub: (s.goodRegressedCount || 0) === 0 ? "已收录标杆题零退化" : "存在 Goodcase 重跑后偏离基线，请立即排查",
+        },
+      ];
+
+      document.getElementById("d-kpis").innerHTML = kpiCards
+        .map(
+          (c) => `
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <div class="kpi-icon">${c.icon}</div>
+            <span class="badge ${c.badgeTone}">${esc(c.badge)}</span>
+          </div>
+          <div class="kpi-label">${esc(c.label)}</div>
+          <div class="kpi-value">${esc(c.value)}</div>
+          <div class="kpi-sub">${esc(c.sub)}</div>
+        </div>`
+        )
+        .join("");
+
+      const pills = [
+        { id: "all", label: "全部考题", count: cases.length },
+        { id: "good", label: "👍 Goodcase 标杆", count: cases.filter((c) => c.caseType === "good").length },
+        { id: "bad", label: "👎 Badcase 错题", count: cases.filter((c) => c.caseType === "bad").length },
+        { id: "partial", label: "👀 Partial 瑕疵", count: cases.filter((c) => c.caseType === "partial").length },
+        { id: "regressed", label: "🚨 基线退化", count: cases.filter((c) => c.regressionStatus === "regressed").length },
+        { id: "changed", label: "🟡 重跑待复核", count: cases.filter((c) => c.regressionStatus === "changed").length },
+        { id: "fixed", label: "✅ 已修复转正", count: cases.filter((c) => c.regressionStatus === "fixed").length },
+      ];
+
+      const pillBox = document.getElementById("d-filter-pills");
+      pillBox.innerHTML = pills
+        .map(
+          (p) => `
+        <button class="pill-btn ${state.dFilter === p.id ? "active" : ""}" data-dfilter="${p.id}" type="button">
+          ${esc(p.label)} <span class="pill-count">${p.count}</span>
+        </button>`
+        )
+        .join("");
+      pillBox.querySelectorAll("[data-dfilter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.dFilter = btn.dataset.dfilter;
+          renderDatasetPage();
+        });
+      });
+
+      renderDatasetTable();
+    }
+
+    function renderDatasetTable() {
+      const cases = DATA.datasetView?.cases || [];
+      const container = document.getElementById("d-table");
+      if (!cases.length) {
+        const exGood = "/sieve good evidence 完整串起 mla_v1.py 3处行号与原生静态量化对比，并追到引入回归的 commit";
+        const exBad = "/sieve bad label Work Lane 已是 queue_fix_pr 且信息完整，不应打 ai-review:needs-info，应为 actionable";
+        container.innerHTML = `
+          <div style="padding:28px 24px;border-radius:12px;border:1px dashed var(--border-strong);background:var(--bg-subtle);">
+            <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px;">还没有收录任何验证集样本 — 只需在 GitHub Issue / PR 留一条 /sieve 评论即可入库</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.65;margin-bottom:16px;">
+              在 <a href="https://github.com/${esc(DATA.targetRepo)}/issues" target="_blank" rel="noopener">${esc(DATA.targetRepo)}</a> 浏览 AI Review 评论后，直接按下面格式回复，下次看板刷新（或手动运行 <code>collect.mjs</code>）会自动同步到本页作为跨版本回归验证集：
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div class="ev-item" style="margin:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <span class="badge badge-good">👍 录入 Goodcase 标杆（自动冻结当前输出为基线）</span>
+                  <button class="btn btn-xs" type="button" onclick='copyCmd(${JSON.stringify(exGood)}, event)'>复制示例</button>
+                </div>
+                <code style="display:block;white-space:pre-wrap;line-height:1.55;">${esc(exGood)}</code>
+              </div>
+              <div class="ev-item" style="margin:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <span class="badge badge-danger">👎 录入 Badcase 错题（记录错因并跟踪修复转正）</span>
+                  <button class="btn btn-xs" type="button" onclick='copyCmd(${JSON.stringify(exBad)}, event)'>复制示例</button>
+                </div>
+                <code style="display:block;white-space:pre-wrap;line-height:1.55;">${esc(exBad)}</code>
+              </div>
+            </div>
+            <div style="margin-top:12px;font-size:12px;color:var(--text-muted);">
+              提示：归因维度（<code>decision</code> / <code>label</code> / <code>rule</code> / <code>evidence</code> / <code>missing</code> / <code>general</code>）可选，不写自动归为 <code>general</code>；点击看板任一工单抽屉也可一键复制对应单号的 <code>/sieve</code> 模板。
+            </div>
+          </div>`;
+        return;
+      }
+
+      const q = (state.dSearch || "").trim().toLowerCase();
+      const filtered = cases.filter((c) => {
+        if (state.dFilter === "good" && c.caseType !== "good") return false;
+        if (state.dFilter === "bad" && c.caseType !== "bad") return false;
+        if (state.dFilter === "partial" && c.caseType !== "partial") return false;
+        if (["regressed", "changed", "fixed"].includes(state.dFilter) && c.regressionStatus !== state.dFilter) {
+          return false;
+        }
+        if (state.dCategory !== "all" && c.category !== state.dCategory) return false;
+        if (q) {
+          const hay = ("#" + c.itemNumber + " " + c.title + " " + c.reason + " " + c.author + " " + c.category).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);">当前筛选条件下无匹配考题</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:22%;">工单</th>
+                <th style="width:10%;">样本类型</th>
+                <th style="width:9%;">维度</th>
+                <th style="width:26%;">你的复盘原因</th>
+                <th style="width:17%;">基线/旧错 → 当前输出</th>
+                <th style="width:10%;">回归状态</th>
+                <th style="width:6%;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered
+                .map(
+                  (c) => `
+                <tr class="clickable-row" onclick="window._openItem(${c.itemNumber}, 'developer')">
+                  <td>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <strong>${c.kind === "pr" ? "PR #" : "#"}${c.itemNumber}</strong>
+                      ${c.hadPriorBadcase && c.caseType === "good" ? '<span class="badge badge-info">曾为坏例</span>' : ""}
+                      ${c.historyCount > 1 ? '<span class="badge badge-neutral">' + c.historyCount + ' 条记录</span>' : ""}
+                    </div>
+                    <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;line-height:1.4;">${esc(c.title)}</div>
+                  </td>
+                  <td>
+                    ${datasetCaseTypeBadge(c.caseType)}
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">@${esc(c.author)}</div>
+                  </td>
+                  <td><span class="badge badge-neutral">${esc(c.category)}</span></td>
+                  <td>
+                    <div style="font-size:12.5px;line-height:1.5;color:var(--text);white-space:pre-wrap;">${esc((c.reason || "").slice(0, 180))}${(c.reason || "").length > 180 ? "…" : ""}</div>
+                    ${c.commentUrl ? `<div style="margin-top:4px;"><a href="${esc(c.commentUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:11.5px;">原评论 ↗</a>${c.badcaseIssueUrl ? ` · <a href="${esc(c.badcaseIssueUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:11.5px;">Badcase 单 ↗</a>` : ""}</div>` : ""}
+                  </td>
+                  <td>
+                    <div style="font-size:12px;line-height:1.55;">
+                      <div><span style="color:var(--text-muted);">基线:</span> ${fmtSnapShort(c.baselineSnapshot)}</div>
+                      <div><span style="color:var(--text-muted);">当前:</span> ${fmtSnapShort(c.currentSnapshot)}</div>
+                    </div>
+                  </td>
+                  <td>
+                    ${datasetStatusBadge(c.regressionStatus)}
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;line-height:1.4;">${esc(c.regressionDetail)}</div>
+                  </td>
+                  <td>
+                    <button class="btn btn-xs" type="button" onclick="event.stopPropagation();window._openItem(${c.itemNumber}, 'developer')">对比</button>
+                  </td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function exportDatasetJson() {
+      const payload = {
+        schemaVersion: "golden-dataset/v1",
+        exportedAt: new Date().toISOString(),
+        targetRepo: DATA.targetRepo,
+        serviceRepo: DATA.serviceRepo,
+        summary: DATA.datasetView?.summary || {},
+        cases: DATA.datasetView?.cases || [],
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], {
+        type: "application/json;charset=utf-8",
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "vllm-ascend-golden-dataset.json";
+      a.click();
+      showToast("已导出验证集 JSON（可直接用于回归评测）");
+    }
+
     // ==================== DUAL-PERSPECTIVE DRAWER ====================
     window._openItem = function (itemNumber, mode) {
       const item = ITEMS_BY_NUM.get(Number(itemNumber));
@@ -2849,6 +3163,8 @@
           ? `<a class="btn btn-xs" href="${esc(item.botCommentUrl)}" target="_blank" rel="noopener">AI 评论 ↗</a>`
           : "",
         `<a class="btn btn-xs" href="${esc(item.runUrl)}" target="_blank" rel="noopener">Actions 日志 ↗</a>`,
+        `<button class="btn btn-xs" type="button" onclick='copyCmd(${JSON.stringify("/sieve good " + (item.routingLabel ? "label " : "") + "复盘确认结论与证据准确")}, event)'>复制 /sieve good</button>`,
+        `<button class="btn btn-xs" type="button" onclick='copyCmd(${JSON.stringify("/sieve bad label 请填写具体错因")}, event)'>复制 /sieve bad</button>`,
       ].join("");
 
       const body = document.getElementById("dr-body");
@@ -2938,17 +3254,33 @@
         `;
       } else {
         // Developer Diagnostics Mode
+        const dsCase = DATASET_BY_NUM.get(Number(item.itemNumber));
         body.innerHTML = `
+          ${dsCase ? `
+          <div class="drawer-sec">
+            <h4>黄金验证集基线对比 (${dsCase.caseType === "good" ? "Goodcase 标杆" : dsCase.caseType === "partial" ? "Partial 瑕疵" : "Badcase 错题"})</h4>
+            <div class="ev-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                ${datasetStatusBadge(dsCase.regressionStatus)}
+                <span style="font-size:12px;color:var(--text-muted);">${esc(dsCase.regressionDetail)}</span>
+              </div>
+              <div style="font-size:12.5px;line-height:1.6;">
+                <div><strong>标注时快照：</strong>${fmtSnapShort(dsCase.baselineSnapshot)} <span style="color:var(--text-muted);">(${esc(dsCase.baselineSnapshot?.promptVersion || "--")})</span></div>
+                <div><strong>最新版输出：</strong>${fmtSnapShort(dsCase.currentSnapshot)} <span style="color:var(--text-muted);">(${esc(dsCase.currentSnapshot?.promptVersion || "--")})</span></div>
+              </div>
+            </div>
+          </div>` : ""}
+
           ${(item.maintainerFeedbacks || []).length ? `
           <div class="drawer-sec">
-            <h4>Maintainer /sieve 负反馈记录 (${item.maintainerFeedbacks.length})</h4>
+            <h4>Maintainer /sieve 标注与反馈记录 (${item.maintainerFeedbacks.length})</h4>
             ${item.maintainerFeedbacks
               .map(
                 (fb) => `
-              <div class="prescription-card" style="border-left-color:${fb.verdict === "wrong" ? "var(--danger-dot)" : "var(--warn-dot)"};">
+              <div class="prescription-card" style="border-left-color:${fb.verdict === "good" ? "var(--good-dot)" : fb.verdict === "wrong" ? "var(--danger-dot)" : "var(--warn-dot)"};">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                    <span class="badge ${fb.verdict === "wrong" ? "badge-danger" : "badge-warn"}">/sieve ${esc(fb.verdict)}</span>
+                    <span class="badge ${fb.verdict === "good" ? "badge-good" : fb.verdict === "wrong" ? "badge-danger" : "badge-warn"}">/sieve ${esc(fb.verdict)}</span>
                     <span class="badge badge-neutral">${esc(fb.category)}</span>
                     <strong style="font-size:13px;">@${esc(fb.author)}</strong>
                   </div>
@@ -3080,6 +3412,15 @@
       state.mSearch = e.target.value;
       renderMaintainerQueueSection();
     });
+    document.getElementById("d-category-filter").addEventListener("change", (e) => {
+      state.dCategory = e.target.value;
+      renderDatasetTable();
+    });
+    document.getElementById("d-search").addEventListener("input", (e) => {
+      state.dSearch = e.target.value;
+      renderDatasetTable();
+    });
+    document.getElementById("btn-export-dataset").addEventListener("click", exportDatasetJson);
 
     document.getElementById("global-jump").addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
@@ -3089,7 +3430,7 @@
       if (numMatch && ITEMS_BY_NUM.has(Number(numMatch[1]))) {
         window._openItem(
           Number(numMatch[1]),
-          state.page === "quality" || state.page === "engineering" ? "developer" : "maintainer"
+          state.page === "quality" || state.page === "engineering" || state.page === "dataset" ? "developer" : "maintainer"
         );
         return;
       }
@@ -3126,6 +3467,7 @@
     renderQualityPage();
     renderEngineeringPage();
     renderGovernancePage();
+    renderDatasetPage();
 
     const hashPage = (location.hash || "").replace(/^#/, "");
     if (hashPage) switchPage(hashPage, false);
