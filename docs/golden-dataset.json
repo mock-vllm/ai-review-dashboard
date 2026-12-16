@@ -1,8 +1,22 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2026-12-16T09:06:13.657Z",
+  "generatedAt": "2026-12-16T20:42:33.935Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
-  "summary": {},
+  "summary": {
+    "totalCases": 0,
+    "goodCount": 0,
+    "badCount": 0,
+    "partialCount": 0,
+    "goodPassCount": 0,
+    "goodRegressedCount": 0,
+    "goodPassRate": null,
+    "badHistoryCount": 0,
+    "badFixedCount": 0,
+    "badChangedCount": 0,
+    "badFailingCount": 0,
+    "badFixRate": null,
+    "byCategory": {}
+  },
   "cases": []
 }
