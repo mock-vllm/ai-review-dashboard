@@ -1,6 +1,6 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-16T20:42:33.935Z",
+  "generatedAt": "2026-12-17T04:13:42.612Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
