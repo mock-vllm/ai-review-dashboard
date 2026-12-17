@@ -1,6 +1,6 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-17T14:52:45.852Z",
+  "generatedAt": "2026-12-17T20:19:14.001Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
@@ -9919,7 +9919,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-17T14:52:45.851Z"
+          "capturedAt": "2026-12-17T20:19:14.000Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -9983,7 +9983,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-v1-init",
           "schemaVersion": "s-v1-58f",
-          "capturedAt": "2026-12-17T14:52:45.852Z"
+          "capturedAt": "2026-12-17T20:19:14.001Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -96344,8 +96344,8 @@
       "createdAt": "2026-12-14T15:11:34Z",
       "conclusion": "failure",
       "jobDurationSec": 5,
-      "setupSec": 0,
-      "reviewStepSec": 0,
+      "setupSec": null,
+      "reviewStepSec": null,
       "hasArtifact": false,
       "failureInfo": {
         "code": "other_failure",
