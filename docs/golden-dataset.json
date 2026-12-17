@@ -1,22 +1,159 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2026-12-17T04:13:42.612Z",
+  "generatedAt": "2026-12-17T06:21:57.927Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
   "summary": {
-    "totalCases": 0,
+    "totalCases": 2,
     "goodCount": 0,
-    "badCount": 0,
+    "badCount": 2,
     "partialCount": 0,
     "goodPassCount": 0,
     "goodRegressedCount": 0,
     "goodPassRate": null,
-    "badHistoryCount": 0,
+    "badHistoryCount": 2,
     "badFixedCount": 0,
     "badChangedCount": 0,
-    "badFailingCount": 0,
-    "badFixRate": null,
-    "byCategory": {}
+    "badFailingCount": 2,
+    "badFixRate": 0,
+    "byCategory": {
+      "general": 2
+    }
   },
-  "cases": []
+  "cases": [
+    {
+      "itemNumber": 681,
+      "kind": "issue",
+      "title": "[Bug]: aivec error (0x800000) / EngineCore crash when MTP speculative decoding approaches max-model-len",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/681",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/681#issuecomment-7699141376",
+      "caseType": "bad",
+      "source": "sieve_comment",
+      "category": "general",
+      "reason": "根因尚未在上游调度器/Ascend speculator/npugraph_ex 间收敛且无实机复现，Work Lane 不应给 queue_fix_pr（不应打 actionable）；同时用户已提供完整环境/命令/SchedulerOutput，不应因 reproductionStatus=unclear 落入 ai-review:needs-info，最合适应为 manual_review + ai-review:maintainer",
+      "author": "drizzlezyk",
+      "commentId": 7791460311,
+      "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/681#issuecomment-7791460311",
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-17T01:16:45Z",
+      "hadPriorBadcase": true,
+      "historyCount": 1,
+      "history": [
+        {
+          "commentId": 7791460311,
+          "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/681#issuecomment-7791460311",
+          "author": "drizzlezyk",
+          "verdict": "wrong",
+          "category": "general",
+          "reason": "根因尚未在上游调度器/Ascend speculator/npugraph_ex 间收敛且无实机复现，Work Lane 不应给 queue_fix_pr（不应打 actionable）；同时用户已提供完整环境/命令/SchedulerOutput，不应因 reproductionStatus=unclear 落入 ai-review:needs-info，最合适应为 manual_review + ai-review:maintainer",
+          "createdAt": "2026-12-17T01:16:45Z",
+          "badcaseIssueUrl": null
+        }
+      ],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": null,
+        "priority": "P1",
+        "workLane": null,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+          "vllm_ascend/models/qwen4_exp/mtp.py",
+          "tests/ut/worker/v2/test_speculator.py",
+          ".github/CODEOWNERS"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-17T01:16:45Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": null,
+        "priority": "P1",
+        "workLane": null,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+          "vllm_ascend/models/qwen4_exp/mtp.py",
+          "tests/ut/worker/v2/test_speculator.py",
+          ".github/CODEOWNERS"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-17T06:21:57.926Z"
+      },
+      "expectations": {
+        "expectedDecision": null,
+        "expectedRoutingLabel": null,
+        "forbiddenLabels": [],
+        "mustEvidencePaths": []
+      },
+      "regressionStatus": "failing",
+      "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · 无路由标签)"
+    },
+    {
+      "itemNumber": 2,
+      "kind": "issue",
+      "title": "vllm-ascend does not work on Ascend",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/2",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/2#issuecomment-7669524984",
+      "caseType": "bad",
+      "source": "sieve_comment",
+      "category": "general",
+      "reason": "不自动关单却在公开正文写 I'm closing it / Closed for missing information，草稿残留 automated Codex review 且暴露内部 checkout 信息，简单缺信息单耗了 17 turns",
+      "author": "drizzlezyk",
+      "commentId": 7792336338,
+      "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/2#issuecomment-7792336338",
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-17T02:01:41Z",
+      "hadPriorBadcase": true,
+      "historyCount": 1,
+      "history": [
+        {
+          "commentId": 7792336338,
+          "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/2#issuecomment-7792336338",
+          "author": "drizzlezyk",
+          "verdict": "wrong",
+          "category": "general",
+          "reason": "不自动关单却在公开正文写 I'm closing it / Closed for missing information，草稿残留 automated Codex review 且暴露内部 checkout 信息，简单缺信息单耗了 17 turns",
+          "createdAt": "2026-12-17T02:01:41Z",
+          "badcaseIssueUrl": null
+        }
+      ],
+      "baselineSnapshot": {
+        "decision": "close",
+        "routingLabel": null,
+        "priority": "none",
+        "workLane": null,
+        "verifiedFiles": [
+          "vllm_ascend/worker/model_runner.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-v1-init",
+        "schemaVersion": "s-v1-58f",
+        "capturedAt": "2026-12-17T02:01:41Z"
+      },
+      "currentSnapshot": {
+        "decision": "close",
+        "routingLabel": null,
+        "priority": "none",
+        "workLane": null,
+        "verifiedFiles": [
+          "vllm_ascend/worker/model_runner.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-v1-init",
+        "schemaVersion": "s-v1-58f",
+        "capturedAt": "2026-12-17T06:21:57.927Z"
+      },
+      "expectations": {
+        "expectedDecision": null,
+        "expectedRoutingLabel": null,
+        "forbiddenLabels": [],
+        "mustEvidencePaths": []
+      },
+      "regressionStatus": "failing",
+      "regressionDetail": "当前输出仍与旧错快照一致 (close · 无路由标签)"
+    }
+  ]
 }
