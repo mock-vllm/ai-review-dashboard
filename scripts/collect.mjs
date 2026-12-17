@@ -435,6 +435,96 @@ async function fetchFeedbackIssueIndex(serviceRepo) {
   return byCommentId;
 }
 
+/**
+ * Discover ALL item numbers across the entire target repo that contain `/sieve`
+ * or `/infra-sieve` comments, regardless of whether they fell outside the
+ * recent `MAX_RUNS` Actions artifact window. Combines GitHub Search API (full
+ * repo history) with the latest 100 repo issue comments (zero search-index lag).
+ */
+async function fetchSieveAnnotatedItemNumbers(repo) {
+  const discovered = new Set();
+  for (const token of ['"/sieve"', '"/infra-sieve"']) {
+    try {
+      const q = encodeURIComponent(`repo:${repo} ${token} in:comments`);
+      const res = await ghJson(`search/issues?q=${q}&sort=updated&order=desc&per_page=100`);
+      for (const iss of Array.isArray(res?.items) ? res.items : []) {
+        if (Number.isFinite(Number(iss.number))) {
+          discovered.add(Number(iss.number));
+        }
+      }
+    } catch (err) {
+      console.warn(`  sieve comment search (${token}) failed: ${err.message}`);
+    }
+  }
+  try {
+    const recent = await ghJson(
+      `repos/${repo}/issues/comments?sort=updated&direction=desc&per_page=100`,
+    );
+    for (const c of Array.isArray(recent) ? recent : []) {
+      if (!parseSieveFeedbackComment(c)) continue;
+      const m = /\/issues\/(\d+)$/.exec(String(c.issue_url || ""));
+      if (m) discovered.add(Number(m[1]));
+    }
+  } catch (err) {
+    console.warn(`  recent repo comments scan failed: ${err.message}`);
+  }
+  return [...discovered];
+}
+
+function parseBotCommentFallbackMeta(body, currentLabels) {
+  const text = typeof body === "string" ? body : "";
+  const recMatch = /\|\s*(?:Recommendation|处理建议)\s*\|\s*([^|\n]+)\|/i.exec(text);
+  const recRaw = (recMatch?.[1] || "").trim().toLowerCase();
+  const decision = recRaw.includes("close")
+    ? "close"
+    : recRaw.includes("keep_open")
+      ? "keep_open"
+      : null;
+
+  const laneMatch = /\|\s*(?:Work Lane|研发队列)\s*\|\s*([^|\n]+)\|/i.exec(text);
+  const workLane = (laneMatch?.[1] || "").trim() || null;
+
+  const catPrioMatch = /\|\s*(?:Category\s*\/\s*Priority|分类\s*\/\s*优先级)\s*\|\s*([^|\n]+)\|/i.exec(text);
+  let itemCategory = "issue";
+  let triagePriority = null;
+  if (catPrioMatch) {
+    const parts = catPrioMatch[1].split("/").map((s) => s.trim());
+    if (parts[0]) itemCategory = parts[0];
+    if (parts[1]) triagePriority = parts[1];
+  }
+
+  const appliedMatch = /\|\s*(?:Applied Labels|应用标签)\s*\|\s*([^|\n]+)\|/i.exec(text);
+  const appliedLabels = appliedMatch
+    ? appliedMatch[1]
+        .split(",")
+        .map((s) => s.replace(/`/g, "").trim())
+        .filter((s) => s && s !== "—" && s !== "-")
+    : [];
+  const allCandidateLabels = [...new Set([...appliedLabels, ...(currentLabels || [])])];
+  const routingLabel = allCandidateLabels.find((l) => l.startsWith("ai-review:")) || null;
+  if (!triagePriority) {
+    triagePriority = allCandidateLabels.find((l) => /^P[0-3]$/.test(l)) || "none";
+  }
+  const impactLabels = allCandidateLabels.filter((l) => l.startsWith("impact:"));
+
+  const modelMatch = /model=`?([^`\s·]+)`?/i.exec(text);
+  const turnsMatch = /turns=(\d+)/i.exec(text);
+  const summaryMatch = /###\s*(?:Summary|摘要)\s*\n+([\s\S]*?)(?:\n###|\n<details>|\n>|$)/i.exec(text);
+
+  return {
+    decision,
+    workLane,
+    itemCategory,
+    triagePriority,
+    routingLabel,
+    impactLabels,
+    derivedLabels: appliedLabels,
+    model: modelMatch ? modelMatch[1] : null,
+    numTurns: turnsMatch ? Number(turnsMatch[1]) : null,
+    summary: summaryMatch ? summaryMatch[1].trim() : "",
+  };
+}
+
 async function fetchTargetItemState(repo, itemNumber) {
   try {
     const issue = await ghJson(`repos/${repo}/issues/${itemNumber}`);
@@ -1782,8 +1872,72 @@ async function main() {
   }
 
   const itemsByNumber = new Map(items.map((i) => [Number(i.itemNumber), i]));
+
+  // Full-repo discovery of `/sieve` comments so historical items outside MAX_RUNS
+  // (e.g. #2, #71, #681) are always captured in `#dataset`.
+  const sieveDiscoveredNums = await fetchSieveAnnotatedItemNumbers(TARGET_REPO);
+  const extraDatasetItems = [];
+  const candidateExtraNums = [
+    ...new Set([...sieveDiscoveredNums, ...manualByItem.keys()]),
+  ].filter((num) => !itemsByNumber.has(num));
+
+  for (const num of candidateExtraNums) {
+    const live = await fetchTargetItemState(TARGET_REPO, num);
+    const enrichedFeedbacks = (live.maintainerFeedbacks || []).map((fb) => ({
+      ...fb,
+      badcaseIssueUrl: feedbackIssueIndex.get(fb.commentId) || fb.badcaseIssueUrl || null,
+    }));
+    if (enrichedFeedbacks.length === 0 && !manualByItem.has(num)) continue;
+
+    const parsed = parseBotCommentFallbackMeta(live.botCommentBody, live.currentLabels);
+    const liveBotLabels = (live.currentLabels || []).filter(
+      (l) => l.startsWith("ai-review:") || l.startsWith("impact:") || /^P[0-3]$/.test(l),
+    );
+    const syntheticItem = {
+      itemNumber: num,
+      kind: live.isPullRequest ? "pr" : "issue",
+      title: live.title || `Item #${num}`,
+      state: live.state || "OPEN",
+      itemUrl: live.url || `https://github.com/${TARGET_REPO}/issues/${num}`,
+      botCommentUrl: live.botCommentUrl || null,
+      botCommentBody: live.botCommentBody || null,
+      runUrl: `https://github.com/${SERVICE_REPO}/actions`,
+      published: Boolean(live.botCommentUrl),
+      decision: parsed.decision || "keep_open",
+      routingLabel: parsed.routingLabel,
+      triagePriority: parsed.triagePriority || "none",
+      workLane: parsed.workLane || "none",
+      itemCategory: parsed.itemCategory || "issue",
+      impactLabels: parsed.impactLabels || [],
+      derivedLabels: parsed.derivedLabels || [],
+      currentLabels: live.currentLabels || [],
+      liveBotLabels,
+      summary: parsed.summary || "",
+      evidence: [],
+      verifiedEvidenceCount: 0,
+      rawEvidenceCount: 0,
+      model: parsed.model,
+      numTurns: parsed.numTurns,
+      promptVersion: null,
+      schemaVersion: null,
+      reviewedAt: live.botCommentUpdatedAt || live.botCommentCreatedAt || null,
+      maintainerFeedbacks: enrichedFeedbacks,
+      recommendedAction: {
+        badge: parsed.routingLabel || parsed.decision || "历史样本",
+        tone: parsed.decision === "close" ? "warn" : "info",
+        actionText: "该工单来自最近窗口外的历史评审记录，已通过全仓 /sieve 扫描纳入黄金验证集。",
+      },
+      alignment: { status: "open_pending", label: "历史窗口外单（已从仓库评论补采）" },
+      overridden: false,
+      outOfWindow: true,
+    };
+    itemsByNumber.set(num, syntheticItem);
+    extraDatasetItems.push(syntheticItem);
+  }
+
   const datasetItemNums = new Set([
     ...items.filter((i) => (i.maintainerFeedbacks || []).length > 0).map((i) => Number(i.itemNumber)),
+    ...extraDatasetItems.map((i) => Number(i.itemNumber)),
     ...manualByItem.keys(),
   ]);
 
@@ -1953,6 +2107,7 @@ async function main() {
       byCategory: dsByCategory,
     },
     cases: datasetCases,
+    extraItems: extraDatasetItems,
   };
 
   const snapshot = {

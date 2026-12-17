@@ -1933,6 +1933,10 @@ function renderWebHtml(data) {
   (function () {
     const DATA = JSON.parse(document.getElementById("dashboard-data").textContent);
     const ITEMS_BY_NUM = new Map((DATA.items || []).map((i) => [Number(i.itemNumber), i]));
+    for (const extra of (DATA.datasetView && DATA.datasetView.extraItems) || []) {
+      const n = Number(extra.itemNumber);
+      if (!ITEMS_BY_NUM.has(n)) ITEMS_BY_NUM.set(n, extra);
+    }
     const DATASET_BY_NUM = new Map(
       ((DATA.datasetView && DATA.datasetView.cases) || []).map((c) => [Number(c.itemNumber), c])
     );
