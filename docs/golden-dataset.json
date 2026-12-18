@@ -1,6 +1,6 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2026-12-17T20:19:14.001Z",
+  "generatedAt": "2026-12-18T03:37:11.688Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
   "summary": {
@@ -80,7 +80,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-9994dfad",
         "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-17T20:19:14.000Z"
+        "capturedAt": "2026-12-18T03:37:11.688Z"
       },
       "expectations": {
         "expectedDecision": null,
@@ -144,7 +144,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-v1-init",
         "schemaVersion": "s-v1-58f",
-        "capturedAt": "2026-12-17T20:19:14.001Z"
+        "capturedAt": "2026-12-18T03:37:11.688Z"
       },
       "expectations": {
         "expectedDecision": null,
