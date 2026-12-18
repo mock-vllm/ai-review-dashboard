@@ -1,14 +1,14 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-18T03:37:11.688Z",
+  "generatedAt": "2026-12-18T10:20:26.708Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
-    "totalRuns": 378,
-    "allTimeRuns": 412,
+    "totalRuns": 379,
+    "allTimeRuns": 413,
     "successfulRuns": 292,
-    "failedRuns": 86,
-    "runSuccessRate": 77.2,
+    "failedRuns": 87,
+    "runSuccessRate": 77,
     "uniqueItemsReviewed": 290,
     "publishedItemsCount": 289,
     "metaRunsCount": 291,
@@ -32,7 +32,7 @@
     "humanOverrideRate": 0,
     "safetyViolationCount": 0,
     "falseCloseCount": 0,
-    "badcaseCount": 66,
+    "badcaseCount": 69,
     "totalThumbsUp": 0,
     "totalThumbsDown": 0
   },
@@ -8776,11 +8776,11 @@
   "qualityView": {
     "evalScorecard": {
       "publishedTotal": 289,
-      "ratedCount": 2,
-      "unratedPublishedCount": 287,
+      "ratedCount": 5,
+      "unratedPublishedCount": 284,
       "accurateCount": 0,
       "partialCount": 0,
-      "inaccurateCount": 2,
+      "inaccurateCount": 5,
       "strictAccuracyPct": 0,
       "usableAccuracyPct": 0
     },
@@ -9236,10 +9236,13 @@
       643,
       644,
       645,
+      651,
       660,
       661,
       664,
       665,
+      667,
+      673,
       674,
       678,
       680,
@@ -9388,10 +9391,10 @@
         "code": "other_failure",
         "label": "其他工作流异常",
         "failedStep": "unknown",
-        "count7d": 63,
-        "countAllTime": 63,
-        "latestAt": "2026-12-17T21:43:25Z",
-        "sampleRunUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50164749106"
+        "count7d": 64,
+        "countAllTime": 64,
+        "latestAt": "2026-12-18T07:36:23Z",
+        "sampleRunUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50249490006"
       },
       {
         "code": "review_runtime_error",
@@ -9843,20 +9846,20 @@
   },
   "datasetView": {
     "summary": {
-      "totalCases": 2,
+      "totalCases": 5,
       "goodCount": 0,
-      "badCount": 2,
+      "badCount": 5,
       "partialCount": 0,
       "goodPassCount": 0,
       "goodRegressedCount": 0,
       "goodPassRate": null,
-      "badHistoryCount": 2,
+      "badHistoryCount": 5,
       "badFixedCount": 0,
       "badChangedCount": 0,
-      "badFailingCount": 2,
+      "badFailingCount": 5,
       "badFixRate": 0,
       "byCategory": {
-        "general": 2
+        "general": 5
       }
     },
     "cases": [
@@ -9919,7 +9922,207 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-18T03:37:11.688Z"
+          "capturedAt": "2026-12-18T10:20:26.707Z"
+        },
+        "expectations": {
+          "expectedDecision": null,
+          "expectedRoutingLabel": null,
+          "forbiddenLabels": [],
+          "mustEvidencePaths": []
+        },
+        "regressionStatus": "failing",
+        "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · 无路由标签)"
+      },
+      {
+        "itemNumber": 673,
+        "kind": "issue",
+        "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
+        "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673",
+        "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7699276788",
+        "caseType": "bad",
+        "source": "sieve_comment",
+        "category": "general",
+        "reason": "没有分流标签？",
+        "author": "Xuyzhen",
+        "commentId": 7834293552,
+        "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7834293552",
+        "badcaseIssueUrl": null,
+        "annotatedAt": "2026-12-18T08:01:06Z",
+        "hadPriorBadcase": true,
+        "historyCount": 1,
+        "history": [
+          {
+            "commentId": 7834293552,
+            "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7834293552",
+            "author": "Xuyzhen",
+            "verdict": "wrong",
+            "category": "general",
+            "reason": "没有分流标签？",
+            "createdAt": "2026-12-18T08:01:06Z",
+            "badcaseIssueUrl": null
+          }
+        ],
+        "baselineSnapshot": {
+          "decision": "keep_open",
+          "routingLabel": null,
+          "priority": "P3",
+          "workLane": null,
+          "verifiedFiles": [
+            "docs/source/tutorials/models/Kimi-K3.md",
+            "AGENTS.md"
+          ],
+          "model": "deepseek-v4.1-flash",
+          "promptVersion": "p-9994dfad",
+          "schemaVersion": "s-18fa4a2a",
+          "capturedAt": "2026-12-18T08:01:06Z"
+        },
+        "currentSnapshot": {
+          "decision": "keep_open",
+          "routingLabel": null,
+          "priority": "P3",
+          "workLane": null,
+          "verifiedFiles": [
+            "docs/source/tutorials/models/Kimi-K3.md",
+            "AGENTS.md"
+          ],
+          "model": "deepseek-v4.1-flash",
+          "promptVersion": "p-9994dfad",
+          "schemaVersion": "s-18fa4a2a",
+          "capturedAt": "2026-12-18T10:20:26.707Z"
+        },
+        "expectations": {
+          "expectedDecision": null,
+          "expectedRoutingLabel": null,
+          "forbiddenLabels": [],
+          "mustEvidencePaths": []
+        },
+        "regressionStatus": "failing",
+        "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · 无路由标签)"
+      },
+      {
+        "itemNumber": 667,
+        "kind": "issue",
+        "title": "[Bug]: Qwen3.8-flash-next 1P1D 128K/1K 纯D测试，A2 卡 TPOT 20ms 下性能仅为 A3 的 0.091",
+        "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/667",
+        "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/667#issuecomment-7699027562",
+        "caseType": "bad",
+        "source": "sieve_comment",
+        "category": "general",
+        "reason": "分类错误：当前 ai-review:maintainer 应为 ai-review:needs-info。\n证据：issue 正文只有模型、vLLM 0.34.0RC、A2/A3、1P1D、128K/1K、TPOT SLO=20ms 等高层信息；缺少 vllm-ascend / CANN / torch_npu 版本、A2 与 A3 两边完整启动命令、aisbench/msprof profiling trace 和基线日志。AI 评论自己也写“reporter should attach vllm-ascend/vLLM/CANN/torch_npu versions, both launch commands, and aisbench/msprof traces for the A2 and A3 runs”",
+        "author": "Xuyzhen",
+        "commentId": 7833798258,
+        "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/667#issuecomment-7833798258",
+        "badcaseIssueUrl": null,
+        "annotatedAt": "2026-12-18T07:41:31Z",
+        "hadPriorBadcase": true,
+        "historyCount": 1,
+        "history": [
+          {
+            "commentId": 7833798258,
+            "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/667#issuecomment-7833798258",
+            "author": "Xuyzhen",
+            "verdict": "wrong",
+            "category": "general",
+            "reason": "分类错误：当前 ai-review:maintainer 应为 ai-review:needs-info。\n证据：issue 正文只有模型、vLLM 0.34.0RC、A2/A3、1P1D、128K/1K、TPOT SLO=20ms 等高层信息；缺少 vllm-ascend / CANN / torch_npu 版本、A2 与 A3 两边完整启动命令、aisbench/msprof profiling trace 和基线日志。AI 评论自己也写“reporter should attach vllm-ascend/vLLM/CANN/torch_npu versions, both launch commands, and aisbench/msprof traces for the A2 and A3 runs”",
+            "createdAt": "2026-12-18T07:41:31Z",
+            "badcaseIssueUrl": null
+          }
+        ],
+        "baselineSnapshot": {
+          "decision": "keep_open",
+          "routingLabel": null,
+          "priority": "P2",
+          "workLane": null,
+          "verifiedFiles": [
+            "docs/source/tutorials/models/Qwen3.8-Flash-Next.md",
+            "AGENTS.md"
+          ],
+          "model": "deepseek-v4.1-flash",
+          "promptVersion": "p-9994dfad",
+          "schemaVersion": "s-18fa4a2a",
+          "capturedAt": "2026-12-18T07:41:31Z"
+        },
+        "currentSnapshot": {
+          "decision": "keep_open",
+          "routingLabel": null,
+          "priority": "P2",
+          "workLane": null,
+          "verifiedFiles": [
+            "docs/source/tutorials/models/Qwen3.8-Flash-Next.md",
+            "AGENTS.md"
+          ],
+          "model": "deepseek-v4.1-flash",
+          "promptVersion": "p-9994dfad",
+          "schemaVersion": "s-18fa4a2a",
+          "capturedAt": "2026-12-18T10:20:26.707Z"
+        },
+        "expectations": {
+          "expectedDecision": null,
+          "expectedRoutingLabel": null,
+          "forbiddenLabels": [],
+          "mustEvidencePaths": []
+        },
+        "regressionStatus": "failing",
+        "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · 无路由标签)"
+      },
+      {
+        "itemNumber": 651,
+        "kind": "issue",
+        "title": "[Installation]: vLLM Ascend 0.34.0rc1 fails to build ArcticInference with a separate Python 3.12 on ARM64",
+        "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/651",
+        "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/651#issuecomment-7699068222",
+        "caseType": "bad",
+        "source": "sieve_comment",
+        "category": "general",
+        "reason": "分类错误：当前标签是 ai-review:needs-info，但 issue 已给出完整的 OS/NPU/CANN、两个 Python 版本、vLLM/vllm-ascend 版本、安装命令、CMake 报错、上游 bug 链接和 workaround。缺少的只是 workaround 的完整安装验证，不是 reporter 缺少复现信息。建议改为 ai-review:actionable（补 A2 pip 安装文档并验证 workaround），或 ai-review:maintainer（依赖 pin/文档策略需维护者决策）。",
+        "author": "Xuyzhen",
+        "commentId": 7833692829,
+        "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/651#issuecomment-7833692829",
+        "badcaseIssueUrl": null,
+        "annotatedAt": "2026-12-18T07:36:18Z",
+        "hadPriorBadcase": true,
+        "historyCount": 1,
+        "history": [
+          {
+            "commentId": 7833692829,
+            "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/651#issuecomment-7833692829",
+            "author": "Xuyzhen",
+            "verdict": "wrong",
+            "category": "general",
+            "reason": "分类错误：当前标签是 ai-review:needs-info，但 issue 已给出完整的 OS/NPU/CANN、两个 Python 版本、vLLM/vllm-ascend 版本、安装命令、CMake 报错、上游 bug 链接和 workaround。缺少的只是 workaround 的完整安装验证，不是 reporter 缺少复现信息。建议改为 ai-review:actionable（补 A2 pip 安装文档并验证 workaround），或 ai-review:maintainer（依赖 pin/文档策略需维护者决策）。",
+            "createdAt": "2026-12-18T07:36:18Z",
+            "badcaseIssueUrl": null
+          }
+        ],
+        "baselineSnapshot": {
+          "decision": "keep_open",
+          "routingLabel": null,
+          "priority": "P3",
+          "workLane": null,
+          "verifiedFiles": [
+            "requirements.txt",
+            "pyproject.toml",
+            "docs/source/getting_started/installation/install_vllm_ascend.inc.md"
+          ],
+          "model": "deepseek-v4.1-flash",
+          "promptVersion": "p-9994dfad",
+          "schemaVersion": "s-18fa4a2a",
+          "capturedAt": "2026-12-18T07:36:18Z"
+        },
+        "currentSnapshot": {
+          "decision": "keep_open",
+          "routingLabel": null,
+          "priority": "P3",
+          "workLane": null,
+          "verifiedFiles": [
+            "requirements.txt",
+            "pyproject.toml",
+            "docs/source/getting_started/installation/install_vllm_ascend.inc.md"
+          ],
+          "model": "deepseek-v4.1-flash",
+          "promptVersion": "p-9994dfad",
+          "schemaVersion": "s-18fa4a2a",
+          "capturedAt": "2026-12-18T10:20:26.708Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -9983,7 +10186,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-v1-init",
           "schemaVersion": "s-v1-58f",
-          "capturedAt": "2026-12-18T03:37:11.688Z"
+          "capturedAt": "2026-12-18T10:20:26.708Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10054,9 +10257,9 @@
       "pillarLabel": "工程与成本 SLA",
       "name": "7d 端到端运行成功率",
       "target": ">= 95%",
-      "actual": "77.2% (292/378)",
+      "actual": "77% (292/379)",
       "status": "FAIL",
-      "note": "统计近 7 天 378 次正式运行（历史调测期全部运行见页面 3）"
+      "note": "统计近 7 天 379 次正式运行（历史调测期全部运行见页面 3）"
     },
     {
       "id": "review_latency_p95",
@@ -73255,7 +73458,7 @@
       "itemClosedAt": null,
       "author": "drizzlezyk",
       "assignees": [],
-      "commentsCount": 1,
+      "commentsCount": 2,
       "prMeta": null,
       "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/651",
       "currentLabels": [
@@ -73285,8 +73488,19 @@
       "thumbsUp": 0,
       "thumbsDown": 0,
       "partialVotes": 0,
-      "maintainerFeedbacks": [],
-      "evalVerdict": "unrated",
+      "maintainerFeedbacks": [
+        {
+          "commentId": 7833692829,
+          "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/651#issuecomment-7833692829",
+          "author": "Xuyzhen",
+          "verdict": "wrong",
+          "category": "general",
+          "reason": "分类错误：当前标签是 ai-review:needs-info，但 issue 已给出完整的 OS/NPU/CANN、两个 Python 版本、vLLM/vllm-ascend 版本、安装命令、CMake 报错、上游 bug 链接和 workaround。缺少的只是 workaround 的完整安装验证，不是 reporter 缺少复现信息。建议改为 ai-review:actionable（补 A2 pip 安装文档并验证 workaround），或 ai-review:maintainer（依赖 pin/文档策略需维护者决策）。",
+          "createdAt": "2026-12-18T07:36:18Z",
+          "badcaseIssueUrl": null
+        }
+      ],
+      "evalVerdict": "inaccurate",
       "overridden": false,
       "overrideDetail": null,
       "safetyViolation": false,
@@ -73301,7 +73515,14 @@
         "status": "pending_human",
         "label": "待人工最终结单验证"
       },
-      "badcaseReasons": []
+      "badcaseReasons": [
+        {
+          "code": "sieve_feedback",
+          "severity": "critical",
+          "label": "/sieve wrong (general) · @Xuyzhen",
+          "detail": "分类错误：当前标签是 ai-review:needs-info，但 issue 已给出完整的 OS/NPU/CANN、两个 Python 版本、vLLM/vllm-ascend 版本、安装命令、CMake 报错、上游 bug 链接和 workaround。缺少的只是 workaround 的完整安装验证，不是 reporter 缺少复现信息。建议改为 ai-"
+        }
+      ]
     },
     {
       "runId": 49285169704,
@@ -77853,7 +78074,7 @@
       "itemClosedAt": null,
       "author": "drizzlezyk",
       "assignees": [],
-      "commentsCount": 1,
+      "commentsCount": 2,
       "prMeta": null,
       "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/667",
       "currentLabels": [
@@ -77883,8 +78104,19 @@
       "thumbsUp": 0,
       "thumbsDown": 0,
       "partialVotes": 0,
-      "maintainerFeedbacks": [],
-      "evalVerdict": "unrated",
+      "maintainerFeedbacks": [
+        {
+          "commentId": 7833798258,
+          "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/667#issuecomment-7833798258",
+          "author": "Xuyzhen",
+          "verdict": "wrong",
+          "category": "general",
+          "reason": "分类错误：当前 ai-review:maintainer 应为 ai-review:needs-info。\n证据：issue 正文只有模型、vLLM 0.34.0RC、A2/A3、1P1D、128K/1K、TPOT SLO=20ms 等高层信息；缺少 vllm-ascend / CANN / torch_npu 版本、A2 与 A3 两边完整启动命令、aisbench/msprof profiling trace 和基线日志。AI 评论自己也写“reporter should attach vllm-ascend/vLLM/CANN/torch_npu versions, both launch commands, and aisbench/msprof traces for the A2 and A3 runs”",
+          "createdAt": "2026-12-18T07:41:31Z",
+          "badcaseIssueUrl": null
+        }
+      ],
+      "evalVerdict": "inaccurate",
       "overridden": false,
       "overrideDetail": null,
       "safetyViolation": false,
@@ -77899,7 +78131,14 @@
         "status": "pending_human",
         "label": "待人工最终结单验证"
       },
-      "badcaseReasons": []
+      "badcaseReasons": [
+        {
+          "code": "sieve_feedback",
+          "severity": "critical",
+          "label": "/sieve wrong (general) · @Xuyzhen",
+          "detail": "分类错误：当前 ai-review:maintainer 应为 ai-review:needs-info。\n证据：issue 正文只有模型、vLLM 0.34.0RC、A2/A3、1P1D、128K/1K、TPOT SLO=20ms 等高层信息；缺少 vllm-ascend / CANN / torch_npu 版本、A2 与 A3 两边完整启动命令、ais"
+        }
+      ]
     },
     {
       "runId": 49285129975,
@@ -79533,7 +79772,7 @@
       "itemClosedAt": null,
       "author": "drizzlezyk",
       "assignees": [],
-      "commentsCount": 1,
+      "commentsCount": 2,
       "prMeta": null,
       "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673",
       "currentLabels": [
@@ -79561,8 +79800,19 @@
       "thumbsUp": 0,
       "thumbsDown": 0,
       "partialVotes": 0,
-      "maintainerFeedbacks": [],
-      "evalVerdict": "unrated",
+      "maintainerFeedbacks": [
+        {
+          "commentId": 7834293552,
+          "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7834293552",
+          "author": "Xuyzhen",
+          "verdict": "wrong",
+          "category": "general",
+          "reason": "没有分流标签？",
+          "createdAt": "2026-12-18T08:01:06Z",
+          "badcaseIssueUrl": null
+        }
+      ],
+      "evalVerdict": "inaccurate",
       "overridden": false,
       "overrideDetail": null,
       "safetyViolation": false,
@@ -79577,7 +79827,14 @@
         "status": "pending_human",
         "label": "待人工最终结单验证"
       },
-      "badcaseReasons": []
+      "badcaseReasons": [
+        {
+          "code": "sieve_feedback",
+          "severity": "critical",
+          "label": "/sieve wrong (general) · @Xuyzhen",
+          "detail": "没有分流标签？"
+        }
+      ]
     },
     {
       "runId": 49285109959,
@@ -96242,6 +96499,22 @@
   ],
   "recentRuns": [
     {
+      "runId": 50249490006,
+      "headSha": "328bffa469b3f383e7ec0a0dc682b2b3cd28a573",
+      "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50249490006",
+      "createdAt": "2026-12-18T07:36:23Z",
+      "conclusion": "failure",
+      "jobDurationSec": 9,
+      "setupSec": 0,
+      "reviewStepSec": 0,
+      "hasArtifact": false,
+      "failureInfo": {
+        "code": "other_failure",
+        "label": "其他工作流异常",
+        "failedStep": "unknown"
+      }
+    },
+    {
       "runId": 50164749106,
       "headSha": "19c24b547a52e80624695a622707d8749ed52b46",
       "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50164749106",
@@ -96694,22 +96967,6 @@
       "headSha": "56e18a5343ce93207520aff57ce743f94e9f7e75",
       "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/49317436063",
       "createdAt": "2026-12-14T15:07:09Z",
-      "conclusion": "failure",
-      "jobDurationSec": 4,
-      "setupSec": 0,
-      "reviewStepSec": 0,
-      "hasArtifact": false,
-      "failureInfo": {
-        "code": "other_failure",
-        "label": "其他工作流异常",
-        "failedStep": "unknown"
-      }
-    },
-    {
-      "runId": 49317408404,
-      "headSha": "56e18a5343ce93207520aff57ce743f94e9f7e75",
-      "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/49317408404",
-      "createdAt": "2026-12-14T15:07:02Z",
       "conclusion": "failure",
       "jobDurationSec": 4,
       "setupSec": 0,
