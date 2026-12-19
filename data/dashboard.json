@@ -1,6 +1,6 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-19T09:52:36.540Z",
+  "generatedAt": "2026-12-19T16:28:54.541Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
@@ -9922,7 +9922,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-19T09:52:36.540Z"
+          "capturedAt": "2026-12-19T16:28:54.541Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -9988,7 +9988,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-19T09:52:36.540Z"
+          "capturedAt": "2026-12-19T16:28:54.541Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10054,7 +10054,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-19T09:52:36.540Z"
+          "capturedAt": "2026-12-19T16:28:54.541Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10122,7 +10122,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-19T09:52:36.540Z"
+          "capturedAt": "2026-12-19T16:28:54.541Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10186,7 +10186,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-v1-init",
           "schemaVersion": "s-v1-58f",
-          "capturedAt": "2026-12-19T09:52:36.540Z"
+          "capturedAt": "2026-12-19T16:28:54.541Z"
         },
         "expectations": {
           "expectedDecision": null,
