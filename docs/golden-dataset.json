@@ -1,6 +1,6 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2026-12-18T23:21:33.630Z",
+  "generatedAt": "2026-12-19T03:33:35.773Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
   "summary": {
@@ -80,7 +80,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-9994dfad",
         "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-18T23:21:33.630Z"
+        "capturedAt": "2026-12-19T03:33:35.772Z"
       },
       "expectations": {
         "expectedDecision": null,
@@ -146,7 +146,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-9994dfad",
         "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-18T23:21:33.630Z"
+        "capturedAt": "2026-12-19T03:33:35.773Z"
       },
       "expectations": {
         "expectedDecision": null,
@@ -212,7 +212,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-9994dfad",
         "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-18T23:21:33.630Z"
+        "capturedAt": "2026-12-19T03:33:35.773Z"
       },
       "expectations": {
         "expectedDecision": null,
@@ -280,7 +280,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-9994dfad",
         "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-18T23:21:33.630Z"
+        "capturedAt": "2026-12-19T03:33:35.773Z"
       },
       "expectations": {
         "expectedDecision": null,
@@ -344,7 +344,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-v1-init",
         "schemaVersion": "s-v1-58f",
-        "capturedAt": "2026-12-18T23:21:33.630Z"
+        "capturedAt": "2026-12-19T03:33:35.773Z"
       },
       "expectations": {
         "expectedDecision": null,
