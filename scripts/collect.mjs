@@ -461,7 +461,12 @@ async function fetchSieveAnnotatedItemNumbers(repo) {
       `repos/${repo}/issues/comments?sort=updated&direction=desc&per_page=100`,
     );
     for (const c of Array.isArray(recent) ? recent : []) {
-      if (!parseSieveFeedbackComment(c)) continue;
+      const body = typeof c?.body === "string" ? c.body : "";
+      const isSieveCmd = Boolean(parseSieveFeedbackComment(c));
+      const isReactedBotComment =
+        (body.includes("<!-- ai-review:") || body.includes("ai-review-projection")) &&
+        Number(c?.reactions?.total_count || 0) > 0;
+      if (!isSieveCmd && !isReactedBotComment) continue;
       const m = /\/issues\/(\d+)$/.exec(String(c.issue_url || ""));
       if (m) discovered.add(Number(m[1]));
     }
@@ -584,11 +589,13 @@ async function fetchTargetItemState(repo, itemNumber) {
         confused: Number(botComment?.reactions?.confused || 0),
         heart: Number(botComment?.reactions?.heart || 0),
         rocket: Number(botComment?.reactions?.rocket || 0),
+        hooray: Number(botComment?.reactions?.hooray || 0),
       },
       thumbsUp:
         Number(botComment?.reactions?.["+1"] || 0) +
         Number(botComment?.reactions?.heart || 0) +
-        Number(botComment?.reactions?.rocket || 0),
+        Number(botComment?.reactions?.rocket || 0) +
+        Number(botComment?.reactions?.hooray || 0),
       thumbsDown: Number(botComment?.reactions?.["-1"] || 0),
       partialVotes:
         Number(botComment?.reactions?.eyes || 0) +
@@ -1106,7 +1113,7 @@ async function main() {
     let overridden = false;
     let overrideDetail = null;
     if (published && rec.derivedLabels.length > 0) {
-      const expectedSet = new Set(rec.derivedLabels);
+      const expectedSet = new Set(rec.derivedLabels.filter(isBotManagedLabel));
       const liveSet = new Set(liveBotLabels);
       const removedByHuman = [...expectedSet].filter((l) => !liveSet.has(l));
       const addedByHuman = [...liveSet].filter((l) => !expectedSet.has(l));
@@ -1251,7 +1258,129 @@ async function main() {
     items.push(enriched);
   }
 
-  items.sort((a, b) => b.runId - a.runId);
+  // Backfill historical out-of-window items that received `/sieve` comments OR
+  // emoji reactions (👍 / ❤️ / 🚀 / 🎉 / 👀 / 😕 / 👎) on `infra-sieve` comments
+  // so `#quality` reaction scorecards and `#dataset` never miss older items.
+  const existingItemNums = new Set(items.map((i) => Number(i.itemNumber)));
+  const annotatedOutOfWindowNums = (await fetchSieveAnnotatedItemNumbers(TARGET_REPO)).filter(
+    (num) => !existingItemNums.has(num),
+  );
+  for (const num of annotatedOutOfWindowNums) {
+    const live = await fetchTargetItemState(TARGET_REPO, num);
+    const enrichedFeedbacks = (live.maintainerFeedbacks || []).map((fb) => ({
+      ...fb,
+      badcaseIssueUrl: feedbackIssueIndex.get(fb.commentId) || fb.badcaseIssueUrl || null,
+    }));
+    const hasReactions =
+      (live.thumbsUp || 0) + (live.thumbsDown || 0) + (live.partialVotes || 0) > 0;
+    if (enrichedFeedbacks.length === 0 && !hasReactions) continue;
+
+    const parsed = parseBotCommentFallbackMeta(live.botCommentBody, live.currentLabels);
+    const liveBotLabels = (live.currentLabels || []).filter(isBotManagedLabel);
+    const evalVerdict = (() => {
+      const goodCmds = enrichedFeedbacks.filter((f) => f.verdict === "good").length;
+      const wrongCmds = enrichedFeedbacks.filter((f) => f.verdict === "wrong").length;
+      const partialCmds = enrichedFeedbacks.filter((f) => f.verdict === "partial").length;
+      const upTotal = (live.thumbsUp || 0) + goodCmds;
+      const downTotal = (live.thumbsDown || 0) + wrongCmds;
+      const partialTotal = (live.partialVotes || 0) + partialCmds;
+      if (downTotal > 0 && downTotal >= upTotal) return "inaccurate";
+      if (upTotal > 0 && partialTotal === 0 && downTotal === 0) return "accurate";
+      if (partialTotal > 0 || (upTotal > 0 && downTotal > 0)) return "partial";
+      return "unrated";
+    })();
+
+    const badcaseReasons = [];
+    for (const fb of enrichedFeedbacks) {
+      if (fb.verdict === "good") continue;
+      badcaseReasons.push({
+        code: "sieve_feedback",
+        severity: fb.verdict === "wrong" ? "critical" : "warn",
+        label: `/sieve ${fb.verdict} (${fb.category}) · @${fb.author}`,
+        detail: fb.reason.slice(0, 180),
+      });
+    }
+    if ((live.thumbsDown || 0) > 0) {
+      badcaseReasons.push({
+        code: "negative_reaction",
+        severity: "warn",
+        label: `评论收到负向反馈 (👎 × ${live.thumbsDown})`,
+        detail: "社区成员对 AI 评论标记了不同意或困惑",
+      });
+    }
+
+    const backfilledItem = {
+      runId: 0,
+      repo: TARGET_REPO,
+      itemNumber: num,
+      kind: live.isPullRequest ? "pr" : "issue",
+      title: live.title || `Item #${num}`,
+      itemState: live.state || "OPEN",
+      state: live.state || "OPEN",
+      stateReason: live.stateReason || null,
+      itemCreatedAt: live.createdAt || null,
+      itemClosedAt: live.closedAt || null,
+      author: live.author || "unknown",
+      assignees: live.assignees || [],
+      commentsCount: live.commentsCount || 0,
+      prMeta: live.prMeta || null,
+      itemUrl: live.url || `https://github.com/${TARGET_REPO}/issues/${num}`,
+      botCommentUrl: live.botCommentUrl || null,
+      botCommentBody: live.botCommentBody || null,
+      botCommentCreatedAt: live.botCommentCreatedAt || null,
+      botCommentUpdatedAt: live.botCommentUpdatedAt || null,
+      runUrl: `https://github.com/${SERVICE_REPO}/actions`,
+      published: Boolean(live.botCommentUrl),
+      dryRun: false,
+      decision: parsed.decision || "keep_open",
+      closeReason: "none",
+      routingLabel: parsed.routingLabel,
+      triagePriority: parsed.triagePriority || "none",
+      workLane: parsed.workLane || "none",
+      workCandidate: parsed.workLane || "none",
+      itemCategory: parsed.itemCategory || "issue",
+      impactLabels: parsed.impactLabels || [],
+      mergeRiskLabels: [],
+      derivedLabels: parsed.derivedLabels || [],
+      currentLabels: live.currentLabels || [],
+      liveBotLabels,
+      summary: parsed.summary || "",
+      evidence: [],
+      likelyOwners: [],
+      verifiedEvidenceCount: 0,
+      rawEvidenceCount: 0,
+      strippedEvidenceCount: 0,
+      classifiedWarnings: [],
+      closeDowngraded: false,
+      safetyViolation: false,
+      securityStatus: "not_applicable",
+      regressionAssessment: null,
+      rootCauseCluster: null,
+      model: parsed.model,
+      numTurns: parsed.numTurns,
+      costUsd: null,
+      reviewDurationSec: null,
+      promptVersion: null,
+      schemaVersion: null,
+      reviewedAt: live.botCommentUpdatedAt || live.botCommentCreatedAt || null,
+      reactions: live.reactions,
+      thumbsUp: live.thumbsUp || 0,
+      thumbsDown: live.thumbsDown || 0,
+      partialVotes: live.partialVotes || 0,
+      evalVerdict,
+      maintainerFeedbacks: enrichedFeedbacks,
+      badcaseReasons,
+      overridden: false,
+      overrideDetail: null,
+      outOfWindow: true,
+    };
+    backfilledItem.recommendedAction = buildRecommendedMaintainerAction(backfilledItem);
+    backfilledItem.alignment = evaluateAlignment(backfilledItem);
+    items.push(backfilledItem);
+    existingItemNums.add(num);
+  }
+
+  items.sort((a, b) => b.runId - a.runId || b.itemNumber - a.itemNumber);
 
   // ============================================================================
   // PAGE 1: MAINTAINER TRIAGE WORKBENCH AGGREGATIONS
@@ -1476,7 +1605,7 @@ async function main() {
       if (isBotManagedLabel(l)) ensureLabelStat(l).aiProposedTotal += 1;
     }
     if (item.published) {
-      const expected = new Set(item.derivedLabels);
+      const expected = new Set(item.derivedLabels.filter(isBotManagedLabel));
       const liveSet = new Set(item.liveBotLabels);
       for (const l of expected) {
         const st = ensureLabelStat(l);
@@ -1873,13 +2002,9 @@ async function main() {
 
   const itemsByNumber = new Map(items.map((i) => [Number(i.itemNumber), i]));
 
-  // Full-repo discovery of `/sieve` comments so historical items outside MAX_RUNS
-  // (e.g. #2, #71, #681) are always captured in `#dataset`.
-  const sieveDiscoveredNums = await fetchSieveAnnotatedItemNumbers(TARGET_REPO);
+  // Backfill any manual golden-dataset entries that weren't in `items` yet.
   const extraDatasetItems = [];
-  const candidateExtraNums = [
-    ...new Set([...sieveDiscoveredNums, ...manualByItem.keys()]),
-  ].filter((num) => !itemsByNumber.has(num));
+  const candidateExtraNums = [...manualByItem.keys()].filter((num) => !itemsByNumber.has(num));
 
   for (const num of candidateExtraNums) {
     const live = await fetchTargetItemState(TARGET_REPO, num);
