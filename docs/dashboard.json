@@ -1,20 +1,20 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-21T11:31:52.288Z",
+  "generatedAt": "2026-12-21T20:46:38.012Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
-    "totalRuns": 326,
+    "totalRuns": 5,
     "allTimeRuns": 416,
-    "successfulRuns": 259,
-    "failedRuns": 67,
-    "runSuccessRate": 79.4,
+    "successfulRuns": 0,
+    "failedRuns": 5,
+    "runSuccessRate": 0,
     "uniqueItemsReviewed": 290,
     "publishedItemsCount": 289,
     "metaRunsCount": 291,
-    "medianLatencySec": 232,
-    "p95LatencySec": 561,
-    "medianJobDurationSec": 1844,
+    "medianLatencySec": null,
+    "p95LatencySec": null,
+    "medianJobDurationSec": null,
     "avgRunnerSetupSec": 1444,
     "medianCostUsd": 0.599,
     "avgCostUsd": 0.721,
@@ -9391,7 +9391,7 @@
         "code": "other_failure",
         "label": "其他工作流异常",
         "failedStep": "unknown",
-        "count7d": 66,
+        "count7d": 4,
         "countAllTime": 66,
         "latestAt": "2026-12-19T20:48:34Z",
         "sampleRunUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50537961110"
@@ -9931,7 +9931,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-21T11:31:52.287Z"
+          "capturedAt": "2026-12-21T20:46:38.012Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -9997,7 +9997,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-21T11:31:52.287Z"
+          "capturedAt": "2026-12-21T20:46:38.012Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10063,7 +10063,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-21T11:31:52.287Z"
+          "capturedAt": "2026-12-21T20:46:38.012Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10131,7 +10131,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-21T11:31:52.287Z"
+          "capturedAt": "2026-12-21T20:46:38.012Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10195,7 +10195,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-v1-init",
           "schemaVersion": "s-v1-58f",
-          "capturedAt": "2026-12-21T11:31:52.287Z"
+          "capturedAt": "2026-12-21T20:46:38.012Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10266,9 +10266,9 @@
       "pillarLabel": "工程与成本 SLA",
       "name": "7d 端到端运行成功率",
       "target": ">= 95%",
-      "actual": "79.4% (259/326)",
+      "actual": "0% (0/5)",
       "status": "FAIL",
-      "note": "统计近 7 天 326 次正式运行（历史调测期全部运行见页面 3）"
+      "note": "统计近 7 天 5 次正式运行（历史调测期全部运行见页面 3）"
     },
     {
       "id": "review_latency_p95",
@@ -10276,8 +10276,8 @@
       "pillarLabel": "工程与成本 SLA",
       "name": "P95 诊断首响延迟",
       "target": "<= 15m (SLO 30m)",
-      "actual": "9.3 min",
-      "status": "PASS",
+      "actual": "N/A",
+      "status": "WARN",
       "note": "从触发工作流到完成代码检出、多轮取证与确定性校验的端到端 P95"
     },
     {
