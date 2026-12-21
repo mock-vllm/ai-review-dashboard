@@ -720,6 +720,17 @@ function buildRecommendedMaintainerAction(item) {
       actionText: `已定位到 ${item.workLikelyFiles[0] || "源码行"}，可指派推荐 Owner 或转自动修复/新人认领`,
     };
   }
+  if (
+    item.reproductionStatus === "needs_npu_repro" ||
+    (item.derivedLabels || []).includes("ai-review:needs-npu-repro")
+  ) {
+    return {
+      code: "needs_npu_repro",
+      badge: "需 NPU 真机复现",
+      tone: "warn",
+      actionText: "提单人复现步骤与版本已齐备，建议安排 Ascend NPU 环境上机验证根因",
+    };
+  }
   if (item.triagePriority === "P0" || item.triagePriority === "P1") {
     return {
       code: "urgent_assign",
