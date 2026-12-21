@@ -9,7 +9,7 @@
 > - **视图 4 · [阶段准入门禁与社区 ROI](https://mock-vllm.github.io/ai-review-dashboard/#governance)**（面向社区 TC 与汇报：三阶段准入红绿灯 + 基于 `vllm-ascend` 近 90 天 722 单真实基线的月度成本/工时测算器）
 > - **视图 5 · [黄金验证集与回归基准](https://mock-vllm.github.io/ai-review-dashboard/#dataset)**（面向算法回归评测：沉淀 `/sieve good` 标杆基线与 `/sieve bad` / `partial` 错题集，追踪跨版本保真率、退化告警与修复转正进度，并支持一键导出验证集 JSON）
 
-- **最近自动刷新**：`2026-12-21 07:05 UTC+8`（GitHub Actions 每 4 小时自动采集并部署）
+- **最近自动刷新**：`2026-12-21 11:35 UTC+8`（GitHub Actions 每 4 小时自动采集并部署）
 - **数据源**：服务仓 [`mock-vllm/ai-review-service`](https://github.com/mock-vllm/ai-review-service) · 目标仓 [`mock-vllm/mock-vllm-ascend`](https://github.com/mock-vllm/mock-vllm-ascend) · 社区基线 `vllm-project/vllm-ascend` (90d / 722 closed issues)
 
 ![核心指标总览](./assets/kpi-cards.svg)
