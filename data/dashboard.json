@@ -1,13 +1,13 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-21T20:46:38.012Z",
+  "generatedAt": "2026-12-22T05:10:35.769Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
-    "totalRuns": 5,
-    "allTimeRuns": 416,
+    "totalRuns": 6,
+    "allTimeRuns": 417,
     "successfulRuns": 0,
-    "failedRuns": 5,
+    "failedRuns": 6,
     "runSuccessRate": 0,
     "uniqueItemsReviewed": 290,
     "publishedItemsCount": 289,
@@ -9415,6 +9415,15 @@
         "sampleRunUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/49211242287"
       },
       {
+        "code": "build_or_setup_error",
+        "label": "构建或环境初始化失败",
+        "failedStep": "Run actions/checkout@v4",
+        "count7d": 2,
+        "countAllTime": 2,
+        "latestAt": "2026-12-21T23:58:24Z",
+        "sampleRunUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50930363753"
+      },
+      {
         "code": "cancelled",
         "label": "人工或并发取消 (Cancelled)",
         "failedStep": "workflow",
@@ -9422,15 +9431,6 @@
         "countAllTime": 2,
         "latestAt": "2026-12-13T14:54:58Z",
         "sampleRunUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/49124359979"
-      },
-      {
-        "code": "build_or_setup_error",
-        "label": "构建或环境初始化失败",
-        "failedStep": "Run actions/checkout@v4",
-        "count7d": 1,
-        "countAllTime": 1,
-        "latestAt": "2026-12-20T20:59:49Z",
-        "sampleRunUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50679201947"
       }
     ],
     "outliers": [
@@ -9931,7 +9931,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-21T20:46:38.012Z"
+          "capturedAt": "2026-12-22T05:10:35.768Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -9997,7 +9997,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-21T20:46:38.012Z"
+          "capturedAt": "2026-12-22T05:10:35.769Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10063,7 +10063,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-21T20:46:38.012Z"
+          "capturedAt": "2026-12-22T05:10:35.769Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10131,7 +10131,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-9994dfad",
           "schemaVersion": "s-18fa4a2a",
-          "capturedAt": "2026-12-21T20:46:38.012Z"
+          "capturedAt": "2026-12-22T05:10:35.769Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10195,7 +10195,7 @@
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-v1-init",
           "schemaVersion": "s-v1-58f",
-          "capturedAt": "2026-12-21T20:46:38.012Z"
+          "capturedAt": "2026-12-22T05:10:35.769Z"
         },
         "expectations": {
           "expectedDecision": null,
@@ -10266,9 +10266,9 @@
       "pillarLabel": "工程与成本 SLA",
       "name": "7d 端到端运行成功率",
       "target": ">= 95%",
-      "actual": "0% (0/5)",
+      "actual": "0% (0/6)",
       "status": "FAIL",
-      "note": "统计近 7 天 5 次正式运行（历史调测期全部运行见页面 3）"
+      "note": "统计近 7 天 6 次正式运行（历史调测期全部运行见页面 3）"
     },
     {
       "id": "review_latency_p95",
@@ -96798,6 +96798,22 @@
   ],
   "recentRuns": [
     {
+      "runId": 50930363753,
+      "headSha": "f0e3c88d88973afcfa9f8fbe65a0476a255c8c69",
+      "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50930363753",
+      "createdAt": "2026-12-21T23:58:24Z",
+      "conclusion": "failure",
+      "jobDurationSec": 89,
+      "setupSec": 69,
+      "reviewStepSec": 0,
+      "hasArtifact": false,
+      "failureInfo": {
+        "code": "build_or_setup_error",
+        "label": "构建或环境初始化失败",
+        "failedStep": "Run actions/checkout@v4"
+      }
+    },
+    {
       "runId": 50679201947,
       "headSha": "60bd045c9f30e16c6819fb34c4618c008df800ac",
       "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50679201947",
@@ -97252,22 +97268,6 @@
       "createdAt": "2026-12-14T15:08:15Z",
       "conclusion": "failure",
       "jobDurationSec": 5,
-      "setupSec": 0,
-      "reviewStepSec": 0,
-      "hasArtifact": false,
-      "failureInfo": {
-        "code": "other_failure",
-        "label": "其他工作流异常",
-        "failedStep": "unknown"
-      }
-    },
-    {
-      "runId": 49317654521,
-      "headSha": "56e18a5343ce93207520aff57ce743f94e9f7e75",
-      "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/49317654521",
-      "createdAt": "2026-12-14T15:08:08Z",
-      "conclusion": "failure",
-      "jobDurationSec": 4,
       "setupSec": 0,
       "reviewStepSec": 0,
       "hasArtifact": false,
