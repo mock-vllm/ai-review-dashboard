@@ -70,8 +70,8 @@
       "category": "label",
       "expectedDecision": "keep_open",
       "expectedRoutingLabel": [
-        "ai-review:actionable",
-        "ai-review:maintainer"
+        "ai-review:has-open-pr",
+        "ai-review:fixed-on-main"
       ]
     }
   ]

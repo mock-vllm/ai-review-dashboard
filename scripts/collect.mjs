@@ -720,6 +720,23 @@ function buildRecommendedMaintainerAction(item) {
       actionText: `已定位到 ${item.workLikelyFiles[0] || "源码行"}，可指派推荐 Owner 或转自动修复/新人认领`,
     };
   }
+  const openCandidatePrs = (item.rootCauseCluster?.members || []).filter(
+    (m) => m && m.relationship === "fixed_by_candidate" && typeof m.ref === "string" && /\/pull\/\d+$/.test(m.ref),
+  );
+  if (
+    (item.derivedLabels || []).includes("ai-review:has-open-pr") ||
+    (openCandidatePrs.length > 0 && !item.maintainerDecision && item.reproductionStatus !== "needs_npu_repro")
+  ) {
+    const prRefs = openCandidatePrs.map((m) => shortRef(m.ref)).join(" / ");
+    return {
+      code: "review_open_pr",
+      badge: prRefs ? `审阅在途 PR ${prRefs} 后结单` : "审阅在途 PR 后结单",
+      tone: "good",
+      actionText: prRefs
+        ? `已有在途修复/回溯 PR ${prRefs}，无需另提新 PR，直接审阅合入后关闭本单`
+        : "已有在途修复 PR 覆盖本单，直接审阅合入后关闭即可",
+    };
+  }
   if (
     item.reproductionStatus === "needs_npu_repro" ||
     (item.derivedLabels || []).includes("ai-review:needs-npu-repro")
@@ -1423,6 +1440,8 @@ async function main() {
   const fastTrackItems = items.filter(
     (i) =>
       i.decision === "close" ||
+      i.derivedLabels.includes("ai-review:fixed-on-main") ||
+      i.derivedLabels.includes("ai-review:has-open-pr") ||
       i.derivedLabels.includes("ai-review:needs-info") ||
       i.derivedLabels.includes("ai-review:likely-duplicate"),
   );
@@ -1445,6 +1464,8 @@ async function main() {
   const quickCleanQueue = openReviewedItems.filter(
     (i) =>
       i.decision === "close" ||
+      i.derivedLabels.includes("ai-review:fixed-on-main") ||
+      i.derivedLabels.includes("ai-review:has-open-pr") ||
       i.derivedLabels.includes("ai-review:needs-info") ||
       i.derivedLabels.includes("ai-review:likely-duplicate"),
   );
