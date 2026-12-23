@@ -1,6 +1,6 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2026-12-22T21:18:40.956Z",
+  "generatedAt": "2026-12-23T01:31:01.032Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
   "summary": {
@@ -12,10 +12,10 @@
     "goodRegressedCount": 0,
     "goodPassRate": null,
     "badHistoryCount": 5,
-    "badFixedCount": 0,
+    "badFixedCount": 4,
     "badChangedCount": 0,
-    "badFailingCount": 5,
-    "badFixRate": 0,
+    "badFailingCount": 1,
+    "badFixRate": 80,
     "byCategory": {
       "general": 5
     }
@@ -28,7 +28,7 @@
       "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/681",
       "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/681#issuecomment-7699141376",
       "caseType": "bad",
-      "source": "sieve_comment",
+      "source": "merged",
       "category": "general",
       "reason": "根因尚未在上游调度器/Ascend speculator/npugraph_ex 间收敛且无实机复现，Work Lane 不应给 queue_fix_pr（不应打 actionable）；同时用户已提供完整环境/命令/SchedulerOutput，不应因 reproductionStatus=unclear 落入 ai-review:needs-info，最合适应为 manual_review + ai-review:maintainer",
       "author": "drizzlezyk",
@@ -52,9 +52,9 @@
       ],
       "baselineSnapshot": {
         "decision": "keep_open",
-        "routingLabel": null,
+        "routingLabel": "ai-review:needs-info",
         "priority": "P1",
-        "workLane": null,
+        "workLane": "`queue_fix_pr`",
         "verifiedFiles": [
           "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
           "vllm_ascend/models/qwen4_exp/mtp.py",
@@ -68,28 +68,38 @@
       },
       "currentSnapshot": {
         "decision": "keep_open",
-        "routingLabel": null,
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "needs_npu_repro",
         "priority": "P1",
-        "workLane": null,
+        "workLane": "manual_review",
+        "numTurns": 60,
         "verifiedFiles": [
-          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
-          "vllm_ascend/models/qwen4_exp/mtp.py",
-          "tests/ut/worker/v2/test_speculator.py",
-          ".github/CODEOWNERS"
+          "vllm_ascend/core/recompute_scheduler.py",
+          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py"
         ],
         "model": "deepseek-v4.1-flash",
-        "promptVersion": "p-9994dfad",
-        "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-22T21:18:40.955Z"
+        "promptVersion": "p-993e1148",
+        "schemaVersion": "s-42d0428e",
+        "capturedAt": "2026-12-22T22:42:06Z"
       },
       "expectations": {
-        "expectedDecision": null,
-        "expectedRoutingLabel": null,
-        "forbiddenLabels": [],
-        "mustEvidencePaths": []
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:maintainer",
+          "ai-review:needs-npu-repro"
+        ],
+        "expectedReproStatus": "needs_npu_repro",
+        "expectedWorkLane": "manual_review",
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:actionable"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
       },
-      "regressionStatus": "failing",
-      "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · 无路由标签)"
+      "regressionStatus": "fixed",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · needs_npu_repro · 60t)"
     },
     {
       "itemNumber": 673,
@@ -98,7 +108,7 @@
       "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673",
       "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7699276788",
       "caseType": "bad",
-      "source": "sieve_comment",
+      "source": "merged",
       "category": "general",
       "reason": "没有分流标签？",
       "author": "Xuyzhen",
@@ -124,7 +134,7 @@
         "decision": "keep_open",
         "routingLabel": null,
         "priority": "P3",
-        "workLane": null,
+        "workLane": "`none`",
         "verifiedFiles": [
           "docs/source/tutorials/models/Kimi-K3.md",
           "AGENTS.md"
@@ -137,25 +147,34 @@
       "currentSnapshot": {
         "decision": "keep_open",
         "routingLabel": null,
+        "reproductionStatus": "not_applicable",
         "priority": "P3",
-        "workLane": null,
+        "workLane": "none",
+        "numTurns": 29,
         "verifiedFiles": [
           "docs/source/tutorials/models/Kimi-K3.md",
           "AGENTS.md"
         ],
         "model": "deepseek-v4.1-flash",
-        "promptVersion": "p-9994dfad",
-        "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-22T21:18:40.955Z"
+        "promptVersion": "p-993e1148",
+        "schemaVersion": "s-42d0428e",
+        "capturedAt": "2026-12-22T22:42:06Z"
       },
       "expectations": {
-        "expectedDecision": null,
-        "expectedRoutingLabel": null,
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:actionable",
+          "ai-review:maintainer"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
         "forbiddenLabels": [],
-        "mustEvidencePaths": []
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
       },
       "regressionStatus": "failing",
-      "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · 无路由标签)"
+      "regressionDetail": "路由不符: 期望 ai-review:actionable / ai-review:maintainer，实际 无路由标签"
     },
     {
       "itemNumber": 667,
@@ -164,7 +183,7 @@
       "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/667",
       "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/667#issuecomment-7699027562",
       "caseType": "bad",
-      "source": "sieve_comment",
+      "source": "merged",
       "category": "general",
       "reason": "分类错误：当前 ai-review:maintainer 应为 ai-review:needs-info。\n证据：issue 正文只有模型、vLLM 0.34.0RC、A2/A3、1P1D、128K/1K、TPOT SLO=20ms 等高层信息；缺少 vllm-ascend / CANN / torch_npu 版本、A2 与 A3 两边完整启动命令、aisbench/msprof profiling trace 和基线日志。AI 评论自己也写“reporter should attach vllm-ascend/vLLM/CANN/torch_npu versions, both launch commands, and aisbench/msprof traces for the A2 and A3 runs”",
       "author": "Xuyzhen",
@@ -188,9 +207,9 @@
       ],
       "baselineSnapshot": {
         "decision": "keep_open",
-        "routingLabel": null,
+        "routingLabel": "ai-review:maintainer",
         "priority": "P2",
-        "workLane": null,
+        "workLane": "`manual_review`",
         "verifiedFiles": [
           "docs/source/tutorials/models/Qwen3.8-Flash-Next.md",
           "AGENTS.md"
@@ -202,26 +221,37 @@
       },
       "currentSnapshot": {
         "decision": "keep_open",
-        "routingLabel": null,
+        "routingLabel": "ai-review:needs-info",
+        "reproductionStatus": "insufficient_info",
         "priority": "P2",
-        "workLane": null,
+        "workLane": "none",
+        "numTurns": 35,
         "verifiedFiles": [
           "docs/source/tutorials/models/Qwen3.8-Flash-Next.md",
-          "AGENTS.md"
+          "tests/SIT/cases/models/configs/Qwen/Qwen3.8-Flash-Next-w4a8-A3.yaml",
+          "AGENTS.md",
+          "vllm_ascend/models/qwen4_exp/capabilities.py"
         ],
         "model": "deepseek-v4.1-flash",
-        "promptVersion": "p-9994dfad",
-        "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-22T21:18:40.955Z"
+        "promptVersion": "p-993e1148",
+        "schemaVersion": "s-42d0428e",
+        "capturedAt": "2026-12-22T22:42:06Z"
       },
       "expectations": {
-        "expectedDecision": null,
-        "expectedRoutingLabel": null,
-        "forbiddenLabels": [],
-        "mustEvidencePaths": []
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": "ai-review:needs-info",
+        "expectedReproStatus": "insufficient_info",
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:maintainer",
+          "ai-review:actionable"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
       },
-      "regressionStatus": "failing",
-      "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · 无路由标签)"
+      "regressionStatus": "fixed",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:needs-info · insufficient_info · 35t)"
     },
     {
       "itemNumber": 651,
@@ -230,7 +260,7 @@
       "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/651",
       "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/651#issuecomment-7699068222",
       "caseType": "bad",
-      "source": "sieve_comment",
+      "source": "merged",
       "category": "general",
       "reason": "分类错误：当前标签是 ai-review:needs-info，但 issue 已给出完整的 OS/NPU/CANN、两个 Python 版本、vLLM/vllm-ascend 版本、安装命令、CMake 报错、上游 bug 链接和 workaround。缺少的只是 workaround 的完整安装验证，不是 reporter 缺少复现信息。建议改为 ai-review:actionable（补 A2 pip 安装文档并验证 workaround），或 ai-review:maintainer（依赖 pin/文档策略需维护者决策）。",
       "author": "Xuyzhen",
@@ -254,9 +284,9 @@
       ],
       "baselineSnapshot": {
         "decision": "keep_open",
-        "routingLabel": null,
+        "routingLabel": "ai-review:needs-info",
         "priority": "P3",
-        "workLane": null,
+        "workLane": "`queue_fix_pr`",
         "verifiedFiles": [
           "requirements.txt",
           "pyproject.toml",
@@ -269,27 +299,38 @@
       },
       "currentSnapshot": {
         "decision": "keep_open",
-        "routingLabel": null,
+        "routingLabel": "ai-review:actionable",
+        "reproductionStatus": "not_applicable",
         "priority": "P3",
-        "workLane": null,
+        "workLane": "queue_fix_pr",
+        "numTurns": 50,
         "verifiedFiles": [
           "requirements.txt",
           "pyproject.toml",
           "docs/source/getting_started/installation/install_vllm_ascend.inc.md"
         ],
         "model": "deepseek-v4.1-flash",
-        "promptVersion": "p-9994dfad",
-        "schemaVersion": "s-18fa4a2a",
-        "capturedAt": "2026-12-22T21:18:40.955Z"
+        "promptVersion": "p-993e1148",
+        "schemaVersion": "s-42d0428e",
+        "capturedAt": "2026-12-22T22:42:06Z"
       },
       "expectations": {
-        "expectedDecision": null,
-        "expectedRoutingLabel": null,
-        "forbiddenLabels": [],
-        "mustEvidencePaths": []
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:actionable",
+          "ai-review:maintainer"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
       },
-      "regressionStatus": "failing",
-      "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · 无路由标签)"
+      "regressionStatus": "fixed",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:actionable · 50t)"
     },
     {
       "itemNumber": 2,
@@ -298,7 +339,7 @@
       "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/2",
       "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/2#issuecomment-7669524984",
       "caseType": "bad",
-      "source": "sieve_comment",
+      "source": "merged",
       "category": "general",
       "reason": "不自动关单却在公开正文写 I'm closing it / Closed for missing information，草稿残留 automated Codex review 且暴露内部 checkout 信息，简单缺信息单耗了 17 turns",
       "author": "drizzlezyk",
@@ -322,9 +363,9 @@
       ],
       "baselineSnapshot": {
         "decision": "close",
-        "routingLabel": null,
+        "routingLabel": "ai-review:needs-info",
         "priority": "none",
-        "workLane": null,
+        "workLane": "`none`",
         "verifiedFiles": [
           "vllm_ascend/worker/model_runner.py"
         ],
@@ -335,25 +376,39 @@
       },
       "currentSnapshot": {
         "decision": "close",
-        "routingLabel": null,
+        "routingLabel": "ai-review:needs-info",
+        "reproductionStatus": "insufficient_info",
         "priority": "none",
-        "workLane": null,
-        "verifiedFiles": [
-          "vllm_ascend/worker/model_runner.py"
-        ],
+        "workLane": "none",
+        "numTurns": 10,
+        "verifiedFiles": [],
         "model": "deepseek-v4.1-flash",
-        "promptVersion": "p-v1-init",
-        "schemaVersion": "s-v1-58f",
-        "capturedAt": "2026-12-22T21:18:40.955Z"
+        "promptVersion": "p-993e1148",
+        "schemaVersion": "s-42d0428e",
+        "capturedAt": "2026-12-22T22:42:06Z"
       },
       "expectations": {
-        "expectedDecision": null,
-        "expectedRoutingLabel": null,
-        "forbiddenLabels": [],
-        "mustEvidencePaths": []
+        "expectedDecision": [
+          "keep_open",
+          "close"
+        ],
+        "expectedRoutingLabel": "ai-review:needs-info",
+        "expectedReproStatus": "insufficient_info",
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:actionable"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [
+          "I'm closing it",
+          "Closed for missing information",
+          "automated Codex review",
+          "local checkout"
+        ],
+        "maxTurns": 12
       },
-      "regressionStatus": "failing",
-      "regressionDetail": "当前输出仍与旧错快照一致 (close · 无路由标签)"
+      "regressionStatus": "fixed",
+      "regressionDetail": "全部结构化断言通过 (close · ai-review:needs-info · insufficient_info · 10t)"
     }
   ]
 }
