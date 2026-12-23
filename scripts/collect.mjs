@@ -1053,12 +1053,14 @@ async function main() {
       implementationComplexity: decision.implementationComplexity || "not_applicable",
       autoImplementationCandidate: decision.autoImplementationCandidate || "none",
       workCandidate: decision.workCandidate || "none",
+      workLane: decision.workCandidate || "none",
       workPriority: decision.workPriority || "low",
       workReason: decision.workReason || "",
       workLikelyFiles: Array.isArray(decision.workLikelyFiles) ? decision.workLikelyFiles : [],
       workValidation: Array.isArray(decision.workValidation) ? decision.workValidation : [],
       nextStep: decision.nextStep || { kind: "none", text: "" },
       summary: decision.summary || "",
+      closeComment: decision.closeComment || "",
       changeSummary: decision.changeSummary || "",
       systemContext: decision.systemContext || "",
       bestSolution: decision.bestSolution || "",
@@ -1091,6 +1093,11 @@ async function main() {
       classifiedWarnings,
       closeDowngraded,
       derivedLabels: Array.isArray(meta?.derivedLabels) ? meta.derivedLabels : [],
+      routingLabel:
+        (Array.isArray(meta?.derivedLabels) ? meta.derivedLabels : []).find(
+          (l) => typeof l === "string" && l.startsWith("ai-review:"),
+        ) || null,
+      reviewedAt: run.created_at,
     });
     }
   }
@@ -1991,6 +1998,15 @@ async function main() {
 
   function extractItemSnapshot(item, capturedAt) {
     if (!item) return null;
+    const derivedRouting = Array.isArray(item.derivedLabels)
+      ? item.derivedLabels.find((l) => typeof l === "string" && l.startsWith("ai-review:")) || null
+      : null;
+    const liveRouting = Array.isArray(item.liveBotLabels)
+      ? item.liveBotLabels.find((l) => typeof l === "string" && l.startsWith("ai-review:")) || null
+      : null;
+    const routingLabel =
+      item.routingLabel || derivedRouting || (item.outOfWindow ? liveRouting : null);
+    const workLane = item.workLane || item.workCandidate || null;
     const verifiedFiles = [
       ...new Set(
         (item.evidence || [])
@@ -2000,15 +2016,29 @@ async function main() {
     ].slice(0, 8);
     return {
       decision: item.decision || null,
-      routingLabel: item.routingLabel || null,
+      routingLabel,
+      reproductionStatus: item.reproductionStatus || null,
       priority: item.triagePriority || null,
-      workLane: item.workLane || null,
+      workLane,
+      numTurns: typeof item.numTurns === "number" ? item.numTurns : null,
       verifiedFiles,
       model: item.model || null,
       promptVersion: item.promptVersion || null,
       schemaVersion: item.schemaVersion || null,
-      capturedAt: capturedAt || item.reviewedAt || new Date().toISOString(),
+      capturedAt: capturedAt || item.reviewedAt || item.createdAt || new Date().toISOString(),
     };
+  }
+
+  function matchesExpected(actual, expected) {
+    if (expected === null || expected === undefined) return true;
+    const allowed = Array.isArray(expected) ? expected : [expected];
+    if (allowed.length === 0) return true;
+    if (allowed.includes("*")) return Boolean(actual);
+    return allowed.includes(actual);
+  }
+
+  function formatExpected(expected) {
+    return Array.isArray(expected) ? expected.join(" / ") : String(expected);
   }
 
   const itemsByNumber = new Map(items.map((i) => [Number(i.itemNumber), i]));
@@ -2099,24 +2129,58 @@ async function main() {
       latestFb && manual ? "merged" : latestFb ? "sieve_comment" : "manual_json";
     const commentId = latestFb?.commentId ?? null;
     const snapKey = `${num}:${commentId ?? "manual"}`;
-    const currentSnapshot = extractItemSnapshot(item, item?.reviewedAt || null);
-    const baselineSnapshot =
+    const currentSnapshot = extractItemSnapshot(item, item?.reviewedAt || item?.createdAt || null);
+    let baselineSnapshot =
       manual?.baselineSnapshot ||
       prevSnapshotsByKey.get(snapKey) ||
       extractItemSnapshot(item, latestFb?.createdAt || item?.reviewedAt || null);
 
+    // Repair legacy baseline snapshots that missed routingLabel/workLane before snapshot extraction fix.
+    if (
+      baselineSnapshot &&
+      !baselineSnapshot.routingLabel &&
+      item?.botCommentBody &&
+      !manual?.baselineSnapshot
+    ) {
+      const fallbackMeta = parseBotCommentFallbackMeta(item.botCommentBody, item.currentLabels);
+      baselineSnapshot = {
+        ...baselineSnapshot,
+        routingLabel: fallbackMeta.routingLabel || baselineSnapshot.routingLabel,
+        workLane: baselineSnapshot.workLane || fallbackMeta.workLane || null,
+      };
+    }
+
     const expectations = {
-      expectedDecision: manual?.expectedDecision || null,
-      expectedRoutingLabel: manual?.expectedRoutingLabel || null,
+      expectedDecision: manual?.expectedDecision ?? null,
+      expectedRoutingLabel: manual?.expectedRoutingLabel ?? null,
+      expectedReproStatus: manual?.expectedReproStatus ?? null,
+      expectedWorkLane: manual?.expectedWorkLane ?? null,
       forbiddenLabels: Array.isArray(manual?.forbiddenLabels) ? manual.forbiddenLabels : [],
       mustEvidencePaths: Array.isArray(manual?.mustEvidencePaths) ? manual.mustEvidencePaths : [],
+      forbiddenTextPatterns: Array.isArray(manual?.forbiddenTextPatterns)
+        ? manual.forbiddenTextPatterns
+        : [],
+      maxTurns: typeof manual?.maxTurns === "number" ? manual.maxTurns : null,
     };
     const hasManualAssertions = Boolean(
       expectations.expectedDecision ||
         expectations.expectedRoutingLabel ||
+        expectations.expectedReproStatus ||
+        expectations.expectedWorkLane ||
         expectations.forbiddenLabels.length > 0 ||
-        expectations.mustEvidencePaths.length > 0,
+        expectations.mustEvidencePaths.length > 0 ||
+        expectations.forbiddenTextPatterns.length > 0 ||
+        expectations.maxTurns !== null,
     );
+
+    const annotatedAtIso = latestFb?.createdAt || manual?.annotatedAt || null;
+    const annotatedMs = annotatedAtIso ? Date.parse(annotatedAtIso) : 0;
+    const currentRunMs = item?.reviewedAt || item?.createdAt ? Date.parse(item.reviewedAt || item.createdAt) : 0;
+    const isPendingRerun =
+      caseType !== "good" &&
+      annotatedMs > 0 &&
+      currentRunMs > 0 &&
+      currentRunMs <= annotatedMs;
 
     let regressionStatus = "unreviewed";
     let regressionDetail = "当前尚无最新 AI 评审产物";
@@ -2127,18 +2191,49 @@ async function main() {
       const curDec = currentSnapshot.decision || "--";
       const baseDec = baselineSnapshot?.decision || "--";
 
-      if (hasManualAssertions) {
+      if (isPendingRerun) {
+        regressionStatus = "pending_rerun";
+        regressionDetail = `尚未在标错后触发新回归运行 (当前产物为旧 Run: ${curDec} · ${curRouting})`;
+      } else if (hasManualAssertions) {
         const failures = [];
-        if (expectations.expectedDecision && currentSnapshot.decision !== expectations.expectedDecision) {
-          failures.push(`决策不符: 期望 ${expectations.expectedDecision}，实际 ${curDec}`);
+        if (
+          expectations.expectedDecision &&
+          !matchesExpected(currentSnapshot.decision, expectations.expectedDecision)
+        ) {
+          failures.push(
+            `决策不符: 期望 ${formatExpected(expectations.expectedDecision)}，实际 ${curDec}`,
+          );
         }
         if (
           expectations.expectedRoutingLabel &&
-          currentSnapshot.routingLabel !== expectations.expectedRoutingLabel
+          !matchesExpected(currentSnapshot.routingLabel, expectations.expectedRoutingLabel)
         ) {
-          failures.push(`路由不符: 期望 ${expectations.expectedRoutingLabel}，实际 ${curRouting}`);
+          failures.push(
+            `路由不符: 期望 ${formatExpected(expectations.expectedRoutingLabel)}，实际 ${curRouting}`,
+          );
         }
-        const curLabels = new Set([...(item?.derivedLabels || []), ...(item?.liveBotLabels || [])]);
+        if (
+          expectations.expectedReproStatus &&
+          !matchesExpected(currentSnapshot.reproductionStatus, expectations.expectedReproStatus)
+        ) {
+          failures.push(
+            `复现分级不符: 期望 ${formatExpected(expectations.expectedReproStatus)}，实际 ${currentSnapshot.reproductionStatus || "--"}`,
+          );
+        }
+        if (
+          expectations.expectedWorkLane &&
+          !matchesExpected(currentSnapshot.workLane, expectations.expectedWorkLane)
+        ) {
+          failures.push(
+            `Work Lane 不符: 期望 ${formatExpected(expectations.expectedWorkLane)}，实际 ${currentSnapshot.workLane || "--"}`,
+          );
+        }
+        // Use the regression run's derivedLabels when present so dry-run runs aren't polluted by stale live labels.
+        const activeLabels =
+          Array.isArray(item?.derivedLabels) && item.derivedLabels.length > 0
+            ? item.derivedLabels
+            : item?.liveBotLabels || [];
+        const curLabels = new Set(activeLabels);
         for (const forbid of expectations.forbiddenLabels) {
           if (curLabels.has(forbid)) failures.push(`命中禁用标签: ${forbid}`);
         }
@@ -2147,9 +2242,32 @@ async function main() {
             failures.push(`缺少必含证据路径: ${reqPath}`);
           }
         }
+        if (expectations.forbiddenTextPatterns.length > 0) {
+          const hay = `${item?.summary || ""}\n${item?.closeComment || ""}`.toLowerCase();
+          for (const pat of expectations.forbiddenTextPatterns) {
+            if (pat && hay.includes(String(pat).toLowerCase())) {
+              failures.push(`正文命中禁用话术: "${pat}"`);
+            }
+          }
+        }
+        if (
+          expectations.maxTurns !== null &&
+          typeof currentSnapshot.numTurns === "number" &&
+          currentSnapshot.numTurns > expectations.maxTurns
+        ) {
+          failures.push(`轮数超限: ${currentSnapshot.numTurns} turns > 上限 ${expectations.maxTurns}`);
+        }
         if (failures.length === 0) {
           regressionStatus = caseType === "good" && !hadPriorBadcase ? "pass" : "fixed";
-          regressionDetail = `全部结构化断言通过 (${curDec} · ${curRouting})`;
+          const extraMeta = [
+            currentSnapshot.reproductionStatus && currentSnapshot.reproductionStatus !== "not_applicable"
+              ? currentSnapshot.reproductionStatus
+              : null,
+            typeof currentSnapshot.numTurns === "number" ? `${currentSnapshot.numTurns}t` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          regressionDetail = `全部结构化断言通过 (${curDec} · ${curRouting}${extraMeta ? ` · ${extraMeta}` : ""})`;
         } else {
           regressionStatus = caseType === "good" ? "regressed" : "failing";
           regressionDetail = failures.join("；");
@@ -2172,7 +2290,10 @@ async function main() {
         const changed =
           baselineSnapshot &&
           (currentSnapshot.decision !== baselineSnapshot.decision ||
-            currentSnapshot.routingLabel !== baselineSnapshot.routingLabel);
+            currentSnapshot.routingLabel !== baselineSnapshot.routingLabel ||
+            (baselineSnapshot.workLane &&
+              currentSnapshot.workLane &&
+              currentSnapshot.workLane !== baselineSnapshot.workLane));
         if (changed) {
           regressionStatus = "changed";
           regressionDetail = `重跑输出已变更 (${baseDec}/${baseRouting} → ${curDec}/${curRouting})，待确认后发 /sieve good 转正`;

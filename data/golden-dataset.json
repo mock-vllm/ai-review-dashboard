@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "golden-dataset-assertions/v1",
+  "targetRepo": "mock-vllm/mock-vllm-ascend",
+  "cases": [
+    {
+      "itemNumber": 681,
+      "kind": "issue",
+      "category": "label",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:maintainer",
+        "ai-review:needs-npu-repro"
+      ],
+      "expectedReproStatus": "needs_npu_repro",
+      "expectedWorkLane": "manual_review",
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:actionable"
+      ]
+    },
+    {
+      "itemNumber": 2,
+      "kind": "issue",
+      "category": "general",
+      "expectedDecision": [
+        "keep_open",
+        "close"
+      ],
+      "expectedRoutingLabel": "ai-review:needs-info",
+      "expectedReproStatus": "insufficient_info",
+      "forbiddenLabels": [
+        "ai-review:actionable"
+      ],
+      "forbiddenTextPatterns": [
+        "I'm closing it",
+        "Closed for missing information",
+        "automated Codex review",
+        "local checkout"
+      ],
+      "maxTurns": 12
+    },
+    {
+      "itemNumber": 651,
+      "kind": "issue",
+      "category": "label",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:actionable",
+        "ai-review:maintainer"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info"
+      ]
+    },
+    {
+      "itemNumber": 667,
+      "kind": "issue",
+      "category": "label",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": "ai-review:needs-info",
+      "expectedReproStatus": "insufficient_info",
+      "forbiddenLabels": [
+        "ai-review:maintainer",
+        "ai-review:actionable"
+      ]
+    },
+    {
+      "itemNumber": 673,
+      "kind": "issue",
+      "category": "label",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:actionable",
+        "ai-review:maintainer"
+      ]
+    }
+  ]
+}

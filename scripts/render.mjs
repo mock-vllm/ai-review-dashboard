@@ -3107,6 +3107,7 @@ function renderWebHtml(data) {
         fixed: ["✅ 已修复转正", "badge-good"],
         regressed: ["🚨 基线退化", "badge-danger"],
         changed: ["🟡 重跑已变·待复核", "badge-warn"],
+        pending_rerun: ["⏳ 待重跑验证", "badge-neutral"],
         failing: ["❌ 待修复", "badge-danger"],
         unreviewed: ["⚪ 无最新产物", "badge-neutral"],
       };
@@ -3118,7 +3119,10 @@ function renderWebHtml(data) {
       if (!snap) return '<span style="color:var(--text-muted)">--</span>';
       const dec = snap.decision || "--";
       const route = snap.routingLabel ? snap.routingLabel.replace(/^ai-review:/, "") : "无路由";
-      return "<code>" + esc(dec) + "</code> · <code>" + esc(route) + "</code>";
+      const repro = snap.reproductionStatus && snap.reproductionStatus !== "not_applicable" && snap.reproductionStatus !== "unknown"
+        ? " · <code>" + esc(snap.reproductionStatus) + "</code>"
+        : "";
+      return "<code>" + esc(dec) + "</code> · <code>" + esc(route) + "</code>" + repro;
     }
 
     function renderDatasetPage() {
