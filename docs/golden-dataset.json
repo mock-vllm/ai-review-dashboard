@@ -1,6 +1,6 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2026-12-23T01:31:01.032Z",
+  "generatedAt": "2026-12-23T03:25:02.013Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
   "summary": {
@@ -12,10 +12,10 @@
     "goodRegressedCount": 0,
     "goodPassRate": null,
     "badHistoryCount": 5,
-    "badFixedCount": 4,
+    "badFixedCount": 5,
     "badChangedCount": 0,
-    "badFailingCount": 1,
-    "badFixRate": 80,
+    "badFailingCount": 0,
+    "badFixRate": 100,
     "byCategory": {
       "general": 5
     }
@@ -146,25 +146,25 @@
       },
       "currentSnapshot": {
         "decision": "keep_open",
-        "routingLabel": null,
+        "routingLabel": "ai-review:has-open-pr",
         "reproductionStatus": "not_applicable",
         "priority": "P3",
         "workLane": "none",
-        "numTurns": 29,
+        "numTurns": 21,
         "verifiedFiles": [
-          "docs/source/tutorials/models/Kimi-K3.md",
-          "AGENTS.md"
+          "AGENTS.md",
+          ".github/CODEOWNERS"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-993e1148",
         "schemaVersion": "s-42d0428e",
-        "capturedAt": "2026-12-22T22:42:06Z"
+        "capturedAt": "2026-12-23T03:11:45Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
         "expectedRoutingLabel": [
-          "ai-review:actionable",
-          "ai-review:maintainer"
+          "ai-review:has-open-pr",
+          "ai-review:fixed-on-main"
         ],
         "expectedReproStatus": null,
         "expectedWorkLane": null,
@@ -173,8 +173,8 @@
         "forbiddenTextPatterns": [],
         "maxTurns": null
       },
-      "regressionStatus": "failing",
-      "regressionDetail": "路由不符: 期望 ai-review:actionable / ai-review:maintainer，实际 无路由标签"
+      "regressionStatus": "fixed",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:has-open-pr · 21t)"
     },
     {
       "itemNumber": 667,

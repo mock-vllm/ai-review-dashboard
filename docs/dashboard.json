@@ -1,33 +1,33 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-23T01:31:01.032Z",
+  "generatedAt": "2026-12-23T03:25:02.013Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
-    "totalRuns": 5,
-    "allTimeRuns": 422,
-    "successfulRuns": 5,
-    "failedRuns": 0,
-    "runSuccessRate": 100,
+    "totalRuns": 12,
+    "allTimeRuns": 423,
+    "successfulRuns": 6,
+    "failedRuns": 6,
+    "runSuccessRate": 50,
     "uniqueItemsReviewed": 290,
     "publishedItemsCount": 284,
-    "metaRunsCount": 296,
-    "medianLatencySec": 238,
+    "metaRunsCount": 297,
+    "medianLatencySec": 206,
     "p95LatencySec": 382,
     "medianJobDurationSec": 1243,
-    "avgRunnerSetupSec": 1437,
+    "avgRunnerSetupSec": 1433,
     "medianCostUsd": 0.6,
     "avgCostUsd": 0.73,
-    "totalCostUsd": 216.02,
+    "totalCostUsd": 216.772,
     "avgTurns": 23.8,
-    "avgInputTokens": 49772,
-    "avgCacheReadTokens": 588651,
-    "avgOutputTokens": 20202,
+    "avgInputTokens": 49782,
+    "avgCacheReadTokens": 587857,
+    "avgOutputTokens": 20213,
     "avgCacheHitRate": 89.3,
-    "evidenceValidRate": 94.4,
-    "totalVerifiedEvidence": 1487,
-    "totalRawEvidence": 1575,
-    "totalStrippedEvidence": 88,
+    "evidenceValidRate": 94.2,
+    "totalVerifiedEvidence": 1489,
+    "totalRawEvidence": 1580,
+    "totalStrippedEvidence": 91,
     "closeDowngradeRate": 0,
     "humanOverrideRate": 0,
     "safetyViolationCount": 0,
@@ -43,8 +43,8 @@
       "openPrsInRepo": 289,
       "reviewedOpenCount": 290,
       "coveragePct": 41.7,
-      "fastTrackCount": 57,
-      "fastTrackPct": 19.7,
+      "fastTrackCount": 58,
+      "fastTrackPct": 20,
       "urgentOpenCount": 44,
       "contributorReadyCount": 213,
       "unreviewedOpenSample": [
@@ -280,6 +280,7 @@
         207
       ],
       "quickCleanIds": [
+        673,
         667,
         2,
         440,
@@ -339,8 +340,8 @@
         207
       ],
       "contributorPoolIds": [
-        681,
         673,
+        681,
         651,
         430,
         429,
@@ -556,6 +557,34 @@
     },
     "rootCauseClusters": [
       {
+        "clusterKey": "#673",
+        "canonicalRef": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673",
+        "summary": "The v0.30.0 Kimi-K3 weight-table error is fixed by same-author open backport PR #348; current main already carries the corrected table.",
+        "confidence": "high",
+        "impactLabels": [
+          "impact:model-support"
+        ],
+        "reviewedItems": [
+          {
+            "itemNumber": 673,
+            "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
+            "relationship": "fixed_by_candidate",
+            "decision": "keep_open",
+            "triagePriority": "P3",
+            "url": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673"
+          }
+        ],
+        "externalRefs": [
+          {
+            "shortRef": "#348",
+            "url": "https://github.com/mock-vllm/mock-vllm-ascend/pull/348",
+            "relationship": "fixed_by_candidate",
+            "reason": "Open docs-only PR by the same author that splits the releases/v0.30.0 table to match main and directs 950DT users to Kimi-K3-w4a8-mxfp-QuaRot."
+          }
+        ],
+        "totalLinkedCount": 2
+      },
+      {
         "clusterKey": "#681",
         "canonicalRef": "https://github.com/mock-vllm/mock-vllm-ascend/issues/681",
         "summary": "Open candidate PR https://github.com/mock-vllm/mock-vllm-ascend/pull/412 explicitly targets the same max_model_len spec-token boundary arithmetic and is the only open PR for this crash; sibling report https://github.com/mock-vllm/mock-vllm-ascend/issues/592 may share the mechanism but is unconfirmed.",
@@ -591,34 +620,6 @@
           }
         ],
         "totalLinkedCount": 3
-      },
-      {
-        "clusterKey": "#673",
-        "canonicalRef": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673",
-        "summary": "The stale v0.30.0 Kimi-K3 weight table is addressed by the open docs-only backport PR https://github.com/mock-vllm/mock-vllm-ascend/pull/348.",
-        "confidence": "high",
-        "impactLabels": [
-          "impact:model-support"
-        ],
-        "reviewedItems": [
-          {
-            "itemNumber": 673,
-            "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
-            "relationship": "canonical",
-            "decision": "keep_open",
-            "triagePriority": "P3",
-            "url": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673"
-          }
-        ],
-        "externalRefs": [
-          {
-            "shortRef": "#348",
-            "url": "https://github.com/mock-vllm/mock-vllm-ascend/pull/348",
-            "relationship": "fixed_by_candidate",
-            "reason": "Open same-author docs-only PR backports main's corrected Section 3.1 table to releases/v0.30.0 (+2/-1)."
-          }
-        ],
-        "totalLinkedCount": 2
       },
       {
         "clusterKey": "#427",
@@ -3878,40 +3879,6 @@
         ]
       },
       {
-        "person": "Fajun Ma",
-        "roles": [
-          "author of the main-branch 950DT checkpoint split",
-          "area contributor to the bulk and CP-span pool namespace behavior"
-        ],
-        "itemCount": 3,
-        "urgentCount": 1,
-        "items": [
-          {
-            "itemNumber": 673,
-            "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
-            "priority": "P3",
-            "decision": "keep_open"
-          },
-          {
-            "itemNumber": 623,
-            "title": "[Bug][KVPool]: Whole-block PoolKey omits tp_size, causing -600 Buffer too small across TP=1/TP=2 instances sharing a standalone Mooncake Store",
-            "priority": "P1",
-            "decision": "keep_open"
-          },
-          {
-            "itemNumber": 666,
-            "title": "用 GitHub 源码包构建 vllm-ascend main 引用的 vLLM 时，CPU 单测在收集阶段导入失败",
-            "priority": "P2",
-            "decision": "keep_open"
-          }
-        ],
-        "sampleFiles": [
-          "docs/source/tutorials/models/Kimi-K3.md",
-          "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/hisparse/layout.py",
-          "vllm_ascend/core/kv_cache_compat.py"
-        ]
-      },
-      {
         "person": "kitaikuyo421esfj-hub",
         "roles": [
           "area contributor to MoE selection fallback behavior",
@@ -4337,6 +4304,33 @@
         "sampleFiles": [
           "vllm_ascend/attention/dsa_v41.py",
           "docs/source/tutorials/models/DeepSeek-V4-Pro.md"
+        ]
+      },
+      {
+        "person": "Fajun Ma",
+        "roles": [
+          "area contributor to the bulk and CP-span pool namespace behavior",
+          "recent contributor carrying the latest compat file change"
+        ],
+        "itemCount": 2,
+        "urgentCount": 1,
+        "items": [
+          {
+            "itemNumber": 623,
+            "title": "[Bug][KVPool]: Whole-block PoolKey omits tp_size, causing -600 Buffer too small across TP=1/TP=2 instances sharing a standalone Mooncake Store",
+            "priority": "P1",
+            "decision": "keep_open"
+          },
+          {
+            "itemNumber": 666,
+            "title": "用 GitHub 源码包构建 vllm-ascend main 引用的 vLLM 时，CPU 单测在收集阶段导入失败",
+            "priority": "P2",
+            "decision": "keep_open"
+          }
+        ],
+        "sampleFiles": [
+          "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/hisparse/layout.py",
+          "vllm_ascend/core/kv_cache_compat.py"
         ]
       },
       {
@@ -5128,6 +5122,64 @@
         ]
       },
       {
+        "person": "liqian79",
+        "roles": [
+          "Documentation area owner for /docs in CODEOWNERS",
+          "area contributor"
+        ],
+        "itemCount": 7,
+        "urgentCount": 0,
+        "items": [
+          {
+            "itemNumber": 673,
+            "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
+            "priority": "P3",
+            "decision": "keep_open"
+          },
+          {
+            "itemNumber": 2,
+            "title": "vllm-ascend does not work on Ascend",
+            "priority": "none",
+            "decision": "close"
+          },
+          {
+            "itemNumber": 456,
+            "title": "[Doc] Drop enable_fused_mc2 override in DeepSeek-V4.1-Flash A2 guide",
+            "priority": "P3",
+            "decision": "keep_open"
+          },
+          {
+            "itemNumber": 465,
+            "title": "[Doc] Fix external DP launcher argument contract in DeepSeek-V4.1-Flash A2 section",
+            "priority": "P3",
+            "decision": "keep_open"
+          },
+          {
+            "itemNumber": 552,
+            "title": "[Feature]: Provide reference accuracy results for WritingBench, BFCL V4, GPQA, IFEval and MultiChallenge",
+            "priority": "P3",
+            "decision": "keep_open"
+          },
+          {
+            "itemNumber": 551,
+            "title": "[Doc]: Model tutorials enable PCP with KV cache pool while DCP stays 1 — PCP-only keeps a full KV-cache replica on every rank and severely degrades pooling",
+            "priority": "P2",
+            "decision": "keep_open"
+          },
+          {
+            "itemNumber": 597,
+            "title": "[Doc][Qwen4]: 在官方 qwen4-35b-a3b 镜像上验证最小 --enable-lora 热更新可用（dense + shared_expert）",
+            "priority": "P3",
+            "decision": "keep_open"
+          }
+        ],
+        "sampleFiles": [
+          "docs/source/tutorials/models/Kimi-K3.md",
+          "docs",
+          "docs/source/tutorials/models/DeepSeek-V4.1-Flash.md"
+        ]
+      },
+      {
         "person": "ShyRa1n",
         "roles": [
           "area contributor and CODEOWNER for Triton operators; authored earlier EPLB mapping optimizations",
@@ -5241,58 +5293,6 @@
           "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_worker.py",
           "vllm_ascend/attention/context_parallel/sfa_cp.py",
           "vllm_ascend/models/qwen4_exp/qsa.py"
-        ]
-      },
-      {
-        "person": "liqian79",
-        "roles": [
-          "area contributor",
-          "documentation area owner (CODEOWNERS `/docs`)"
-        ],
-        "itemCount": 6,
-        "urgentCount": 0,
-        "items": [
-          {
-            "itemNumber": 2,
-            "title": "vllm-ascend does not work on Ascend",
-            "priority": "none",
-            "decision": "close"
-          },
-          {
-            "itemNumber": 456,
-            "title": "[Doc] Drop enable_fused_mc2 override in DeepSeek-V4.1-Flash A2 guide",
-            "priority": "P3",
-            "decision": "keep_open"
-          },
-          {
-            "itemNumber": 465,
-            "title": "[Doc] Fix external DP launcher argument contract in DeepSeek-V4.1-Flash A2 section",
-            "priority": "P3",
-            "decision": "keep_open"
-          },
-          {
-            "itemNumber": 552,
-            "title": "[Feature]: Provide reference accuracy results for WritingBench, BFCL V4, GPQA, IFEval and MultiChallenge",
-            "priority": "P3",
-            "decision": "keep_open"
-          },
-          {
-            "itemNumber": 551,
-            "title": "[Doc]: Model tutorials enable PCP with KV cache pool while DCP stays 1 — PCP-only keeps a full KV-cache replica on every rank and severely degrades pooling",
-            "priority": "P2",
-            "decision": "keep_open"
-          },
-          {
-            "itemNumber": 597,
-            "title": "[Doc][Qwen4]: 在官方 qwen4-35b-a3b 镜像上验证最小 --enable-lora 热更新可用（dense + shared_expert）",
-            "priority": "P3",
-            "decision": "keep_open"
-          }
-        ],
-        "sampleFiles": [
-          "docs",
-          "docs/source/tutorials/models/DeepSeek-V4.1-Flash.md",
-          "docs/source/developer_guide/evaluation/index.md"
         ]
       },
       {
@@ -5844,6 +5844,33 @@
           "vllm_ascend/distributed/weight_transfer",
           "vllm_ascend/worker/worker.py",
           "docs/source/user_guide/feature_guide/rl.md"
+        ]
+      },
+      {
+        "person": "Chenyang Jin",
+        "roles": [
+          "Author of the main-branch row adding Kimi-K3-w4a8-mxfp-QuaRot for 950DT",
+          "area contributor for Kimi GQA DSpark FA3 backend selection"
+        ],
+        "itemCount": 2,
+        "urgentCount": 0,
+        "items": [
+          {
+            "itemNumber": 673,
+            "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
+            "priority": "P3",
+            "decision": "keep_open"
+          },
+          {
+            "itemNumber": 483,
+            "title": "[Refactor][Kimi] Move DSpark and FP8 transfer decisions out of KimiK31Config",
+            "priority": "P3",
+            "decision": "keep_open"
+          }
+        ],
+        "sampleFiles": [
+          "docs/source/tutorials/models/Kimi-K3.md",
+          "vllm_ascend/platform.py"
         ]
       },
       {
@@ -6998,25 +7025,6 @@
         ]
       },
       {
-        "person": "ChengHongZheng",
-        "roles": [
-          "area contributor for the Kimi-K3 tutorial and v0.30.0 release-branch guide"
-        ],
-        "itemCount": 1,
-        "urgentCount": 0,
-        "items": [
-          {
-            "itemNumber": 673,
-            "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
-            "priority": "P3",
-            "decision": "keep_open"
-          }
-        ],
-        "sampleFiles": [
-          "docs/source/tutorials/models/Kimi-K3.md"
-        ]
-      },
-      {
         "person": "chen-commits",
         "roles": [
           "area contributor who added min_p/presence_penalty emission"
@@ -7399,25 +7407,6 @@
           "vllm_ascend/platform.py",
           "vllm_ascend/patch/platform/patch_kimi_k31_config.py",
           "vllm_ascend/models/kimi_k3/capabilities.py"
-        ]
-      },
-      {
-        "person": "Chenyang Jin",
-        "roles": [
-          "area contributor for Kimi GQA DSpark FA3 backend selection"
-        ],
-        "itemCount": 1,
-        "urgentCount": 0,
-        "items": [
-          {
-            "itemNumber": 483,
-            "title": "[Refactor][Kimi] Move DSpark and FP8 transfer decisions out of KimiK31Config",
-            "priority": "P3",
-            "decision": "keep_open"
-          }
-        ],
-        "sampleFiles": [
-          "vllm_ascend/platform.py"
         ]
       },
       {
@@ -9069,6 +9058,16 @@
         "removedByHumanCount": 0,
         "addedByHumanCount": 0,
         "precisionPct": 100
+      },
+      {
+        "label": "ai-review:has-open-pr",
+        "dimension": "分诊路由 (Routing)",
+        "aiProposedTotal": 1,
+        "publishedCount": 0,
+        "keptByHumanCount": 0,
+        "removedByHumanCount": 0,
+        "addedByHumanCount": 0,
+        "precisionPct": null
       }
     ],
     "warningBreakdown": [
@@ -9077,7 +9076,7 @@
         "label": "其他上下文/校验告警",
         "isEvidenceStrip": true,
         "guidance": "查看详情抽屉中的原始 warning 文本排查。",
-        "count": 47,
+        "count": 48,
         "affectedItems": [
           "#673",
           "#681",
@@ -9121,15 +9120,16 @@
           "#695",
           "#385"
         ],
-        "sampleRaw": "evidence[3]: sha \"9921507b13a9015cc4ee5c4138b40ca6ccd33fc7\" was not found in the checkout"
+        "sampleRaw": "evidence[2]: sha \"9921507b13a9015cc4ee5c4138b40ca6ccd33fc7\" was not found in the checkout"
       },
       {
         "code": "disallowed_command",
         "label": "证据命令未过只读白名单",
         "isEvidenceStrip": true,
         "guidance": "模型产出了含管道或非白名单工具的取证命令（如 nl -ba | sed、cat -n、grep -rni）。建议在 Prompt 中显式限定仅用 rg / sed -n / git show，或在校验器安全放宽纯只读展示命令。",
-        "count": 33,
+        "count": 35,
         "affectedItems": [
+          "#673",
           "#430",
           "#468",
           "#469",
@@ -9156,7 +9156,7 @@
           "#5",
           "#1"
         ],
-        "sampleRaw": "evidence[1]: command \"cp base script into 'checkout with spaces' and run bash tools/check_logger.sh\" is not an allowed read-only command"
+        "sampleRaw": "evidence[0]: command \"git -C checkout show 83c11467418f6ace4ba8fb4c1b86ffd487fe5fbc:docs/source/tutorials/models/Kimi-K3.md | sed -n '34,38p'\" is not an allowed read-only command"
       },
       {
         "code": "cross_repo_evidence",
@@ -9199,8 +9199,8 @@
       }
     ],
     "badcaseIds": [
-      681,
       673,
+      681,
       667,
       651,
       2,
@@ -9275,11 +9275,11 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-993e1148",
         "schemaVersion": "s-42d0428e",
-        "runs": 5,
-        "medianCostUsd": 1.178,
-        "avgTurns": 36.8,
-        "medianLatencySec": 238,
-        "evidenceValidRate": 93.9
+        "runs": 6,
+        "medianCostUsd": 1.168,
+        "avgTurns": 34.2,
+        "medianLatencySec": 206,
+        "evidenceValidRate": 86.8
       },
       {
         "cohort": "deepseek-v4.1-flash @ p-9994dfad",
@@ -9320,11 +9320,11 @@
     "costByKind": [
       {
         "group": "Issue",
-        "count": 224,
+        "count": 225,
         "avgCostUsd": 0.67,
         "avgTurns": 23.1,
         "avgLatencySec": 300,
-        "avgOutputTokens": 18325
+        "avgOutputTokens": 18348
       },
       {
         "group": "Pull Request",
@@ -9337,20 +9337,20 @@
     ],
     "costByCategory": [
       {
+        "group": "docs",
+        "count": 34,
+        "avgCostUsd": 0.718,
+        "avgTurns": 24.2,
+        "avgLatencySec": 279,
+        "avgOutputTokens": 19801
+      },
+      {
         "group": "support",
         "count": 9,
         "avgCostUsd": 0.538,
         "avgTurns": 16,
         "avgLatencySec": 185,
         "avgOutputTokens": 16443
-      },
-      {
-        "group": "docs",
-        "count": 33,
-        "avgCostUsd": 0.717,
-        "avgTurns": 24.3,
-        "avgLatencySec": 282,
-        "avgOutputTokens": 19689
       },
       {
         "group": "bug",
@@ -9614,7 +9614,7 @@
       "monthlyPrs": 160,
       "currentUnitCostUsd": 0.6,
       "optimizedUnitCostUsd": 0.32,
-      "fastTrackPct": 19.7,
+      "fastTrackPct": 20,
       "minsSavedFastTrack": 15,
       "minsSavedDeepLocate": 25
     }
@@ -9886,10 +9886,10 @@
       "goodRegressedCount": 0,
       "goodPassRate": null,
       "badHistoryCount": 5,
-      "badFixedCount": 4,
+      "badFixedCount": 5,
       "badChangedCount": 0,
-      "badFailingCount": 1,
-      "badFixRate": 80,
+      "badFailingCount": 0,
+      "badFixRate": 100,
       "byCategory": {
         "general": 5
       }
@@ -10020,25 +10020,25 @@
         },
         "currentSnapshot": {
           "decision": "keep_open",
-          "routingLabel": null,
+          "routingLabel": "ai-review:has-open-pr",
           "reproductionStatus": "not_applicable",
           "priority": "P3",
           "workLane": "none",
-          "numTurns": 29,
+          "numTurns": 21,
           "verifiedFiles": [
-            "docs/source/tutorials/models/Kimi-K3.md",
-            "AGENTS.md"
+            "AGENTS.md",
+            ".github/CODEOWNERS"
           ],
           "model": "deepseek-v4.1-flash",
           "promptVersion": "p-993e1148",
           "schemaVersion": "s-42d0428e",
-          "capturedAt": "2026-12-22T22:42:06Z"
+          "capturedAt": "2026-12-23T03:11:45Z"
         },
         "expectations": {
           "expectedDecision": "keep_open",
           "expectedRoutingLabel": [
-            "ai-review:actionable",
-            "ai-review:maintainer"
+            "ai-review:has-open-pr",
+            "ai-review:fixed-on-main"
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
@@ -10047,8 +10047,8 @@
           "forbiddenTextPatterns": [],
           "maxTurns": null
         },
-        "regressionStatus": "failing",
-        "regressionDetail": "路由不符: 期望 ai-review:actionable / ai-review:maintainer，实际 无路由标签"
+        "regressionStatus": "fixed",
+        "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:has-open-pr · 21t)"
       },
       {
         "itemNumber": 667,
@@ -10324,7 +10324,7 @@
       "pillarLabel": "业务信任度",
       "name": "证据确定性核验通过率",
       "target": ">= 90%",
-      "actual": "94.4% (1487/1575)",
+      "actual": "94.2% (1489/1580)",
       "status": "PASS",
       "note": "当前 6 条被剥离证据已定位为只读命令白名单与镜像仓名差异（见页面 2）"
     },
@@ -10344,9 +10344,9 @@
       "pillarLabel": "工程与成本 SLA",
       "name": "7d 端到端运行成功率",
       "target": ">= 95%",
-      "actual": "100% (5/5)",
-      "status": "PASS",
-      "note": "统计近 7 天 5 次正式运行（历史调测期全部运行见页面 3）"
+      "actual": "50% (6/12)",
+      "status": "FAIL",
+      "note": "统计近 7 天 12 次正式运行（历史调测期全部运行见页面 3）"
     },
     {
       "id": "review_latency_p95",
@@ -10375,22 +10375,23 @@
       "close": 54
     },
     "byRoutingLabel": {
+      "ai-review:has-open-pr": 1,
       "ai-review:maintainer": 171,
-      "(dry-run / none)": 38,
       "ai-review:needs-info": 5,
       "ai-review:actionable": 55,
+      "(dry-run / none)": 37,
       "ai-review:likely-duplicate": 16,
       "ai-review:out-of-scope": 5
     },
     "byPriority": {
-      "P1": 44,
       "P3": 115,
+      "P1": 44,
       "P2": 121,
       "none": 10
     },
     "byImpact": {
-      "impact:crash-hang": 55,
       "impact:model-support": 78,
+      "impact:crash-hang": 55,
       "impact:perf": 56,
       "impact:other": 54,
       "impact:accuracy": 49,
@@ -10400,8 +10401,8 @@
       "impact:security": 2
     },
     "byCategory": {
-      "bug": 126,
       "docs": 31,
+      "bug": 126,
       "support": 8,
       "cleanup": 30,
       "feature": 86,
@@ -10412,6 +10413,311 @@
     }
   },
   "items": [
+    {
+      "runId": 51235271640,
+      "headSha": "4e15563d9dee196809f58026a8af73719056d624",
+      "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/51235271640",
+      "createdAt": "2026-12-23T03:11:45Z",
+      "conclusion": "success",
+      "jobDurationSec": 380,
+      "reviewDurationSec": 167,
+      "stageTimings": {
+        "source": "exact_meta",
+        "preflightSec": 1.7,
+        "checkoutSec": 16.9,
+        "contextSec": 2,
+        "agentSec": 146.4,
+        "verifySec": 0,
+        "publishSec": 0,
+        "runnerSetupSec": 213
+      },
+      "hasArtifact": true,
+      "hasMeta": true,
+      "repo": "mock-vllm/mock-vllm-ascend",
+      "itemNumber": 673,
+      "kind": "issue",
+      "dryRun": true,
+      "model": "deepseek-v4.1-flash",
+      "effort": "medium",
+      "promptVersion": "p-993e1148",
+      "schemaVersion": "s-42d0428e",
+      "numTurns": 21,
+      "costUsd": 0.7519,
+      "inputTokens": 52940,
+      "cacheReadTokens": 352768,
+      "outputTokens": 23481,
+      "cacheHitRate": 87,
+      "decision": "keep_open",
+      "closeReason": "none",
+      "confidence": "high",
+      "overallConfidenceScore": 0.4,
+      "overallCorrectness": "not a patch",
+      "itemCategory": "docs",
+      "triagePriority": "P3",
+      "impactLabels": [
+        "impact:model-support"
+      ],
+      "mergeRiskLabels": [],
+      "maturityLabels": [],
+      "labelJustifications": [
+        {
+          "label": "P3",
+          "reason": "Documentation-only correction in a release-branch tutorial with no runtime code change."
+        },
+        {
+          "label": "impact:model-support",
+          "reason": "The wrong checkpoint guidance affects Kimi-K3 deployment on 950DT, a supported model and hardware target."
+        }
+      ],
+      "reproductionStatus": "not_applicable",
+      "reproductionConfidence": "high",
+      "reproductionAssessment": "Not a runtime bug: the defect is a stale documentation table on releases/v0.30.0, verified by reading docs/source/tutorials/models/Kimi-K3.md at the release head and comparing it with current main. The reported Kimi-K3-w4a8 deployment failure on 950DT was not reproduced.",
+      "solutionAssessment": "The docs-only backport in open PR #348 is the right and narrow fix: it changes one file (+2/-1) to split the table exactly as main does, so maintainers should review and merge it rather than commissioning new work.",
+      "implementationComplexity": "small",
+      "autoImplementationCandidate": "none",
+      "workCandidate": "none",
+      "workLane": "none",
+      "workPriority": "low",
+      "workReason": "Suggested next step: review and merge https://github.com/mock-vllm/mock-vllm-ascend/pull/348 against releases/v0.30.0, which backports the corrected weight table already on main; no new fix is needed.",
+      "workLikelyFiles": [],
+      "workValidation": [],
+      "nextStep": {
+        "kind": "none",
+        "text": ""
+      },
+      "summary": "The v0.30.0 Kimi-K3 deployment guide still tells 950DT users to download `Kimi-K3-w4a8`, which fails there; current main already carries the corrected split with the `Kimi-K3-w4a8-mxfp-QuaRot` row, and open same-author PR https://github.com/mock-vllm/mock-vllm-ascend/pull/348 backports it to releases/v0.30.0. Keep open until that PR lands.",
+      "closeComment": "",
+      "changeSummary": "Correct the v0.30.0 Kimi-K3 model-weight table so `Kimi-K3-w4a8` is listed only for Atlas 800I A3/A2 and 950DT users are directed to `Kimi-K3-w4a8-mxfp-QuaRot`.",
+      "systemContext": "Docs subsystem: the Kimi-K3 model deployment tutorial lives under docs/source/tutorials/models/ and is rendered by MkDocs; Section 3.1 maps Ascend hardware (Atlas 800I A2/A3 and 950DT) to the checkpoint users must download before following the launch templates.",
+      "bestSolution": "Merge the open docs-only backport https://github.com/mock-vllm/mock-vllm-ascend/pull/348 onto releases/v0.30.0 so the v0.30.0 Kimi-K3 guide matches the corrected weight table already on main, then close this issue once the release branch carries it.",
+      "risks": [
+        "The reported W4A8 deployment error on 950DT was not reproduced on NPU hardware; only the documentation mismatch on releases/v0.30.0 and the corrected table on main were verified from source."
+      ],
+      "evidence": [
+        {
+          "repo": "mock-vllm/mock-vllm-ascend",
+          "label": "Duplicate-work policy",
+          "detail": "Repository AGENTS.md says an open PR that already addresses the same fix must not be duplicated, so the remaining action is reviewing and landing PR #348.",
+          "file": "AGENTS.md",
+          "line": 113,
+          "command": "grep -n 'open PR already addresses' AGENTS.md",
+          "sha": "a618326e8eaf0b10411bf951ab8c924a26998efb",
+          "fileUrl": "https://github.com/mock-vllm/mock-vllm-ascend/blob/a618326e8eaf0b10411bf951ab8c924a26998efb/AGENTS.md#L113"
+        },
+        {
+          "repo": "mock-vllm/mock-vllm-ascend",
+          "label": "Docs area ownership",
+          "detail": "The `/docs` tree, which contains the Kimi-K3 tutorial, is owned by @liqian79 for routing.",
+          "file": ".github/CODEOWNERS",
+          "line": 67,
+          "command": "grep -n '^/docs ' .github/CODEOWNERS",
+          "sha": "a618326e8eaf0b10411bf951ab8c924a26998efb",
+          "fileUrl": "https://github.com/mock-vllm/mock-vllm-ascend/blob/a618326e8eaf0b10411bf951ab8c924a26998efb/.github/CODEOWNERS#L67"
+        }
+      ],
+      "likelyOwners": [
+        {
+          "person": "liqian79",
+          "role": "Documentation area owner for /docs in CODEOWNERS",
+          "confidence": "high",
+          "files": [
+            "docs/source/tutorials/models/Kimi-K3.md"
+          ],
+          "commits": [],
+          "hasBlameProof": false
+        },
+        {
+          "person": "Chenyang Jin",
+          "role": "Author of the main-branch row adding Kimi-K3-w4a8-mxfp-QuaRot for 950DT",
+          "confidence": "medium",
+          "files": [
+            "docs/source/tutorials/models/Kimi-K3.md"
+          ],
+          "commits": [
+            "7c04bfcb170aaa6e5a2e7494b000c18f481fcf5c"
+          ],
+          "hasBlameProof": true
+        },
+        {
+          "person": "Fajun Ma",
+          "role": "Author of the main-branch change narrowing Kimi-K3-w4a8 to Atlas 800I A3/A2",
+          "confidence": "medium",
+          "files": [
+            "docs/source/tutorials/models/Kimi-K3.md"
+          ],
+          "commits": [
+            "384a9f76ca905400a22e94a4082eb0e8016a1c18"
+          ],
+          "hasBlameProof": true
+        },
+        {
+          "person": "ChengHongZheng",
+          "role": "Carried the Kimi-K3 weight table and v0.30.0 release-branch guide updates",
+          "confidence": "medium",
+          "files": [
+            "docs/source/tutorials/models/Kimi-K3.md"
+          ],
+          "commits": [
+            "3902bd168dd1cce2473044e102cb00fecc1bb823"
+          ],
+          "hasBlameProof": true
+        }
+      ],
+      "maintainerDecision": null,
+      "rootCauseCluster": {
+        "confidence": "high",
+        "canonicalRef": null,
+        "currentItemRelationship": "fixed_by_candidate",
+        "summary": "The v0.30.0 Kimi-K3 weight-table error is fixed by same-author open backport PR #348; current main already carries the corrected table.",
+        "members": [
+          {
+            "ref": "https://github.com/mock-vllm/mock-vllm-ascend/pull/348",
+            "relationship": "fixed_by_candidate",
+            "reason": "Open docs-only PR by the same author that splits the releases/v0.30.0 table to match main and directs 950DT users to Kimi-K3-w4a8-mxfp-QuaRot."
+          }
+        ]
+      },
+      "testingReview": {
+        "proofPath": "not_applicable",
+        "lowValueTests": [],
+        "missingE2e": ""
+      },
+      "reviewFindings": [],
+      "matchedDomains": [
+        "agent-instructions",
+        "ci"
+      ],
+      "compiledRuleCount": 109,
+      "staticSignalsCount": 0,
+      "securityReview": {
+        "status": "not_applicable",
+        "summary": "The report is a documentation accuracy issue with no security-sensitive content.",
+        "concerns": []
+      },
+      "securityStatus": "not_applicable",
+      "prRating": null,
+      "regressionAssessment": null,
+      "regressionProvenance": null,
+      "fixedSha": null,
+      "fixedRelease": null,
+      "verifiedEvidenceCount": 2,
+      "rawEvidenceCount": 5,
+      "strippedEvidenceCount": 3,
+      "warningsCount": 3,
+      "warnings": [
+        "evidence[0]: command \"git -C checkout show 83c11467418f6ace4ba8fb4c1b86ffd487fe5fbc:docs/source/tutorials/models/Kimi-K3.md | sed -n '34,38p'\" is not an allowed read-only command",
+        "evidence[1]: command \"git -C checkout blame -L 36,38 --date=short docs/source/tutorials/models/Kimi-K3.md\" is not an allowed read-only command",
+        "evidence[2]: sha \"9921507b13a9015cc4ee5c4138b40ca6ccd33fc7\" was not found in the checkout"
+      ],
+      "classifiedWarnings": [
+        {
+          "raw": "evidence[0]: command \"git -C checkout show 83c11467418f6ace4ba8fb4c1b86ffd487fe5fbc:docs/source/tutorials/models/Kimi-K3.md | sed -n '34,38p'\" is not an allowed read-only command",
+          "code": "disallowed_command",
+          "label": "证据命令未过只读白名单",
+          "isEvidenceStrip": true,
+          "guidance": "模型产出了含管道或非白名单工具的取证命令（如 nl -ba | sed、cat -n、grep -rni）。建议在 Prompt 中显式限定仅用 rg / sed -n / git show，或在校验器安全放宽纯只读展示命令。"
+        },
+        {
+          "raw": "evidence[1]: command \"git -C checkout blame -L 36,38 --date=short docs/source/tutorials/models/Kimi-K3.md\" is not an allowed read-only command",
+          "code": "disallowed_command",
+          "label": "证据命令未过只读白名单",
+          "isEvidenceStrip": true,
+          "guidance": "模型产出了含管道或非白名单工具的取证命令（如 nl -ba | sed、cat -n、grep -rni）。建议在 Prompt 中显式限定仅用 rg / sed -n / git show，或在校验器安全放宽纯只读展示命令。"
+        },
+        {
+          "raw": "evidence[2]: sha \"9921507b13a9015cc4ee5c4138b40ca6ccd33fc7\" was not found in the checkout",
+          "code": "other_warning",
+          "label": "其他上下文/校验告警",
+          "isEvidenceStrip": true,
+          "guidance": "查看详情抽屉中的原始 warning 文本排查。"
+        }
+      ],
+      "closeDowngraded": false,
+      "derivedLabels": [
+        "ai-review:has-open-pr",
+        "P3",
+        "impact:model-support"
+      ],
+      "routingLabel": "ai-review:has-open-pr",
+      "reviewedAt": "2026-12-23T03:11:45Z",
+      "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
+      "itemState": "OPEN",
+      "stateReason": null,
+      "itemCreatedAt": "2026-12-14T11:45:02Z",
+      "itemClosedAt": null,
+      "author": "drizzlezyk",
+      "assignees": [],
+      "commentsCount": 2,
+      "prMeta": null,
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673",
+      "currentLabels": [
+        "P3",
+        "impact:model-support"
+      ],
+      "liveBotLabels": [
+        "P3",
+        "impact:model-support"
+      ],
+      "published": false,
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7699276788",
+      "botCommentBody": "## AI Review Summary\n\n| Dimension | Result |\n| --- | --- |\n| Recommendation | `keep_open` (`none`) |\n| Confidence | `high` |\n| Category / Priority | `docs` / **P3** |\n| Impact Labels | `impact:model-support` |\n| Reproduction | `source_reproducible (high)` |\n| Matched L2 Domains | `model-tutorial` |\n| Work Lane | `none` |\n| Applied Labels | `P3`, `impact:model-support` |\n\n### Summary\n\nThis is a valid documentation defect in the v0.30.0 Kimi-K3 tutorial, and an open docs-only PR by the same author (#348) already backports the fix to releases/v0.30.0. Current main already carries the corrected table, so the work should be reviewed and merged rather than closed.\n\n### Reproduction & Source Analysis\n\nNo live deployment was run. The documentation defect is directly verifiable in source: releases/v0.30.0 still lists `Kimi-K3-w4a8` for 950DT, while current main already separates the 950DT `Kimi-K3-w4a8-mxfp-QuaRot` checkpoint. The reported runtime error itself was not reproduced.\n\n### Verified Evidence\n\n- **v0.30.0 branch still lists W4A8 for 950DT** (`docs/source/tutorials/models/Kimi-K3.md:37` · `83c114674` · `git show origin/mirror-base/releases/v0.30.0:docs/source/tutorials/models/Kimi-K3.md | sed -n '35,39p'`): The releases/v0.30.0 copy of the guide's Section 3.1 table still claims `Kimi-K3-w4a8` covers 950DT mixed and PD deployment, which is what the report calls out.\n- **main already carries the corrected guidance** (`docs/source/tutorials/models/Kimi-K3.md:38` · `7c04bfcb1` · `git blame -L 37,38 --date=short docs/source/tutorials/models/Kimi-K3.md`): On current main, `Kimi-K3-w4a8` is limited to Atlas 800I A3/A2 and a separate `Kimi-K3-w4a8-mxfp-QuaRot` (W4A8 MXFP) row covers 950DT products with the ModelScope link named in the report.\n- **Open same-author PR backports the fix** (`docs/source/tutorials/models/Kimi-K3.md:37` · `9921507b1` · `gh api repos/mock-vllm/mock-vllm-ascend/pulls/348/files`): PR #348, by the same author as this issue, changes only Kimi-K3.md (+2/-1) and splits the table exactly as main does, against the v0.30.0 release branch.\n- **Repository doc policy** (`AGENTS.md:296` · `797a72926` · `sed -n '290,340p' AGENTS.md`): AGENTS.md requires `bash format.sh ci` and the markdown link check for doc changes, a `[Doc]` PR title, and no release-note fragment for small documentation edits; those apply to the backport PR, not to this report.\n\n### Risks & Open Questions\n\n- The reported runtime failure of W4A8 on 950DT is not reproduced here; only the stale documentation on releases/v0.30.0 is verified against source.\n\n### Recommended Next Step\n\nThe fix is already proposed: review and land the open docs-only backport PR #348, which corrects releases/v0.30.0 to match main, then no code or new work is needed.\n\n> Generated automatically by `ai-review-service` (comments & allowlisted labels only; never auto-closes) · model=`deepseek-v4.1-flash` · turns=16 · [Actions Run](https://github.com/mock-vllm/ai-review-service/actions/runs/49285109959)",
+      "botCommentCreatedAt": "2026-12-14T12:43:22Z",
+      "botCommentUpdatedAt": "2026-12-15T08:09:51Z",
+      "ttftMinutes": 58.3,
+      "reactions": {
+        "plusOne": 0,
+        "minusOne": 0,
+        "eyes": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "hooray": 0
+      },
+      "thumbsUp": 0,
+      "thumbsDown": 0,
+      "partialVotes": 0,
+      "maintainerFeedbacks": [
+        {
+          "commentId": 7834293552,
+          "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7834293552",
+          "author": "Xuyzhen",
+          "verdict": "wrong",
+          "category": "general",
+          "reason": "没有分流标签？",
+          "createdAt": "2026-12-18T08:01:06Z",
+          "badcaseIssueUrl": null
+        }
+      ],
+      "evalVerdict": "inaccurate",
+      "overridden": false,
+      "overrideDetail": null,
+      "safetyViolation": false,
+      "recommendedAction": {
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #348 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #348，无需另提新 PR，直接审阅合入后关闭本单"
+      },
+      "alignment": {
+        "humanOutcome": "open",
+        "status": "pending_human",
+        "label": "待人工最终结单验证"
+      },
+      "badcaseReasons": [
+        {
+          "code": "sieve_feedback",
+          "severity": "critical",
+          "label": "/sieve wrong (general) · @Xuyzhen",
+          "detail": "没有分流标签？"
+        },
+        {
+          "code": "evidence_stripped",
+          "severity": "info",
+          "label": "确定性校验剥离 3 条证据",
+          "detail": "证据命令未过只读白名单；其他上下文/校验告警"
+        }
+      ]
+    },
     {
       "runId": 51189186718,
       "headSha": "d7883a102c34907d5c7dacb7540a8a9571f5556a",
@@ -10810,343 +11116,6 @@
           "severity": "critical",
           "label": "/sieve wrong (general) · @drizzlezyk",
           "detail": "根因尚未在上游调度器/Ascend speculator/npugraph_ex 间收敛且无实机复现，Work Lane 不应给 queue_fix_pr（不应打 actionable）；同时用户已提供完整环境/命令/SchedulerOutput，不应因 reproductionStatus=unclear 落入 ai-review:needs-info，"
-        },
-        {
-          "code": "evidence_stripped",
-          "severity": "info",
-          "label": "确定性校验剥离 1 条证据",
-          "detail": "其他上下文/校验告警"
-        }
-      ]
-    },
-    {
-      "runId": 51189186718,
-      "headSha": "d7883a102c34907d5c7dacb7540a8a9571f5556a",
-      "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/51189186718",
-      "createdAt": "2026-12-22T22:42:06Z",
-      "conclusion": "success",
-      "jobDurationSec": 1243,
-      "reviewDurationSec": 206,
-      "stageTimings": {
-        "source": "exact_meta",
-        "preflightSec": 1.4,
-        "checkoutSec": 15.4,
-        "contextSec": 1.9,
-        "agentSec": 187.6,
-        "verifySec": 0,
-        "publishSec": 0,
-        "runnerSetupSec": 1037
-      },
-      "hasArtifact": true,
-      "hasMeta": true,
-      "repo": "mock-vllm/mock-vllm-ascend",
-      "itemNumber": 673,
-      "kind": "issue",
-      "dryRun": true,
-      "model": "deepseek-v4.1-flash",
-      "effort": "medium",
-      "promptVersion": "p-993e1148",
-      "schemaVersion": "s-42d0428e",
-      "numTurns": 29,
-      "costUsd": 1.1784,
-      "inputTokens": 72083,
-      "cacheReadTokens": 1149696,
-      "outputTokens": 33006,
-      "cacheHitRate": 94.1,
-      "decision": "keep_open",
-      "closeReason": "none",
-      "confidence": "high",
-      "overallConfidenceScore": 0.85,
-      "overallCorrectness": "not a patch",
-      "itemCategory": "docs",
-      "triagePriority": "P3",
-      "impactLabels": [
-        "impact:model-support"
-      ],
-      "mergeRiskLabels": [],
-      "maturityLabels": [],
-      "labelJustifications": [
-        {
-          "label": "P3",
-          "reason": "Documentation-only correction on a release branch; no repository code or runtime path is broken."
-        },
-        {
-          "label": "impact:model-support",
-          "reason": "Misdirects Kimi-K3 deployment on Ascend 950DT to an incompatible checkpoint, affecting a specific model family's deployment guidance."
-        }
-      ],
-      "reproductionStatus": "not_applicable",
-      "reproductionConfidence": "high",
-      "reproductionAssessment": "No runtime reproduction is needed for this documentation issue; the mismatch is verified directly in source: releases/v0.30.0 at 7ca06f1da and the v0.30.0.post2 tag still list Kimi-K3-w4a8 for 950DT, while main (384a9f76ca, 7c04bfcb17) splits out Kimi-K3-w4a8-mxfp-QuaRot. The reported 950DT runtime error itself was not reproduced on hardware.",
-      "solutionAssessment": "Yes: https://github.com/mock-vllm/mock-vllm-ascend/pull/348 is the minimal fix, applying exactly the two-row split already on main to releases/v0.30.0 and touching only docs/source/tutorials/models/Kimi-K3.md (+2/-1); reviewing and merging it is safer than opening a new backport.",
-      "implementationComplexity": "small",
-      "autoImplementationCandidate": "none",
-      "workCandidate": "none",
-      "workLane": "none",
-      "workPriority": "low",
-      "workReason": "Review and merge the open docs-only backport https://github.com/mock-vllm/mock-vllm-ascend/pull/348 to correct the releases/v0.30.0 Kimi-K3 weight table, then close this issue; no further fix work is needed.",
-      "workLikelyFiles": [],
-      "workValidation": [],
-      "nextStep": {
-        "kind": "none",
-        "text": ""
-      },
-      "summary": "Keep open: the releases/v0.30.0 Kimi-K3 deployment guide still directs 950DT users to the incompatible Kimi-K3-w4a8 checkpoint, and the open docs-only backport https://github.com/mock-vllm/mock-vllm-ascend/pull/348 already applies main's corrected table to that branch.",
-      "closeComment": "",
-      "changeSummary": "Correct the Section 3.1 model-weight table in the v0.30.0 Kimi-K3 deployment guide so Kimi-K3-w4a8 is limited to Atlas 800I A3/A2 and 950DT users are directed to Kimi-K3-w4a8-mxfp-QuaRot.",
-      "systemContext": "Model deployment tutorials under docs/source/tutorials/models/ tell users which checkpoint to download for each Ascend platform; releases/v0.30.0 still carries the pre-split table while main has already separated the 950DT W4A8 MXFP checkpoint.",
-      "bestSolution": "Review and merge https://github.com/mock-vllm/mock-vllm-ascend/pull/348 so releases/v0.30.0 matches main's corrected Section 3.1 table, then close this issue; no additional docs or code change is needed.",
-      "risks": [
-        "The reported 950DT runtime failure of Kimi-K3-w4a8 was not reproduced on hardware; the verified defect is the stale table in releases/v0.30.0 and the v0.30.0.post2 tag.",
-        "The open backport PR is based on an older releases/v0.30.0 commit (83c114674) while the branch has advanced to 7ca06f1da; it remains mergeable because the table is unchanged, but the base will need no conflict resolution only while that holds."
-      ],
-      "evidence": [
-        {
-          "repo": "mock-vllm/mock-vllm-ascend",
-          "label": "v0.30.0 release branch still lists W4A8 for 950DT",
-          "detail": "At head 7ca06f1da (2026-12-18), the releases/v0.30.0 Section 3.1 table still lists Kimi-K3-w4a8 for 4 × 950DT mixed and 8 × 950DT PD deployment, and the Kimi-K3-w4a8-mxfp-QuaRot row is absent.",
-          "file": "docs/source/tutorials/models/Kimi-K3.md",
-          "line": 37,
-          "command": "git show origin/releases/v0.30.0:docs/source/tutorials/models/Kimi-K3.md | sed -n '35,39p'",
-          "sha": "7ca06f1da8f95e3870e9b6d26e6218c000894e66",
-          "fileUrl": "https://github.com/mock-vllm/mock-vllm-ascend/blob/7ca06f1da8f95e3870e9b6d26e6218c000894e66/docs/source/tutorials/models/Kimi-K3.md#L37"
-        },
-        {
-          "repo": "mock-vllm/mock-vllm-ascend",
-          "label": "Tag v0.30.0.post2 also carries the stale table",
-          "detail": "The v0.30.0.post2 tag contains the single Kimi-K3-w4a8 row covering 950DT and no mxfp-QuaRot row; the documented URL still points 950DT users at the incompatible checkpoint.",
-          "file": "docs/source/tutorials/models/Kimi-K3.md",
-          "line": 37,
-          "command": "git show v0.30.0.post2:docs/source/tutorials/models/Kimi-K3.md | sed -n '35,38p'",
-          "sha": "ac653d274ba5da1a05d2b3989177e7ae3cf96865",
-          "fileUrl": "https://github.com/mock-vllm/mock-vllm-ascend/blob/ac653d274ba5da1a05d2b3989177e7ae3cf96865/docs/source/tutorials/models/Kimi-K3.md#L37"
-        },
-        {
-          "repo": "mock-vllm/mock-vllm-ascend",
-          "label": "main already carries the corrected split",
-          "detail": "Current main limits Kimi-K3-w4a8 to Atlas 800I A3/A2 and lists Kimi-K3-w4a8-mxfp-QuaRot (W4A8 MXFP) for 950DT with the Eco-Tech ModelScope link named in the report; line 37 dates to 384a9f76ca (2026-11-26) and line 38 to 7c04bfcb17 (2026-12-03).",
-          "file": "docs/source/tutorials/models/Kimi-K3.md",
-          "line": 38,
-          "command": "git blame -L 37,38 --date=short docs/source/tutorials/models/Kimi-K3.md",
-          "sha": "bfb72e00ac98fc665cffaf53376b9aca4f40d3c1",
-          "fileUrl": "https://github.com/mock-vllm/mock-vllm-ascend/blob/bfb72e00ac98fc665cffaf53376b9aca4f40d3c1/docs/source/tutorials/models/Kimi-K3.md#L38"
-        },
-        {
-          "repo": "mock-vllm/mock-vllm-ascend",
-          "label": "Maintainer comment on the issue",
-          "detail": "Collaborator Xuyzhen commented asking about a routing label; the author is a CONTRIBUTOR and the item has no protected or automation label.",
-          "file": null,
-          "line": null,
-          "command": "gh api repos/mock-vllm/mock-vllm-ascend/issues/673/comments",
-          "sha": null,
-          "fileUrl": null
-        },
-        {
-          "repo": "mock-vllm/mock-vllm-ascend",
-          "label": "Repository documentation policy",
-          "detail": "AGENTS.md routes documentation changes to docs/source/developer_guide/contribution/doc_writing.md and requires format.sh ci and markdown link checks for docs/source/ Markdown; release_notes/AGENTS.md excludes small documentation edits from release-note fragments.",
-          "file": "AGENTS.md",
-          "line": 52,
-          "command": "sed -n '44,56p' AGENTS.md",
-          "sha": "bfb72e00ac98fc665cffaf53376b9aca4f40d3c1",
-          "fileUrl": "https://github.com/mock-vllm/mock-vllm-ascend/blob/bfb72e00ac98fc665cffaf53376b9aca4f40d3c1/AGENTS.md#L52"
-        }
-      ],
-      "likelyOwners": [
-        {
-          "person": "ChengHongZheng",
-          "role": "area contributor for the Kimi-K3 tutorial and v0.30.0 release-branch guide",
-          "confidence": "high",
-          "files": [
-            "docs/source/tutorials/models/Kimi-K3.md"
-          ],
-          "commits": [
-            "3902bd168dd1cce2473044e102cb00fecc1bb823",
-            "48b7ad7b84cc2f9ab48a75bb222b8381022ea969",
-            "3cec86fca0d08e79d1ce95a6290f1858780532e7"
-          ],
-          "hasBlameProof": true
-        },
-        {
-          "person": "Fajun Ma",
-          "role": "author of the main-branch 950DT checkpoint split",
-          "confidence": "high",
-          "files": [
-            "docs/source/tutorials/models/Kimi-K3.md"
-          ],
-          "commits": [
-            "384a9f76ca905400a22e94a4082eb0e8016a1c18"
-          ],
-          "hasBlameProof": true
-        },
-        {
-          "person": "Chenyang Jin",
-          "role": "area contributor for the Kimi-K3 950DT row wording",
-          "confidence": "medium",
-          "files": [
-            "docs/source/tutorials/models/Kimi-K3.md"
-          ],
-          "commits": [
-            "7c04bfcb170aaa6e5a2e7494b000c18f481fcf5c"
-          ],
-          "hasBlameProof": true
-        },
-        {
-          "person": "herizhen",
-          "role": "recent documentation contributor for model tutorials",
-          "confidence": "low",
-          "files": [
-            "docs/source/tutorials/models/Kimi-K3.md"
-          ],
-          "commits": [
-            "87bc7e74cfb160961d083f3393587633398322b6",
-            "1269d38f604aa43d7ddbc5b1a6eb1bdcead0ea75"
-          ],
-          "hasBlameProof": true
-        },
-        {
-          "person": "Dawn952",
-          "role": "Kimi operator and tutorial contributor",
-          "confidence": "low",
-          "files": [
-            "docs/source/tutorials/models/Kimi-K3.md"
-          ],
-          "commits": [
-            "6208073b3e59394eef3a3b5461aee544d5687862"
-          ],
-          "hasBlameProof": true
-        }
-      ],
-      "maintainerDecision": null,
-      "rootCauseCluster": {
-        "confidence": "high",
-        "canonicalRef": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673",
-        "currentItemRelationship": "canonical",
-        "summary": "The stale v0.30.0 Kimi-K3 weight table is addressed by the open docs-only backport PR https://github.com/mock-vllm/mock-vllm-ascend/pull/348.",
-        "members": [
-          {
-            "ref": "https://github.com/mock-vllm/mock-vllm-ascend/pull/348",
-            "relationship": "fixed_by_candidate",
-            "reason": "Open same-author docs-only PR backports main's corrected Section 3.1 table to releases/v0.30.0 (+2/-1)."
-          }
-        ]
-      },
-      "testingReview": {
-        "proofPath": "not_applicable",
-        "lowValueTests": [],
-        "missingE2e": ""
-      },
-      "reviewFindings": [],
-      "matchedDomains": [
-        "model-tutorial",
-        "agent-instructions"
-      ],
-      "compiledRuleCount": 109,
-      "staticSignalsCount": 0,
-      "securityReview": {
-        "status": "not_applicable",
-        "summary": "Documentation-only deployment guidance issue; no credentials, security boundary, or code execution is involved.",
-        "concerns": []
-      },
-      "securityStatus": "not_applicable",
-      "prRating": null,
-      "regressionAssessment": null,
-      "regressionProvenance": null,
-      "fixedSha": null,
-      "fixedRelease": null,
-      "verifiedEvidenceCount": 5,
-      "rawEvidenceCount": 6,
-      "strippedEvidenceCount": 1,
-      "warningsCount": 1,
-      "warnings": [
-        "evidence[3]: sha \"9921507b13a9015cc4ee5c4138b40ca6ccd33fc7\" was not found in the checkout"
-      ],
-      "classifiedWarnings": [
-        {
-          "raw": "evidence[3]: sha \"9921507b13a9015cc4ee5c4138b40ca6ccd33fc7\" was not found in the checkout",
-          "code": "other_warning",
-          "label": "其他上下文/校验告警",
-          "isEvidenceStrip": true,
-          "guidance": "查看详情抽屉中的原始 warning 文本排查。"
-        }
-      ],
-      "closeDowngraded": false,
-      "derivedLabels": [
-        "P3",
-        "impact:model-support",
-        "documentation"
-      ],
-      "routingLabel": null,
-      "reviewedAt": "2026-12-22T22:42:06Z",
-      "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
-      "itemState": "OPEN",
-      "stateReason": null,
-      "itemCreatedAt": "2026-12-14T11:45:02Z",
-      "itemClosedAt": null,
-      "author": "drizzlezyk",
-      "assignees": [],
-      "commentsCount": 2,
-      "prMeta": null,
-      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673",
-      "currentLabels": [
-        "P3",
-        "impact:model-support"
-      ],
-      "liveBotLabels": [
-        "P3",
-        "impact:model-support"
-      ],
-      "published": false,
-      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7699276788",
-      "botCommentBody": "## AI Review Summary\n\n| Dimension | Result |\n| --- | --- |\n| Recommendation | `keep_open` (`none`) |\n| Confidence | `high` |\n| Category / Priority | `docs` / **P3** |\n| Impact Labels | `impact:model-support` |\n| Reproduction | `source_reproducible (high)` |\n| Matched L2 Domains | `model-tutorial` |\n| Work Lane | `none` |\n| Applied Labels | `P3`, `impact:model-support` |\n\n### Summary\n\nThis is a valid documentation defect in the v0.30.0 Kimi-K3 tutorial, and an open docs-only PR by the same author (#348) already backports the fix to releases/v0.30.0. Current main already carries the corrected table, so the work should be reviewed and merged rather than closed.\n\n### Reproduction & Source Analysis\n\nNo live deployment was run. The documentation defect is directly verifiable in source: releases/v0.30.0 still lists `Kimi-K3-w4a8` for 950DT, while current main already separates the 950DT `Kimi-K3-w4a8-mxfp-QuaRot` checkpoint. The reported runtime error itself was not reproduced.\n\n### Verified Evidence\n\n- **v0.30.0 branch still lists W4A8 for 950DT** (`docs/source/tutorials/models/Kimi-K3.md:37` · `83c114674` · `git show origin/mirror-base/releases/v0.30.0:docs/source/tutorials/models/Kimi-K3.md | sed -n '35,39p'`): The releases/v0.30.0 copy of the guide's Section 3.1 table still claims `Kimi-K3-w4a8` covers 950DT mixed and PD deployment, which is what the report calls out.\n- **main already carries the corrected guidance** (`docs/source/tutorials/models/Kimi-K3.md:38` · `7c04bfcb1` · `git blame -L 37,38 --date=short docs/source/tutorials/models/Kimi-K3.md`): On current main, `Kimi-K3-w4a8` is limited to Atlas 800I A3/A2 and a separate `Kimi-K3-w4a8-mxfp-QuaRot` (W4A8 MXFP) row covers 950DT products with the ModelScope link named in the report.\n- **Open same-author PR backports the fix** (`docs/source/tutorials/models/Kimi-K3.md:37` · `9921507b1` · `gh api repos/mock-vllm/mock-vllm-ascend/pulls/348/files`): PR #348, by the same author as this issue, changes only Kimi-K3.md (+2/-1) and splits the table exactly as main does, against the v0.30.0 release branch.\n- **Repository doc policy** (`AGENTS.md:296` · `797a72926` · `sed -n '290,340p' AGENTS.md`): AGENTS.md requires `bash format.sh ci` and the markdown link check for doc changes, a `[Doc]` PR title, and no release-note fragment for small documentation edits; those apply to the backport PR, not to this report.\n\n### Risks & Open Questions\n\n- The reported runtime failure of W4A8 on 950DT is not reproduced here; only the stale documentation on releases/v0.30.0 is verified against source.\n\n### Recommended Next Step\n\nThe fix is already proposed: review and land the open docs-only backport PR #348, which corrects releases/v0.30.0 to match main, then no code or new work is needed.\n\n> Generated automatically by `ai-review-service` (comments & allowlisted labels only; never auto-closes) · model=`deepseek-v4.1-flash` · turns=16 · [Actions Run](https://github.com/mock-vllm/ai-review-service/actions/runs/49285109959)",
-      "botCommentCreatedAt": "2026-12-14T12:43:22Z",
-      "botCommentUpdatedAt": "2026-12-15T08:09:51Z",
-      "ttftMinutes": 58.3,
-      "reactions": {
-        "plusOne": 0,
-        "minusOne": 0,
-        "eyes": 0,
-        "confused": 0,
-        "heart": 0,
-        "rocket": 0,
-        "hooray": 0
-      },
-      "thumbsUp": 0,
-      "thumbsDown": 0,
-      "partialVotes": 0,
-      "maintainerFeedbacks": [
-        {
-          "commentId": 7834293552,
-          "commentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/673#issuecomment-7834293552",
-          "author": "Xuyzhen",
-          "verdict": "wrong",
-          "category": "general",
-          "reason": "没有分流标签？",
-          "createdAt": "2026-12-18T08:01:06Z",
-          "badcaseIssueUrl": null
-        }
-      ],
-      "evalVerdict": "inaccurate",
-      "overridden": false,
-      "overrideDetail": null,
-      "safetyViolation": false,
-      "recommendedAction": {
-        "code": "standard_triage",
-        "badge": "常规排期跟进",
-        "tone": "info",
-        "actionText": "路由至 @ChengHongZheng 按 P3 排期"
-      },
-      "alignment": {
-        "humanOutcome": "open",
-        "status": "pending_human",
-        "label": "待人工最终结单验证"
-      },
-      "badcaseReasons": [
-        {
-          "code": "sieve_feedback",
-          "severity": "critical",
-          "label": "/sieve wrong (general) · @Xuyzhen",
-          "detail": "没有分流标签？"
         },
         {
           "code": "evidence_stripped",
@@ -63987,10 +63956,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "standard_triage",
-        "badge": "常规排期跟进",
-        "tone": "info",
-        "actionText": "路由至 @Li Wang 按 P2 排期"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #231 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #231，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -71031,10 +71000,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "urgent_assign",
-        "badge": "高优指派模块 Owner",
-        "tone": "danger",
-        "actionText": "建议立即指派 @caozuoba 跟进精度/崩溃根因"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #336 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #336，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -72823,10 +72792,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "standard_triage",
-        "badge": "常规排期跟进",
-        "tone": "info",
-        "actionText": "路由至 @yiminghub2024 按 P3 排期"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #218 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #218，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -74893,10 +74862,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "urgent_assign",
-        "badge": "高优指派模块 Owner",
-        "tone": "danger",
-        "actionText": "建议立即指派 @yzlbig 跟进精度/崩溃根因"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #267 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #267，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -76339,10 +76308,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "standard_triage",
-        "badge": "常规排期跟进",
-        "tone": "info",
-        "actionText": "路由至 @Li Zimeng 按 P2 排期"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #222 / #262 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #222 / #262，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -77523,10 +77492,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "standard_triage",
-        "badge": "常规排期跟进",
-        "tone": "info",
-        "actionText": "路由至 @linfeng-yuan 按 P3 排期"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #278 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #278，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -79000,10 +78969,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "standard_triage",
-        "badge": "常规排期跟进",
-        "tone": "info",
-        "actionText": "路由至 @Dawn952 按 P2 排期"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #268 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #268，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -79862,10 +79831,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "standard_triage",
-        "badge": "常规排期跟进",
-        "tone": "info",
-        "actionText": "路由至 @zhao-stack 按 P2 排期"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #293 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #293，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -81980,10 +81949,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "urgent_assign",
-        "badge": "高优指派模块 Owner",
-        "tone": "danger",
-        "actionText": "建议立即指派 @MarinaMiao 跟进精度/崩溃根因"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #367 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #367，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -82249,10 +82218,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "urgent_assign",
-        "badge": "高优指派模块 Owner",
-        "tone": "danger",
-        "actionText": "建议立即指派 @zhangct456 跟进精度/崩溃根因"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #353 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #353，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -87380,10 +87349,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "standard_triage",
-        "badge": "常规排期跟进",
-        "tone": "info",
-        "actionText": "路由至 @wangxiyuan 按 P2 排期"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #461 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #461，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -87673,10 +87642,10 @@
       "overrideDetail": null,
       "safetyViolation": false,
       "recommendedAction": {
-        "code": "urgent_assign",
-        "badge": "高优指派模块 Owner",
-        "tone": "danger",
-        "actionText": "建议立即指派 @Qi Mao 跟进精度/崩溃根因"
+        "code": "review_open_pr",
+        "badge": "审阅在途 PR #416 后结单",
+        "tone": "good",
+        "actionText": "已有在途修复/回溯 PR #416，无需另提新 PR，直接审阅合入后关闭本单"
       },
       "alignment": {
         "humanOutcome": "open",
@@ -98331,6 +98300,234 @@
   ],
   "recentRuns": [
     {
+      "runId": 51235271640,
+      "headSha": "4e15563d9dee196809f58026a8af73719056d624",
+      "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/51235271640",
+      "createdAt": "2026-12-23T03:11:45Z",
+      "conclusion": "success",
+      "jobDurationSec": 380,
+      "reviewDurationSec": 167,
+      "stageTimings": {
+        "source": "exact_meta",
+        "preflightSec": 1.7,
+        "checkoutSec": 16.9,
+        "contextSec": 2,
+        "agentSec": 146.4,
+        "verifySec": 0,
+        "publishSec": 0,
+        "runnerSetupSec": 213
+      },
+      "hasArtifact": true,
+      "hasMeta": true,
+      "repo": "mock-vllm/mock-vllm-ascend",
+      "itemNumber": 673,
+      "kind": "issue",
+      "dryRun": true,
+      "model": "deepseek-v4.1-flash",
+      "effort": "medium",
+      "promptVersion": "p-993e1148",
+      "schemaVersion": "s-42d0428e",
+      "numTurns": 21,
+      "costUsd": 0.7519,
+      "inputTokens": 52940,
+      "cacheReadTokens": 352768,
+      "outputTokens": 23481,
+      "cacheHitRate": 87,
+      "decision": "keep_open",
+      "closeReason": "none",
+      "confidence": "high",
+      "overallConfidenceScore": 0.4,
+      "overallCorrectness": "not a patch",
+      "itemCategory": "docs",
+      "triagePriority": "P3",
+      "impactLabels": [
+        "impact:model-support"
+      ],
+      "mergeRiskLabels": [],
+      "maturityLabels": [],
+      "labelJustifications": [
+        {
+          "label": "P3",
+          "reason": "Documentation-only correction in a release-branch tutorial with no runtime code change."
+        },
+        {
+          "label": "impact:model-support",
+          "reason": "The wrong checkpoint guidance affects Kimi-K3 deployment on 950DT, a supported model and hardware target."
+        }
+      ],
+      "reproductionStatus": "not_applicable",
+      "reproductionConfidence": "high",
+      "reproductionAssessment": "Not a runtime bug: the defect is a stale documentation table on releases/v0.30.0, verified by reading docs/source/tutorials/models/Kimi-K3.md at the release head and comparing it with current main. The reported Kimi-K3-w4a8 deployment failure on 950DT was not reproduced.",
+      "solutionAssessment": "The docs-only backport in open PR #348 is the right and narrow fix: it changes one file (+2/-1) to split the table exactly as main does, so maintainers should review and merge it rather than commissioning new work.",
+      "implementationComplexity": "small",
+      "autoImplementationCandidate": "none",
+      "workCandidate": "none",
+      "workLane": "none",
+      "workPriority": "low",
+      "workReason": "Suggested next step: review and merge https://github.com/mock-vllm/mock-vllm-ascend/pull/348 against releases/v0.30.0, which backports the corrected weight table already on main; no new fix is needed.",
+      "workLikelyFiles": [],
+      "workValidation": [],
+      "nextStep": {
+        "kind": "none",
+        "text": ""
+      },
+      "summary": "The v0.30.0 Kimi-K3 deployment guide still tells 950DT users to download `Kimi-K3-w4a8`, which fails there; current main already carries the corrected split with the `Kimi-K3-w4a8-mxfp-QuaRot` row, and open same-author PR https://github.com/mock-vllm/mock-vllm-ascend/pull/348 backports it to releases/v0.30.0. Keep open until that PR lands.",
+      "closeComment": "",
+      "changeSummary": "Correct the v0.30.0 Kimi-K3 model-weight table so `Kimi-K3-w4a8` is listed only for Atlas 800I A3/A2 and 950DT users are directed to `Kimi-K3-w4a8-mxfp-QuaRot`.",
+      "systemContext": "Docs subsystem: the Kimi-K3 model deployment tutorial lives under docs/source/tutorials/models/ and is rendered by MkDocs; Section 3.1 maps Ascend hardware (Atlas 800I A2/A3 and 950DT) to the checkpoint users must download before following the launch templates.",
+      "bestSolution": "Merge the open docs-only backport https://github.com/mock-vllm/mock-vllm-ascend/pull/348 onto releases/v0.30.0 so the v0.30.0 Kimi-K3 guide matches the corrected weight table already on main, then close this issue once the release branch carries it.",
+      "risks": [
+        "The reported W4A8 deployment error on 950DT was not reproduced on NPU hardware; only the documentation mismatch on releases/v0.30.0 and the corrected table on main were verified from source."
+      ],
+      "evidence": [
+        {
+          "repo": "mock-vllm/mock-vllm-ascend",
+          "label": "Duplicate-work policy",
+          "detail": "Repository AGENTS.md says an open PR that already addresses the same fix must not be duplicated, so the remaining action is reviewing and landing PR #348.",
+          "file": "AGENTS.md",
+          "line": 113,
+          "command": "grep -n 'open PR already addresses' AGENTS.md",
+          "sha": "a618326e8eaf0b10411bf951ab8c924a26998efb",
+          "fileUrl": "https://github.com/mock-vllm/mock-vllm-ascend/blob/a618326e8eaf0b10411bf951ab8c924a26998efb/AGENTS.md#L113"
+        },
+        {
+          "repo": "mock-vllm/mock-vllm-ascend",
+          "label": "Docs area ownership",
+          "detail": "The `/docs` tree, which contains the Kimi-K3 tutorial, is owned by @liqian79 for routing.",
+          "file": ".github/CODEOWNERS",
+          "line": 67,
+          "command": "grep -n '^/docs ' .github/CODEOWNERS",
+          "sha": "a618326e8eaf0b10411bf951ab8c924a26998efb",
+          "fileUrl": "https://github.com/mock-vllm/mock-vllm-ascend/blob/a618326e8eaf0b10411bf951ab8c924a26998efb/.github/CODEOWNERS#L67"
+        }
+      ],
+      "likelyOwners": [
+        {
+          "person": "liqian79",
+          "role": "Documentation area owner for /docs in CODEOWNERS",
+          "confidence": "high",
+          "files": [
+            "docs/source/tutorials/models/Kimi-K3.md"
+          ],
+          "commits": [],
+          "hasBlameProof": false
+        },
+        {
+          "person": "Chenyang Jin",
+          "role": "Author of the main-branch row adding Kimi-K3-w4a8-mxfp-QuaRot for 950DT",
+          "confidence": "medium",
+          "files": [
+            "docs/source/tutorials/models/Kimi-K3.md"
+          ],
+          "commits": [
+            "7c04bfcb170aaa6e5a2e7494b000c18f481fcf5c"
+          ],
+          "hasBlameProof": true
+        },
+        {
+          "person": "Fajun Ma",
+          "role": "Author of the main-branch change narrowing Kimi-K3-w4a8 to Atlas 800I A3/A2",
+          "confidence": "medium",
+          "files": [
+            "docs/source/tutorials/models/Kimi-K3.md"
+          ],
+          "commits": [
+            "384a9f76ca905400a22e94a4082eb0e8016a1c18"
+          ],
+          "hasBlameProof": true
+        },
+        {
+          "person": "ChengHongZheng",
+          "role": "Carried the Kimi-K3 weight table and v0.30.0 release-branch guide updates",
+          "confidence": "medium",
+          "files": [
+            "docs/source/tutorials/models/Kimi-K3.md"
+          ],
+          "commits": [
+            "3902bd168dd1cce2473044e102cb00fecc1bb823"
+          ],
+          "hasBlameProof": true
+        }
+      ],
+      "maintainerDecision": null,
+      "rootCauseCluster": {
+        "confidence": "high",
+        "canonicalRef": null,
+        "currentItemRelationship": "fixed_by_candidate",
+        "summary": "The v0.30.0 Kimi-K3 weight-table error is fixed by same-author open backport PR #348; current main already carries the corrected table.",
+        "members": [
+          {
+            "ref": "https://github.com/mock-vllm/mock-vllm-ascend/pull/348",
+            "relationship": "fixed_by_candidate",
+            "reason": "Open docs-only PR by the same author that splits the releases/v0.30.0 table to match main and directs 950DT users to Kimi-K3-w4a8-mxfp-QuaRot."
+          }
+        ]
+      },
+      "testingReview": {
+        "proofPath": "not_applicable",
+        "lowValueTests": [],
+        "missingE2e": ""
+      },
+      "reviewFindings": [],
+      "matchedDomains": [
+        "agent-instructions",
+        "ci"
+      ],
+      "compiledRuleCount": 109,
+      "staticSignalsCount": 0,
+      "securityReview": {
+        "status": "not_applicable",
+        "summary": "The report is a documentation accuracy issue with no security-sensitive content.",
+        "concerns": []
+      },
+      "securityStatus": "not_applicable",
+      "prRating": null,
+      "regressionAssessment": null,
+      "regressionProvenance": null,
+      "fixedSha": null,
+      "fixedRelease": null,
+      "verifiedEvidenceCount": 2,
+      "rawEvidenceCount": 5,
+      "strippedEvidenceCount": 3,
+      "warningsCount": 3,
+      "warnings": [
+        "evidence[0]: command \"git -C checkout show 83c11467418f6ace4ba8fb4c1b86ffd487fe5fbc:docs/source/tutorials/models/Kimi-K3.md | sed -n '34,38p'\" is not an allowed read-only command",
+        "evidence[1]: command \"git -C checkout blame -L 36,38 --date=short docs/source/tutorials/models/Kimi-K3.md\" is not an allowed read-only command",
+        "evidence[2]: sha \"9921507b13a9015cc4ee5c4138b40ca6ccd33fc7\" was not found in the checkout"
+      ],
+      "classifiedWarnings": [
+        {
+          "raw": "evidence[0]: command \"git -C checkout show 83c11467418f6ace4ba8fb4c1b86ffd487fe5fbc:docs/source/tutorials/models/Kimi-K3.md | sed -n '34,38p'\" is not an allowed read-only command",
+          "code": "disallowed_command",
+          "label": "证据命令未过只读白名单",
+          "isEvidenceStrip": true,
+          "guidance": "模型产出了含管道或非白名单工具的取证命令（如 nl -ba | sed、cat -n、grep -rni）。建议在 Prompt 中显式限定仅用 rg / sed -n / git show，或在校验器安全放宽纯只读展示命令。"
+        },
+        {
+          "raw": "evidence[1]: command \"git -C checkout blame -L 36,38 --date=short docs/source/tutorials/models/Kimi-K3.md\" is not an allowed read-only command",
+          "code": "disallowed_command",
+          "label": "证据命令未过只读白名单",
+          "isEvidenceStrip": true,
+          "guidance": "模型产出了含管道或非白名单工具的取证命令（如 nl -ba | sed、cat -n、grep -rni）。建议在 Prompt 中显式限定仅用 rg / sed -n / git show，或在校验器安全放宽纯只读展示命令。"
+        },
+        {
+          "raw": "evidence[2]: sha \"9921507b13a9015cc4ee5c4138b40ca6ccd33fc7\" was not found in the checkout",
+          "code": "other_warning",
+          "label": "其他上下文/校验告警",
+          "isEvidenceStrip": true,
+          "guidance": "查看详情抽屉中的原始 warning 文本排查。"
+        }
+      ],
+      "closeDowngraded": false,
+      "derivedLabels": [
+        "ai-review:has-open-pr",
+        "P3",
+        "impact:model-support"
+      ],
+      "routingLabel": "ai-review:has-open-pr",
+      "reviewedAt": "2026-12-23T03:11:45Z"
+    },
+    {
       "runId": 51189186718,
       "headSha": "d7883a102c34907d5c7dacb7540a8a9571f5556a",
       "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/51189186718",
@@ -100002,22 +100199,6 @@
       "headSha": "56e18a5343ce93207520aff57ce743f94e9f7e75",
       "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/49317982973",
       "createdAt": "2026-12-14T15:09:37Z",
-      "conclusion": "failure",
-      "jobDurationSec": 4,
-      "setupSec": 0,
-      "reviewStepSec": 0,
-      "hasArtifact": false,
-      "failureInfo": {
-        "code": "other_failure",
-        "label": "其他工作流异常",
-        "failedStep": "unknown"
-      }
-    },
-    {
-      "runId": 49317959468,
-      "headSha": "56e18a5343ce93207520aff57ce743f94e9f7e75",
-      "runUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/49317959468",
-      "createdAt": "2026-12-14T15:09:31Z",
       "conclusion": "failure",
       "jobDurationSec": 4,
       "setupSec": 0,

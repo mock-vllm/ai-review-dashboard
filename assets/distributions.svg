@@ -67,12 +67,12 @@
     <rect x="655" y="219" width="240" height="16" rx="8" fill="#f1f5f9"/>
     <rect x="655" y="219" width="144" height="16" rx="8" fill="#d97706"/>
     <text x="908" y="232" fill="#64748b" font-size="12" font-weight="500">$1.27 · 35t</text>
-    <text x="584" y="263" fill="#0f172a" font-size="12" font-weight="600"># 673</text>
+    <text x="584" y="263" fill="#0f172a" font-size="12" font-weight="600"># 681</text>
     <rect x="655" y="250" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="250" width="134" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="263" fill="#64748b" font-size="12" font-weight="500">$1.18 · 29t</text>
-    <text x="584" y="294" fill="#0f172a" font-size="12" font-weight="600"># 681</text>
+    <rect x="655" y="250" width="240" height="16" rx="8" fill="#d97706"/>
+    <text x="908" y="263" fill="#64748b" font-size="12" font-weight="500">$2.12 · 60t</text>
+    <text x="584" y="294" fill="#0f172a" font-size="12" font-weight="600"># 673</text>
     <rect x="655" y="281" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="281" width="240" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="294" fill="#64748b" font-size="12" font-weight="500">$2.12 · 60t</text>
+    <rect x="655" y="281" width="85" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="294" fill="#64748b" font-size="12" font-weight="500">$0.75 · 21t</text>
 </svg>
