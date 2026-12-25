@@ -117,6 +117,7 @@ function isBotManagedLabel(name) {
   return (
     name.startsWith("ai-review:") ||
     ["P0", "P1", "P2", "P3"].includes(name) ||
+    name.startsWith("area:") ||
     name.startsWith("impact:") ||
     name.startsWith("merge-risk:") ||
     name.startsWith("maturity:")
@@ -126,6 +127,7 @@ function isBotManagedLabel(name) {
 function labelDimension(name) {
   if (name.startsWith("ai-review:")) return "分诊路由 (Routing)";
   if (["P0", "P1", "P2", "P3"].includes(name)) return "优先级 (Priority)";
+  if (name.startsWith("area:")) return "责任田 (Area)";
   if (name.startsWith("impact:")) return "影响面 (Impact)";
   if (name.startsWith("merge-risk:")) return "合入风险 (Merge Risk)";
   if (name.startsWith("maturity:")) return "成熟度 (Maturity)";
