@@ -1,6 +1,6 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-25T04:13:42.228Z",
+  "generatedAt": "2026-12-25T15:29:32.892Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
@@ -9466,7 +9466,7 @@
         "code": "other_failure",
         "label": "其他工作流异常",
         "failedStep": "unknown",
-        "count7d": 3,
+        "count7d": 2,
         "countAllTime": 66,
         "latestAt": "2026-12-19T20:48:34Z",
         "sampleRunUrl": "https://github.com/mock-vllm/ai-review-service/actions/runs/50537961110"
