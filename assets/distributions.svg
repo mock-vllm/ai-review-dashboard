@@ -21,8 +21,8 @@
     <text x="329" y="160" fill="#0f172a" font-size="12" font-weight="600">67</text>
     <text x="28" y="189" fill="#0f172a" font-size="12" font-weight="500">ai-review:actionable</text>
     <rect x="235" y="176" width="230" height="14" rx="7" fill="#f1f5f9"/>
-    <rect x="235" y="176" width="85" height="14" rx="7" fill="#1e40af"/>
-    <text x="328" y="188" fill="#0f172a" font-size="12" font-weight="600">66</text>
+    <rect x="235" y="176" width="84" height="14" rx="7" fill="#1e40af"/>
+    <text x="327" y="188" fill="#0f172a" font-size="12" font-weight="600">65</text>
     <text x="28" y="217" fill="#0f172a" font-size="12" font-weight="500">impact:other</text>
     <rect x="235" y="204" width="230" height="14" rx="7" fill="#f1f5f9"/>
     <rect x="235" y="204" width="84" height="14" rx="7" fill="#64748b"/>
@@ -31,48 +31,48 @@
     <rect x="235" y="232" width="230" height="14" rx="7" fill="#f1f5f9"/>
     <rect x="235" y="232" width="72" height="14" rx="7" fill="#64748b"/>
     <text x="315" y="244" fill="#0f172a" font-size="12" font-weight="600">56</text>
-    <text x="28" y="273" fill="#0f172a" font-size="12" font-weight="500">impact:upstream-compat</text>
+    <text x="28" y="273" fill="#0f172a" font-size="12" font-weight="500">ai-review:needs-product-decision</text>
     <rect x="235" y="260" width="230" height="14" rx="7" fill="#f1f5f9"/>
-    <rect x="235" y="260" width="31" height="14" rx="7" fill="#64748b"/>
+    <rect x="235" y="260" width="31" height="14" rx="7" fill="#1e40af"/>
     <text x="274" y="272" fill="#0f172a" font-size="12" font-weight="600">24</text>
-    <text x="28" y="301" fill="#0f172a" font-size="12" font-weight="500">ai-review:needs-product-decision</text>
+    <text x="28" y="301" fill="#0f172a" font-size="12" font-weight="500">impact:upstream-compat</text>
     <rect x="235" y="288" width="230" height="14" rx="7" fill="#f1f5f9"/>
-    <rect x="235" y="288" width="30" height="14" rx="7" fill="#1e40af"/>
-    <text x="273" y="300" fill="#0f172a" font-size="12" font-weight="600">23</text>
+    <rect x="235" y="288" width="31" height="14" rx="7" fill="#64748b"/>
+    <text x="274" y="300" fill="#0f172a" font-size="12" font-weight="600">24</text>
 
   <rect x="564" y="16" width="540" height="308" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
   <text x="584" y="42" fill="#0f172a" font-size="15" font-weight="600">单次评审成本与多轮探索趋势 (USD / Turns)</text>
   
     <text x="584" y="77" fill="#0f172a" font-size="12" font-weight="600"># 745</text>
     <rect x="655" y="64" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="64" width="190" height="16" rx="8" fill="#d97706"/>
+    <rect x="655" y="64" width="207" height="16" rx="8" fill="#d97706"/>
     <text x="908" y="77" fill="#64748b" font-size="12" font-weight="500">$1.97 · 62t</text>
     <text x="584" y="108" fill="#0f172a" font-size="12" font-weight="600"># 724</text>
     <rect x="655" y="95" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="95" width="187" height="16" rx="8" fill="#d97706"/>
+    <rect x="655" y="95" width="203" height="16" rx="8" fill="#d97706"/>
     <text x="908" y="108" fill="#64748b" font-size="12" font-weight="500">$1.93 · 46t</text>
     <text x="584" y="139" fill="#0f172a" font-size="12" font-weight="600"># 2</text>
     <rect x="655" y="126" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="126" width="68" height="16" rx="8" fill="#1e40af"/>
-    <text x="908" y="139" fill="#64748b" font-size="12" font-weight="500">$0.70 · 18t</text>
+    <rect x="655" y="126" width="81" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="139" fill="#64748b" font-size="12" font-weight="500">$0.77 · 24t</text>
     <text x="584" y="170" fill="#0f172a" font-size="12" font-weight="600"># 651</text>
     <rect x="655" y="157" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="157" width="156" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="170" fill="#64748b" font-size="12" font-weight="500">$1.61 · 44t</text>
+    <rect x="655" y="157" width="146" height="16" rx="8" fill="#d97706"/>
+    <text x="908" y="170" fill="#64748b" font-size="12" font-weight="500">$1.39 · 32t</text>
     <text x="584" y="201" fill="#0f172a" font-size="12" font-weight="600"># 667</text>
     <rect x="655" y="188" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="188" width="142" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="201" fill="#64748b" font-size="12" font-weight="500">$1.47 · 3t</text>
+    <rect x="655" y="188" width="140" height="16" rx="8" fill="#d97706"/>
+    <text x="908" y="201" fill="#64748b" font-size="12" font-weight="500">$1.33 · 42t</text>
     <text x="584" y="232" fill="#0f172a" font-size="12" font-weight="600"># 673</text>
     <rect x="655" y="219" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="219" width="153" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="232" fill="#64748b" font-size="12" font-weight="500">$1.58 · 30t</text>
+    <rect x="655" y="219" width="240" height="16" rx="8" fill="#d97706"/>
+    <text x="908" y="232" fill="#64748b" font-size="12" font-weight="500">$2.28 · 61t</text>
     <text x="584" y="263" fill="#0f172a" font-size="12" font-weight="600"># 681</text>
     <rect x="655" y="250" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="250" width="240" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="263" fill="#64748b" font-size="12" font-weight="500">$2.48 · 73t</text>
+    <rect x="655" y="250" width="181" height="16" rx="8" fill="#d97706"/>
+    <text x="908" y="263" fill="#64748b" font-size="12" font-weight="500">$1.72 · 67t</text>
     <text x="584" y="294" fill="#0f172a" font-size="12" font-weight="600"># 734</text>
     <rect x="655" y="281" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="281" width="140" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="294" fill="#64748b" font-size="12" font-weight="500">$1.45 · 39t</text>
+    <rect x="655" y="281" width="95" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="294" fill="#64748b" font-size="12" font-weight="500">$0.91 · 28t</text>
 </svg>
