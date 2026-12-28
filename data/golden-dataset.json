@@ -12,7 +12,10 @@
         "ai-review:needs-npu-repro"
       ],
       "expectedReproStatus": "needs_npu_repro",
-      "expectedWorkLane": "manual_review",
+      "expectedWorkLane": [
+        "manual_review",
+        "none"
+      ],
       "forbiddenLabels": [
         "ai-review:needs-info",
         "ai-review:actionable"
@@ -72,6 +75,20 @@
       "expectedRoutingLabel": [
         "ai-review:has-open-pr",
         "ai-review:fixed-on-main"
+      ]
+    },
+    {
+      "itemNumber": 734,
+      "kind": "issue",
+      "category": "label",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:needs-product-decision",
+        "ai-review:maintainer"
+      ],
+      "forbiddenLabels": [
+        "module:ops",
+        "area:ops"
       ]
     },
     {
