@@ -73,6 +73,212 @@
         "ai-review:has-open-pr",
         "ai-review:fixed-on-main"
       ]
+    },
+    {
+      "itemNumber": 689,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#26038): MRV2 Spec Decode 重构单识别准确",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:maintainer",
+        "ai-review:needs-product-decision"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:out-of-scope"
+      ]
+    },
+    {
+      "itemNumber": 686,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#26009): 上游异构 KV block-size 对齐缺陷源码定界准确",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:actionable",
+        "ai-review:maintainer"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:out-of-scope"
+      ]
+    },
+    {
+      "itemNumber": 685,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25989): Tracking 清理追踪单判定准确，未误判缺信息",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:maintainer",
+        "ai-review:needs-product-decision"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:out-of-scope"
+      ]
+    },
+    {
+      "itemNumber": 682,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25962): Ascend 950 MXFP4 KV Cache RFC 评审准确",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:maintainer",
+        "ai-review:needs-product-decision"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:actionable"
+      ]
+    },
+    {
+      "itemNumber": 680,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25954): Hybrid 模型 StateTier Prefix Caching RFC 评审准确",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:maintainer",
+        "ai-review:needs-product-decision"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:actionable"
+      ]
+    },
+    {
+      "itemNumber": 678,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25948): MoE ALLGATHER 性能优化提案源码核验准确",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:maintainer",
+        "ai-review:actionable",
+        "ai-review:needs-product-decision"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:out-of-scope"
+      ]
+    },
+    {
+      "itemNumber": 675,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25919): MRV2 KV wrapper 跳过 drafter completion wait 根因定位准确",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:actionable",
+        "ai-review:has-open-pr",
+        "ai-review:maintainer"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:out-of-scope"
+      ]
+    },
+    {
+      "itemNumber": 670,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25883): 自适应验证迁移 RFC 追踪单源码核验准确",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:maintainer",
+        "ai-review:needs-product-decision"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:out-of-scope"
+      ]
+    },
+    {
+      "itemNumber": 661,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25794): RL Draft Model 权重更新 RFC 跟踪准确",
+      "expectedDecision": "keep_open",
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:out-of-scope"
+      ]
+    },
+    {
+      "itemNumber": 660,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25788): 单卡 MoE Prefill Expert Offloading RFC 准确识别主干已实现",
+      "expectedDecision": "close",
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:actionable"
+      ]
+    },
+    {
+      "itemNumber": 657,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25770): Qwen3.5 PD+MTP dummy run 断言问题准确检出主干已修复 (69ab8e4b2)",
+      "expectedDecision": "close",
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:actionable"
+      ]
+    },
+    {
+      "itemNumber": 650,
+      "kind": "issue",
+      "verdict": "good",
+      "category": "general",
+      "author": "business-feedback",
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "reason": "用户反馈正例 (vllm-ascend#25710): A3 Qwen3.8-27B DFlash2 精度问题分流与定级准确",
+      "expectedDecision": "keep_open",
+      "expectedRoutingLabel": [
+        "ai-review:maintainer",
+        "ai-review:needs-npu-repro"
+      ],
+      "forbiddenLabels": [
+        "ai-review:needs-info",
+        "ai-review:out-of-scope"
+      ]
     }
   ]
 }
