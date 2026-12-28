@@ -1,23 +1,23 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2026-12-28T04:18:12.029Z",
+  "generatedAt": "2026-12-28T06:12:10.402Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
   "summary": {
-    "totalCases": 6,
-    "goodCount": 0,
+    "totalCases": 18,
+    "goodCount": 12,
     "badCount": 6,
     "partialCount": 0,
-    "goodPassCount": 0,
+    "goodPassCount": 12,
     "goodRegressedCount": 0,
-    "goodPassRate": null,
+    "goodPassRate": 100,
     "badHistoryCount": 6,
     "badFixedCount": 2,
     "badChangedCount": 0,
     "badFailingCount": 4,
     "badFixRate": 33.3,
     "byCategory": {
-      "general": 6
+      "general": 18
     }
   },
   "cases": [
@@ -101,6 +101,304 @@
       "regressionDetail": "当前输出仍与旧错快照一致 (keep_open · ai-review:needs-product-decision)"
     },
     {
+      "itemNumber": 689,
+      "kind": "issue",
+      "title": "[Refactor][Spec Decode] Remove the draft-only speculative_config.enforce_eager override from Ascend MRV2",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/689",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/689#issuecomment-7699071585",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#26038): MRV2 Spec Decode 重构单识别准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "manual_review",
+        "numTurns": 18,
+        "verifiedFiles": [
+          "vllm_ascend/platform.py",
+          "vllm_ascend/worker/v2/spec_decode/__init__.py",
+          "vllm_ascend/worker/v2/spec_decode/dflash/speculator.py",
+          "vllm_ascend/worker/v2/spec_decode/lilicorr/speculator.py",
+          "vllm_ascend/compilation/static_kernel.py",
+          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+          "AGENTS.md"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:46Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "manual_review",
+        "numTurns": 18,
+        "verifiedFiles": [
+          "vllm_ascend/platform.py",
+          "vllm_ascend/worker/v2/spec_decode/__init__.py",
+          "vllm_ascend/worker/v2/spec_decode/dflash/speculator.py",
+          "vllm_ascend/worker/v2/spec_decode/lilicorr/speculator.py",
+          "vllm_ascend/compilation/static_kernel.py",
+          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+          "AGENTS.md"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:46Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:maintainer",
+          "ai-review:needs-product-decision"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:out-of-scope"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 18t)"
+    },
+    {
+      "itemNumber": 686,
+      "kind": "issue",
+      "title": "[Bug] Upstream Phase-3 heterogeneous KV block-size alignment breaks on Ascend C8-packed MLA + bf16 skip layers (TP2 startup assert / TP8 direction assert)",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/686",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/686#issuecomment-7699316019",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#26009): 上游异构 KV block-size 对齐缺陷源码定界准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:actionable",
+        "reproductionStatus": "source_reproducible",
+        "priority": "P1",
+        "workLane": "none",
+        "numTurns": 18,
+        "verifiedFiles": [
+          "vllm_ascend/platform.py",
+          "vllm_ascend/utils.py",
+          "vllm_ascend/models/step5/cache_config.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:46Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:actionable",
+        "reproductionStatus": "source_reproducible",
+        "priority": "P1",
+        "workLane": "none",
+        "numTurns": 18,
+        "verifiedFiles": [
+          "vllm_ascend/platform.py",
+          "vllm_ascend/utils.py",
+          "vllm_ascend/models/step5/cache_config.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:46Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:actionable",
+          "ai-review:maintainer"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:out-of-scope"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:actionable · source_reproducible · 18t)"
+    },
+    {
+      "itemNumber": 685,
+      "kind": "issue",
+      "title": "[Tracking] Remove the local EAGLE draft EPLB adjustment after upstream support",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/685",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/685#issuecomment-7698815122",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25989): Tracking 清理追踪单判定准确，未误判缺信息",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "manual_review",
+        "numTurns": 21,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/spec_decode/pcp_utils.py",
+          "vllm_ascend/worker/v2/spec_decode/eagle/speculator.py",
+          "vllm_ascend/worker/v2/spec_decode/mtp/__init__.py",
+          "tests/ut/worker/test_mtp_pcp_speculator_v2.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:53Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "manual_review",
+        "numTurns": 21,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/spec_decode/pcp_utils.py",
+          "vllm_ascend/worker/v2/spec_decode/eagle/speculator.py",
+          "vllm_ascend/worker/v2/spec_decode/mtp/__init__.py",
+          "tests/ut/worker/test_mtp_pcp_speculator_v2.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:53Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:maintainer",
+          "ai-review:needs-product-decision"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:out-of-scope"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 21t)"
+    },
+    {
+      "itemNumber": 682,
+      "kind": "issue",
+      "title": "[RFC]: MXFP4 (C4) KV cache for QSA in Qwen3.8-Flash-Next on Ascend 950",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/682",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/682#issuecomment-7699060767",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25962): Ascend 950 MXFP4 KV Cache RFC 评审准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "none",
+        "numTurns": 13,
+        "verifiedFiles": [
+          "vllm_ascend/models/qwen4_exp/c8_formats.py",
+          "vllm_ascend/models/qwen4_exp/qsa.py",
+          "vllm_ascend/quantization/configs/modelslim_config.py",
+          "docs/source/tutorials/models/Qwen3.5-27B-Qwen3.6-27B.md",
+          ".github/CODEOWNERS"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:53Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "none",
+        "numTurns": 13,
+        "verifiedFiles": [
+          "vllm_ascend/models/qwen4_exp/c8_formats.py",
+          "vllm_ascend/models/qwen4_exp/qsa.py",
+          "vllm_ascend/quantization/configs/modelslim_config.py",
+          "docs/source/tutorials/models/Qwen3.5-27B-Qwen3.6-27B.md",
+          ".github/CODEOWNERS"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:53Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:maintainer",
+          "ai-review:needs-product-decision"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:actionable"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 13t)"
+    },
+    {
       "itemNumber": 681,
       "kind": "issue",
       "title": "[Bug]: aivec error (0x800000) / EngineCore crash when MTP speculative decoding approaches max-model-len",
@@ -182,6 +480,219 @@
       "regressionDetail": "Work Lane 不符: 期望 manual_review，实际 none"
     },
     {
+      "itemNumber": 680,
+      "kind": "issue",
+      "title": "[RFC]: Support StateTier for Slot-Efficient Recurrent State Prefix Caching on Hybrid Models",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/680",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/680#issuecomment-7699205926",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25954): Hybrid 模型 StateTier Prefix Caching RFC 评审准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "manual_review",
+        "numTurns": 17,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/model_states/mamba_hybrid.py",
+          "vllm_ascend/ops/triton/mamba/aligned_indices.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:53Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "manual_review",
+        "numTurns": 17,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/model_states/mamba_hybrid.py",
+          "vllm_ascend/ops/triton/mamba/aligned_indices.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:53Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:maintainer",
+          "ai-review:needs-product-decision"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:actionable"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 17t)"
+    },
+    {
+      "itemNumber": 678,
+      "kind": "issue",
+      "title": "[Performance]: MoE ALLGATHER path does per-layer cross-DP all_gather/reduce_scatter + 2x-batch expert compute even when experts are replicated (EP off), halving internal-DP (dp_size>1) throughput — gate on ep_size restores 2.2x (6.9k → 15.2k tok/s on 16x910B2C)",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/678",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/678#issuecomment-7699404425",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25948): MoE ALLGATHER 性能优化提案源码核验准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "source_reproducible",
+        "priority": "P2",
+        "workLane": "manual_review",
+        "numTurns": 19,
+        "verifiedFiles": [
+          "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+          "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+          "tests/ut/ops/test_prepare_finalize.py",
+          "AGENTS.md"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:53Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "source_reproducible",
+        "priority": "P2",
+        "workLane": "manual_review",
+        "numTurns": 19,
+        "verifiedFiles": [
+          "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+          "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+          "tests/ut/ops/test_prepare_finalize.py",
+          "AGENTS.md"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:53Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:maintainer",
+          "ai-review:actionable",
+          "ai-review:needs-product-decision"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:out-of-scope"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · source_reproducible · 19t)"
+    },
+    {
+      "itemNumber": 675,
+      "kind": "issue",
+      "title": "[Bug]: MRV2 KV wrappers can skip the drafter completion wait on Ascend",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/675",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/675#issuecomment-7699133012",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25919): MRV2 KV wrapper 跳过 drafter completion wait 根因定位准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:actionable",
+        "reproductionStatus": "source_reproducible",
+        "priority": "P1",
+        "workLane": "none",
+        "numTurns": 17,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/kv_connector.py",
+          "AGENTS.md"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:59Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:actionable",
+        "reproductionStatus": "source_reproducible",
+        "priority": "P1",
+        "workLane": "none",
+        "numTurns": 17,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/kv_connector.py",
+          "AGENTS.md"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:59Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:actionable",
+          "ai-review:has-open-pr",
+          "ai-review:maintainer"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:out-of-scope"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:actionable · source_reproducible · 17t)"
+    },
+    {
       "itemNumber": 673,
       "kind": "issue",
       "title": "[Doc]: v0.30.0版本kimi-k3模型部署指导权重下载部分说明需要修改",
@@ -254,6 +765,77 @@
       },
       "regressionStatus": "fixed",
       "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:has-open-pr · 61t)"
+    },
+    {
+      "itemNumber": 670,
+      "kind": "issue",
+      "title": "[RFC]: Align Ascend adaptive verification with array batch budgets",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/670",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/670#issuecomment-7699485041",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25883): 自适应验证迁移 RFC 追踪单源码核验准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "source_reproducible",
+        "priority": "P2",
+        "workLane": "manual_review",
+        "numTurns": 10,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/model_runner.py",
+          "vllm_ascend/attention/flashmla.py",
+          "tests/ut/worker/test_model_runner_v2.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:59Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "source_reproducible",
+        "priority": "P2",
+        "workLane": "manual_review",
+        "numTurns": 10,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/model_runner.py",
+          "vllm_ascend/attention/flashmla.py",
+          "tests/ut/worker/test_model_runner_v2.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:21:59Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:maintainer",
+          "ai-review:needs-product-decision"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:out-of-scope"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · source_reproducible · 10t)"
     },
     {
       "itemNumber": 667,
@@ -330,6 +912,208 @@
       },
       "regressionStatus": "fixed",
       "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:needs-info · insufficient_info · 42t)"
+    },
+    {
+      "itemNumber": 661,
+      "kind": "issue",
+      "title": "[RFC]: Draft Model Weight Update Support for RL on Ascend",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/661",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/661#issuecomment-7698829176",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25794): RL Draft Model 权重更新 RFC 跟踪准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": null,
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "none",
+        "numTurns": 19,
+        "verifiedFiles": [
+          "tests/ut/worker/test_worker_v2.py",
+          "tests/e2e/common/rlhf/weight_transfer/draft.py",
+          "AGENTS.md"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:22:12Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": null,
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "none",
+        "numTurns": 19,
+        "verifiedFiles": [
+          "tests/ut/worker/test_worker_v2.py",
+          "tests/e2e/common/rlhf/weight_transfer/draft.py",
+          "AGENTS.md"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:22:12Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": null,
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:out-of-scope"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · 无路由标签 · 19t)"
+    },
+    {
+      "itemNumber": 660,
+      "kind": "issue",
+      "title": "[RFC]: Expert weight offloading for single-device MoE prefill on Ascend",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/660",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/660#issuecomment-7698936318",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25788): 单卡 MoE Prefill Expert Offloading RFC 准确识别主干已实现",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "close",
+        "routingLabel": null,
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "none",
+        "numTurns": 17,
+        "verifiedFiles": [
+          "vllm_ascend/distributed/expert_transfer/expert_offload_manager.py",
+          "docs/source/user_guide/configuration/additional_config.md",
+          "tests/ut/distributed/expert_transfer/test_prefill_pipeline.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:22:12Z"
+      },
+      "currentSnapshot": {
+        "decision": "close",
+        "routingLabel": null,
+        "reproductionStatus": "not_applicable",
+        "priority": "P3",
+        "workLane": "none",
+        "numTurns": 17,
+        "verifiedFiles": [
+          "vllm_ascend/distributed/expert_transfer/expert_offload_manager.py",
+          "docs/source/user_guide/configuration/additional_config.md",
+          "tests/ut/distributed/expert_transfer/test_prefill_pipeline.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:22:12Z"
+      },
+      "expectations": {
+        "expectedDecision": "close",
+        "expectedRoutingLabel": null,
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:actionable"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (close · 无路由标签 · 17t)"
+    },
+    {
+      "itemNumber": 657,
+      "kind": "issue",
+      "title": "[Bug]: Qwen3.5-397B-w4a8 + A2 PD分离，P侧全部TP worker在MTP dummy run触发DP同步断言",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/657",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/657#issuecomment-7699182789",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25770): Qwen3.5 PD+MTP dummy run 断言问题准确检出主干已修复 (69ab8e4b2)",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "close",
+        "routingLabel": null,
+        "reproductionStatus": "source_reproducible",
+        "priority": "P2",
+        "workLane": "none",
+        "numTurns": 17,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+          "tests/ut/worker/v2/test_speculator.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:22:12Z"
+      },
+      "currentSnapshot": {
+        "decision": "close",
+        "routingLabel": null,
+        "reproductionStatus": "source_reproducible",
+        "priority": "P2",
+        "workLane": "none",
+        "numTurns": 17,
+        "verifiedFiles": [
+          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
+          "tests/ut/worker/v2/test_speculator.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:22:12Z"
+      },
+      "expectations": {
+        "expectedDecision": "close",
+        "expectedRoutingLabel": null,
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:actionable"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (close · 无路由标签 · source_reproducible · 17t)"
     },
     {
       "itemNumber": 651,
@@ -409,6 +1193,77 @@
       },
       "regressionStatus": "failing",
       "regressionDetail": "路由不符: 期望 ai-review:actionable / ai-review:maintainer，实际 ai-review:needs-product-decision"
+    },
+    {
+      "itemNumber": 650,
+      "kind": "issue",
+      "title": "[Bug]: dflash适配问题：A3部署qwen3.8-27b模型搭配dflash/dflash2存在精度问题",
+      "itemUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/650",
+      "botCommentUrl": "https://github.com/mock-vllm/mock-vllm-ascend/issues/650#issuecomment-7699132012",
+      "caseType": "good",
+      "source": "manual_json",
+      "category": "general",
+      "reason": "用户反馈正例 (vllm-ascend#25710): A3 Qwen3.8-27B DFlash2 精度问题分流与定级准确",
+      "author": "business-feedback",
+      "commentId": null,
+      "commentUrl": null,
+      "badcaseIssueUrl": null,
+      "annotatedAt": "2026-12-28T05:00:00Z",
+      "hadPriorBadcase": false,
+      "historyCount": 0,
+      "history": [],
+      "baselineSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_reproduced",
+        "priority": "P1",
+        "workLane": "manual_review",
+        "numTurns": 12,
+        "verifiedFiles": [
+          "docs/source/user_guide/feature_guide/speculative_decoding.md",
+          "vllm_ascend/patch/worker/patch_dflash_speculator.py",
+          "vllm_ascend/models/qwen3_dflash2.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:22:19Z"
+      },
+      "currentSnapshot": {
+        "decision": "keep_open",
+        "routingLabel": "ai-review:maintainer",
+        "reproductionStatus": "not_reproduced",
+        "priority": "P1",
+        "workLane": "manual_review",
+        "numTurns": 12,
+        "verifiedFiles": [
+          "docs/source/user_guide/feature_guide/speculative_decoding.md",
+          "vllm_ascend/patch/worker/patch_dflash_speculator.py",
+          "vllm_ascend/models/qwen3_dflash2.py"
+        ],
+        "model": "deepseek-v4.1-flash",
+        "promptVersion": "p-9994dfad",
+        "schemaVersion": "s-18fa4a2a",
+        "capturedAt": "2026-12-14T12:22:19Z"
+      },
+      "expectations": {
+        "expectedDecision": "keep_open",
+        "expectedRoutingLabel": [
+          "ai-review:maintainer",
+          "ai-review:needs-npu-repro"
+        ],
+        "expectedReproStatus": null,
+        "expectedWorkLane": null,
+        "forbiddenLabels": [
+          "ai-review:needs-info",
+          "ai-review:out-of-scope"
+        ],
+        "mustEvidencePaths": [],
+        "forbiddenTextPatterns": [],
+        "maxTurns": null
+      },
+      "regressionStatus": "pass",
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · not_reproduced · 12t)"
     },
     {
       "itemNumber": 2,
