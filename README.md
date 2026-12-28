@@ -1,16 +1,16 @@
-# vLLM-Ascend AI Review 业务与工程双视角看板 (v2)
+# vLLM-Ascend AI Review 看板
 
-> **在线交互式看板（支持深浅主题切换 / 五角色视图 / 双视角抽屉）**：
+> **在线交互式看板（支持深浅主题切换 / 5 视图聚焦导航 / 侧滑详情抽屉）**：
 > ### **[https://mock-vllm.github.io/ai-review-dashboard/](https://mock-vllm.github.io/ai-review-dashboard/)**
 >
-> - **视图 1 · [社区分诊工作台](https://mock-vllm.github.io/ai-review-dashboard/#maintainer)**（面向 `vllm-ascend` Maintainer：高优待指派队列、10 秒快速清理池、同类根因聚类、推荐 Owner 路由）
-> - **视图 2 · [质量对齐与坏例闭环](https://mock-vllm.github.io/ai-review-dashboard/#quality)**（面向 `ai-review` 算法/规则开发者：人机一致性矩阵、逐标签改标归因、确定性护栏剥离根因与修复处方、Badcase 工作台）
-> - **视图 3 · [工程效能与成本剖析](https://mock-vllm.github.io/ai-review-dashboard/#engineering)**（面向 `ai-review` 系统工程开发者：阶段耗时拆解、Token 成本结构、长尾高耗异常单、历史故障分类）
-> - **视图 4 · [阶段准入门禁与社区 ROI](https://mock-vllm.github.io/ai-review-dashboard/#governance)**（面向社区 TC 与汇报：三阶段准入红绿灯 + 基于 `vllm-ascend` 近 90 天 722 单真实基线的月度成本/工时测算器）
-> - **视图 5 · [黄金验证集与回归基准](https://mock-vllm.github.io/ai-review-dashboard/#dataset)**（面向算法回归评测：沉淀 `/sieve good` 标杆基线与 `/sieve bad` / `partial` 错题集，追踪跨版本保真率、退化告警与修复转正进度，并支持一键导出验证集 JSON）
+> - **1. [总览](https://mock-vllm.github.io/ai-review-dashboard/#overview)**：核心大盘指标、Top 10 责任田积压、分流去向分布与业务验收覆盖进度
+> - **2. [Area 积压](https://mock-vllm.github.io/ai-review-dashboard/#areas)**：18 个 `area:*` 责任田积压结构（堆积排行 + 右侧下钻 / 卡片矩阵切换）
+> - **3. [工单明细](https://mock-vllm.github.io/ai-review-dashboard/#issues)**：紧凑单行工单表、多维筛选、CSV 导出与右侧源码证据抽屉
+> - **4. [质量与回归](https://mock-vllm.github.io/ai-review-dashboard/#quality)**：业务验收准确率、黄金验证集与 Badcase 回归闭环、人机一致性与逐标签改标统计
+> - **5. [成本与效能](https://mock-vllm.github.io/ai-review-dashboard/#cost)**：耗时阶段拆解、Token 构成与单价、交互式月度预算/ROI 测算器、高耗异常单与 Actions 运行流水
 
 - **最近自动刷新**：`2026-12-28 15:03 UTC+8`（GitHub Actions 每 4 小时自动采集并部署）
-- **数据源**：服务仓 [`mock-vllm/ai-review-service`](https://github.com/mock-vllm/ai-review-service) · 目标仓 [`mock-vllm/mock-vllm-ascend`](https://github.com/mock-vllm/mock-vllm-ascend) · 社区基线 `vllm-project/vllm-ascend` (90d / 722 closed issues)
+- **数据源**：服务仓 [`mock-vllm/ai-review-service`](https://github.com/mock-vllm/ai-review-service) · 目标仓 [`mock-vllm/mock-vllm-ascend`](https://github.com/mock-vllm/mock-vllm-ascend)
 
 ![核心指标总览](./assets/kpi-cards.svg)
 
