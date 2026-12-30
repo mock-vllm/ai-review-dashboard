@@ -369,6 +369,7 @@ async function fetchTargetOpenBacklog(repo) {
 
 const MAINTAINER_ASSOCIATIONS = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
 const FEEDBACK_CATEGORIES = new Set(["decision", "label", "rule", "evidence", "missing", "general"]);
+const VALID_PRIORITY_LABELS = new Set(["P0", "P1", "P2", "P3"]);
 
 function parseSieveFeedbackComment(comment) {
   if (!comment || typeof comment.body !== "string") return null;
@@ -378,15 +379,104 @@ function parseSieveFeedbackComment(comment) {
 
   const lines = comment.body.replace(/\r\n/g, "\n").split("\n");
   let cmdIdx = -1;
-  let match = null;
   for (let i = 0; i < lines.length; i += 1) {
-    const trimmed = lines[i].trim();
-    if (!trimmed) continue;
-    match = /^\/(?:sieve|infra-sieve)\s+(good|wrong|bad|partial|feedback)(?:\s+(.*))?$/i.exec(trimmed);
-    cmdIdx = i;
-    break;
+    if (lines[i].trim()) {
+      cmdIdx = i;
+      break;
+    }
   }
-  if (!match || cmdIdx < 0) return null;
+  if (cmdIdx < 0) return null;
+
+  // 1. Check label-override commands (`/sieve area <slug>`, `/sieve priority|prio|p <P0-P3>`)
+  const overrideRe = /^\/(?:sieve|infra-sieve)\s+(area|priority|prio|p)(?:\s+(.*))?$/i;
+  if (overrideRe.test(lines[cmdIdx].trim())) {
+    const targetsByField = new Map();
+    const inlineReasons = [];
+    let skipBadcase = false;
+    let cursor = cmdIdx;
+    while (cursor < lines.length) {
+      const t = lines[cursor].trim();
+      if (!t) {
+        cursor += 1;
+        continue;
+      }
+      const om = overrideRe.exec(t);
+      if (!om) break;
+      const rawField = om[1].toLowerCase();
+      const initField = rawField === "area" ? "area" : "priority";
+      const tokens = (om[2] || "").trim().split(/\s+/).filter(Boolean);
+      let idx = 0;
+      const applyVal = (field, rawVal) => {
+        if (!rawVal) return;
+        if (field === "area") {
+          const norm = rawVal.toLowerCase().startsWith("area:")
+            ? rawVal.toLowerCase()
+            : `area:${rawVal.toLowerCase()}`;
+          targetsByField.set("area", norm);
+        } else {
+          const norm = rawVal.toUpperCase();
+          if (VALID_PRIORITY_LABELS.has(norm)) targetsByField.set("priority", norm);
+        }
+      };
+      if (idx < tokens.length && !tokens[idx].startsWith("--")) {
+        applyVal(initField, tokens[idx]);
+        idx += 1;
+      }
+      while (idx < tokens.length) {
+        const tok = tokens[idx];
+        if (tok.toLowerCase() === "--no-badcase") {
+          skipBadcase = true;
+          idx += 1;
+          continue;
+        }
+        const nf = tok.toLowerCase() === "area" ? "area" : /^(priority|prio|p)$/i.test(tok) ? "priority" : null;
+        if (nf && idx + 1 < tokens.length && !tokens[idx + 1].startsWith("--")) {
+          applyVal(nf, tokens[idx + 1]);
+          idx += 2;
+          continue;
+        }
+        break;
+      }
+      const rest = [];
+      for (; idx < tokens.length; idx += 1) {
+        if (tokens[idx].toLowerCase() === "--no-badcase") {
+          skipBadcase = true;
+          continue;
+        }
+        rest.push(tokens[idx]);
+      }
+      if (rest.length) inlineReasons.push(rest.join(" "));
+      cursor += 1;
+    }
+    const trailing = lines.slice(cursor).join("\n").trim();
+    if (/(?:^|\s)--no-badcase(?=\s|$)/i.test(trailing)) skipBadcase = true;
+    const overrideTargets = [...targetsByField.values()];
+    if (skipBadcase || overrideTargets.length === 0) return null;
+    const extraReason = [...inlineReasons, trailing.replace(/(?:^|\s)--no-badcase(?=\s|$)/gi, " ").trim()]
+      .filter(Boolean)
+      .join("\n")
+      .trim();
+    const reason = extraReason
+      ? `[Label修正 -> ${overrideTargets.join(", ")}] ${extraReason}`
+      : `[Label修正 -> ${overrideTargets.join(", ")}]`;
+    return {
+      commentId: comment.id,
+      commentUrl: comment.html_url || null,
+      author: comment.user?.login || "maintainer",
+      verdict: "wrong",
+      category: "label",
+      reason,
+      overrideTargets,
+      createdAt: comment.created_at || null,
+      badcaseIssueUrl: null,
+    };
+  }
+
+  // 2. Standard feedback commands (`/sieve good|wrong|bad|partial|feedback`)
+  const match = /^\/(?:sieve|infra-sieve)\s+(good|wrong|bad|partial|feedback)(?:\s+(.*))?$/i.exec(
+    lines[cmdIdx].trim(),
+  );
+  if (!match) return null;
 
   const rawSub = match[1].toLowerCase();
   const verdict = rawSub === "good" ? "good" : rawSub === "partial" ? "partial" : "wrong";
@@ -2178,6 +2268,12 @@ async function main() {
       expectedRoutingLabel: manual?.expectedRoutingLabel ?? null,
       expectedReproStatus: manual?.expectedReproStatus ?? null,
       expectedWorkLane: manual?.expectedWorkLane ?? null,
+      requiredLabels: [
+        ...new Set([
+          ...(Array.isArray(manual?.requiredLabels) ? manual.requiredLabels : []),
+          ...(Array.isArray(latestFb?.overrideTargets) ? latestFb.overrideTargets : []),
+        ]),
+      ],
       forbiddenLabels: Array.isArray(manual?.forbiddenLabels) ? manual.forbiddenLabels : [],
       mustEvidencePaths: Array.isArray(manual?.mustEvidencePaths) ? manual.mustEvidencePaths : [],
       forbiddenTextPatterns: Array.isArray(manual?.forbiddenTextPatterns)
@@ -2190,6 +2286,7 @@ async function main() {
         expectations.expectedRoutingLabel ||
         expectations.expectedReproStatus ||
         expectations.expectedWorkLane ||
+        expectations.requiredLabels.length > 0 ||
         expectations.forbiddenLabels.length > 0 ||
         expectations.mustEvidencePaths.length > 0 ||
         expectations.forbiddenTextPatterns.length > 0 ||
@@ -2257,6 +2354,9 @@ async function main() {
             ? item.derivedLabels
             : item?.liveBotLabels || [];
         const curLabels = new Set(activeLabels);
+        for (const reqLabel of expectations.requiredLabels) {
+          if (!curLabels.has(reqLabel)) failures.push(`缺少期望标签: ${reqLabel}`);
+        }
         for (const forbid of expectations.forbiddenLabels) {
           if (curLabels.has(forbid)) failures.push(`命中禁用标签: ${forbid}`);
         }
