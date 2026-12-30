@@ -1,6 +1,6 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-30T01:11:43.940Z",
+  "generatedAt": "2026-12-30T11:35:37.104Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
@@ -14036,6 +14036,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "module:ops",
             "area:ops"
@@ -14113,6 +14114,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:out-of-scope"
@@ -14184,6 +14186,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:out-of-scope"
@@ -14258,6 +14261,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:out-of-scope"
@@ -14332,6 +14336,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:actionable"
@@ -14417,6 +14422,7 @@
             "manual_review",
             "none"
           ],
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:actionable"
@@ -14487,6 +14493,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:actionable"
@@ -14562,6 +14569,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:out-of-scope"
@@ -14631,6 +14639,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:out-of-scope"
@@ -14708,6 +14717,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [],
           "mustEvidencePaths": [],
           "forbiddenTextPatterns": [],
@@ -14776,6 +14786,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:out-of-scope"
@@ -14851,6 +14862,7 @@
           "expectedRoutingLabel": "ai-review:needs-info",
           "expectedReproStatus": "insufficient_info",
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:maintainer",
             "ai-review:actionable"
@@ -14922,6 +14934,7 @@
           "expectedRoutingLabel": null,
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:out-of-scope"
@@ -14990,6 +15003,7 @@
           "expectedRoutingLabel": null,
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:actionable"
@@ -15056,6 +15070,7 @@
           "expectedRoutingLabel": null,
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:actionable"
@@ -15137,6 +15152,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info"
           ],
@@ -15208,6 +15224,7 @@
           ],
           "expectedReproStatus": null,
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:needs-info",
             "ai-review:out-of-scope"
@@ -15282,6 +15299,7 @@
           "expectedRoutingLabel": "ai-review:needs-info",
           "expectedReproStatus": "insufficient_info",
           "expectedWorkLane": null,
+          "requiredLabels": [],
           "forbiddenLabels": [
             "ai-review:actionable"
           ],
