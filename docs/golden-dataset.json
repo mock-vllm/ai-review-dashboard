@@ -1,6 +1,6 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2026-12-30T11:35:37.104Z",
+  "generatedAt": "2026-12-30T23:32:20.508Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
   "summary": {

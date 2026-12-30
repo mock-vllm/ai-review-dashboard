@@ -1,32 +1,32 @@
 {
   "schemaVersion": "dashboard/v2",
-  "generatedAt": "2026-12-30T11:35:37.104Z",
+  "generatedAt": "2026-12-30T23:32:20.508Z",
   "serviceRepo": "mock-vllm/ai-review-service",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "kpis": {
     "totalRuns": 134,
-    "allTimeRuns": 860,
+    "allTimeRuns": 863,
     "successfulRuns": 134,
     "failedRuns": 0,
     "runSuccessRate": 100,
     "uniqueItemsReviewed": 438,
     "publishedItemsCount": 419,
-    "metaRunsCount": 751,
+    "metaRunsCount": 755,
     "medianLatencySec": 271,
     "p95LatencySec": 543,
     "medianJobDurationSec": 1037,
-    "avgRunnerSetupSec": 1282,
+    "avgRunnerSetupSec": 1283,
     "medianCostUsd": 0.667,
-    "avgCostUsd": 0.872,
-    "totalCostUsd": 655.036,
+    "avgCostUsd": 0.87,
+    "totalCostUsd": 656.763,
     "avgTurns": 27.1,
-    "avgInputTokens": 55781,
-    "avgCacheReadTokens": 748865,
-    "avgOutputTokens": 24248,
+    "avgInputTokens": 55729,
+    "avgCacheReadTokens": 744060,
+    "avgOutputTokens": 24194,
     "avgCacheHitRate": 89.8,
     "evidenceValidRate": 94.9,
-    "totalVerifiedEvidence": 4071,
-    "totalRawEvidence": 4292,
+    "totalVerifiedEvidence": 4091,
+    "totalRawEvidence": 4312,
     "totalStrippedEvidence": 221,
     "closeDowngradeRate": 0.7,
     "humanOverrideRate": 0,
@@ -13353,10 +13353,10 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-9994dfad",
         "schemaVersion": "s-18fa4a2a",
-        "runs": 496,
-        "medianCostUsd": 0.563,
-        "avgTurns": 21.1,
-        "medianLatencySec": 229,
+        "runs": 501,
+        "medianCostUsd": 0.566,
+        "avgTurns": 21.2,
+        "medianLatencySec": 230,
         "evidenceValidRate": 94.4
       },
       {
@@ -13364,11 +13364,11 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-bafdd774",
         "schemaVersion": "s-18fa4a2a",
-        "runs": 27,
-        "medianCostUsd": 1.707,
-        "avgTurns": 53.6,
-        "medianLatencySec": 1051,
-        "evidenceValidRate": 96.2
+        "runs": 26,
+        "medianCostUsd": 1.611,
+        "avgTurns": 52.5,
+        "medianLatencySec": 1043,
+        "evidenceValidRate": 96
       },
       {
         "cohort": "deepseek-v4.1-flash @ p-v1-init",
@@ -13387,19 +13387,19 @@
     "costByKind": [
       {
         "group": "Issue",
-        "count": 638,
-        "avgCostUsd": 0.861,
+        "count": 637,
+        "avgCostUsd": 0.86,
         "avgTurns": 27.2,
-        "avgLatencySec": 289,
-        "avgOutputTokens": 23866
+        "avgLatencySec": 288,
+        "avgOutputTokens": 23826
       },
       {
         "group": "Pull Request",
-        "count": 113,
-        "avgCostUsd": 0.934,
+        "count": 118,
+        "avgCostUsd": 0.926,
         "avgTurns": 26.6,
-        "avgLatencySec": 423,
-        "avgOutputTokens": 26407
+        "avgLatencySec": 418,
+        "avgOutputTokens": 26181
       }
     ],
     "costByCategory": [
@@ -13414,18 +13414,18 @@
       {
         "group": "bug",
         "count": 374,
-        "avgCostUsd": 0.962,
-        "avgTurns": 30.6,
-        "avgLatencySec": 334,
-        "avgOutputTokens": 26453
+        "avgCostUsd": 0.958,
+        "avgTurns": 30.4,
+        "avgLatencySec": 331,
+        "avgOutputTokens": 26370
       },
       {
         "group": "docs",
-        "count": 79,
-        "avgCostUsd": 0.887,
+        "count": 83,
+        "avgCostUsd": 0.882,
         "avgTurns": 27.6,
-        "avgLatencySec": 281,
-        "avgOutputTokens": 25435
+        "avgLatencySec": 282,
+        "avgOutputTokens": 25256
       },
       {
         "group": "feature",
@@ -15355,7 +15355,7 @@
       "pillarLabel": "业务信任度",
       "name": "证据确定性核验通过率",
       "target": ">= 90%",
-      "actual": "94.9% (4071/4292)",
+      "actual": "94.9% (4091/4312)",
       "status": "PASS",
       "note": "当前 6 条被剥离证据已定位为只读命令白名单与镜像仓名差异（见页面 2）"
     },
