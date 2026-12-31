@@ -9,8 +9,8 @@
     <text x="473" y="76" fill="#0f172a" font-size="12" font-weight="600">193</text>
     <text x="28" y="105" fill="#0f172a" font-size="12" font-weight="500">impact:model-support</text>
     <rect x="235" y="92" width="230" height="14" rx="7" fill="#f1f5f9"/>
-    <rect x="235" y="92" width="147" height="14" rx="7" fill="#64748b"/>
-    <text x="390" y="104" fill="#0f172a" font-size="12" font-weight="600">123</text>
+    <rect x="235" y="92" width="148" height="14" rx="7" fill="#64748b"/>
+    <text x="391" y="104" fill="#0f172a" font-size="12" font-weight="600">124</text>
     <text x="28" y="133" fill="#0f172a" font-size="12" font-weight="500">impact:crash-hang</text>
     <rect x="235" y="120" width="230" height="14" rx="7" fill="#f1f5f9"/>
     <rect x="235" y="120" width="126" height="14" rx="7" fill="#64748b"/>
@@ -25,12 +25,12 @@
     <text x="353" y="188" fill="#0f172a" font-size="12" font-weight="600">92</text>
     <text x="28" y="217" fill="#0f172a" font-size="12" font-weight="500">impact:perf</text>
     <rect x="235" y="204" width="230" height="14" rx="7" fill="#f1f5f9"/>
-    <rect x="235" y="204" width="107" height="14" rx="7" fill="#64748b"/>
-    <text x="350" y="216" fill="#0f172a" font-size="12" font-weight="600">90</text>
+    <rect x="235" y="204" width="106" height="14" rx="7" fill="#64748b"/>
+    <text x="349" y="216" fill="#0f172a" font-size="12" font-weight="600">89</text>
     <text x="28" y="245" fill="#0f172a" font-size="12" font-weight="500">impact:other</text>
     <rect x="235" y="232" width="230" height="14" rx="7" fill="#f1f5f9"/>
-    <rect x="235" y="232" width="88" height="14" rx="7" fill="#64748b"/>
-    <text x="331" y="244" fill="#0f172a" font-size="12" font-weight="600">74</text>
+    <rect x="235" y="232" width="89" height="14" rx="7" fill="#64748b"/>
+    <text x="332" y="244" fill="#0f172a" font-size="12" font-weight="600">75</text>
     <text x="28" y="273" fill="#0f172a" font-size="12" font-weight="500">impact:upstream-compat</text>
     <rect x="235" y="260" width="230" height="14" rx="7" fill="#f1f5f9"/>
     <rect x="235" y="260" width="46" height="14" rx="7" fill="#64748b"/>
@@ -45,34 +45,34 @@
   
     <text x="584" y="77" fill="#0f172a" font-size="12" font-weight="600"># 678</text>
     <rect x="655" y="64" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="64" width="240" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="77" fill="#64748b" font-size="12" font-weight="500">$2.02 · 50t</text>
+    <rect x="655" y="64" width="175" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="77" fill="#64748b" font-size="12" font-weight="500">$0.82 · 23t</text>
     <text x="584" y="108" fill="#0f172a" font-size="12" font-weight="600"># 680</text>
     <rect x="655" y="95" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="95" width="91" height="16" rx="8" fill="#1e40af"/>
-    <text x="908" y="108" fill="#64748b" font-size="12" font-weight="500">$0.77 · 15t</text>
+    <rect x="655" y="95" width="190" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="108" fill="#64748b" font-size="12" font-weight="500">$0.88 · 13t</text>
     <text x="584" y="139" fill="#0f172a" font-size="12" font-weight="600"># 681</text>
     <rect x="655" y="126" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="126" width="119" height="16" rx="8" fill="#1e40af"/>
-    <text x="908" y="139" fill="#64748b" font-size="12" font-weight="500">$1.00 · 41t</text>
+    <rect x="655" y="126" width="198" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="139" fill="#64748b" font-size="12" font-weight="500">$0.92 · 42t</text>
     <text x="584" y="170" fill="#0f172a" font-size="12" font-weight="600"># 682</text>
     <rect x="655" y="157" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="157" width="91" height="16" rx="8" fill="#1e40af"/>
-    <text x="908" y="170" fill="#64748b" font-size="12" font-weight="500">$0.77 · 19t</text>
+    <rect x="655" y="157" width="218" height="16" rx="8" fill="#d97706"/>
+    <text x="908" y="170" fill="#64748b" font-size="12" font-weight="500">$1.02 · 24t</text>
     <text x="584" y="201" fill="#0f172a" font-size="12" font-weight="600"># 685</text>
     <rect x="655" y="188" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="188" width="133" height="16" rx="8" fill="#d97706"/>
-    <text x="908" y="201" fill="#64748b" font-size="12" font-weight="500">$1.12 · 28t</text>
+    <rect x="655" y="188" width="166" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="201" fill="#64748b" font-size="12" font-weight="500">$0.78 · 24t</text>
     <text x="584" y="232" fill="#0f172a" font-size="12" font-weight="600"># 686</text>
     <rect x="655" y="219" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="219" width="86" height="16" rx="8" fill="#1e40af"/>
-    <text x="908" y="232" fill="#64748b" font-size="12" font-weight="500">$0.72 · 19t</text>
+    <rect x="655" y="219" width="205" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="232" fill="#64748b" font-size="12" font-weight="500">$0.95 · 19t</text>
     <text x="584" y="263" fill="#0f172a" font-size="12" font-weight="600"># 689</text>
     <rect x="655" y="250" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="250" width="119" height="16" rx="8" fill="#1e40af"/>
-    <text x="908" y="263" fill="#64748b" font-size="12" font-weight="500">$1.00 · 23t</text>
+    <rect x="655" y="250" width="240" height="16" rx="8" fill="#d97706"/>
+    <text x="908" y="263" fill="#64748b" font-size="12" font-weight="500">$1.12 · 21t</text>
     <text x="584" y="294" fill="#0f172a" font-size="12" font-weight="600"># 734</text>
     <rect x="655" y="281" width="240" height="16" rx="8" fill="#f1f5f9"/>
-    <rect x="655" y="281" width="84" height="16" rx="8" fill="#1e40af"/>
-    <text x="908" y="294" fill="#64748b" font-size="12" font-weight="500">$0.70 · 16t</text>
+    <rect x="655" y="281" width="176" height="16" rx="8" fill="#1e40af"/>
+    <text x="908" y="294" fill="#64748b" font-size="12" font-weight="500">$0.82 · 20t</text>
 </svg>
