@@ -9,7 +9,7 @@
 > - **4. [质量与回归](https://mock-vllm.github.io/ai-review-dashboard/#quality)**：业务验收准确率、黄金验证集与 Badcase 回归闭环、人机一致性与逐标签改标统计
 > - **5. [成本与效能](https://mock-vllm.github.io/ai-review-dashboard/#cost)**：耗时阶段拆解、Token 构成与单价、交互式月度预算/ROI 测算器、高耗异常单与 Actions 运行流水
 
-- **最近自动刷新**：`2027-01-01 20:08 UTC+8`（GitHub Actions 每 4 小时自动采集并部署）
+- **最近自动刷新**：`2027-01-02 06:02 UTC+8`（GitHub Actions 每 4 小时自动采集并部署）
 - **数据源**：服务仓 [`mock-vllm/ai-review-service`](https://github.com/mock-vllm/ai-review-service) · 目标仓 [`mock-vllm/mock-vllm-ascend`](https://github.com/mock-vllm/mock-vllm-ascend)
 
 ![核心指标总览](./assets/kpi-cards.svg)
