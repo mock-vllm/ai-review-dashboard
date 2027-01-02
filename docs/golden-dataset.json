@@ -1,6 +1,6 @@
 {
   "schemaVersion": "golden-dataset/v1",
-  "generatedAt": "2027-01-01T22:02:47.605Z",
+  "generatedAt": "2027-01-02T04:32:04.599Z",
   "targetRepo": "mock-vllm/mock-vllm-ascend",
   "serviceRepo": "mock-vllm/ai-review-service",
   "summary": {
@@ -12,10 +12,10 @@
     "goodRegressedCount": 3,
     "goodPassRate": 75,
     "badHistoryCount": 6,
-    "badFixedCount": 6,
+    "badFixedCount": 5,
     "badChangedCount": 0,
-    "badFailingCount": 0,
-    "badFixRate": 100,
+    "badFailingCount": 1,
+    "badFixRate": 83.3,
     "byCategory": {
       "general": 18
     }
@@ -75,15 +75,16 @@
         "reproductionStatus": "not_applicable",
         "priority": "P3",
         "workLane": "manual_review",
-        "numTurns": 14,
+        "numTurns": 13,
         "verifiedFiles": [
           "vllm_ascend/worker/utils.py",
-          "vllm_ascend/worker/v2/model_runner.py"
+          "vllm_ascend/worker/v2/model_runner.py",
+          "AGENTS.md"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -103,7 +104,7 @@
         "maxTurns": null
       },
       "regressionStatus": "fixed",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:needs-product-decision · 14t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:needs-product-decision · 13t)"
     },
     {
       "itemNumber": 689,
@@ -150,18 +151,18 @@
         "reproductionStatus": "not_applicable",
         "priority": "P3",
         "workLane": "manual_review",
-        "numTurns": 25,
+        "numTurns": 15,
         "verifiedFiles": [
           "vllm_ascend/platform.py",
           "vllm_ascend/worker/v2/spec_decode/__init__.py",
           "vllm_ascend/worker/v2/spec_decode/dflash/speculator.py",
           "vllm_ascend/compilation/static_kernel.py",
-          "docs/source/tutorials/models/MiniMax-M3.md"
+          "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -181,7 +182,7 @@
         "maxTurns": null
       },
       "regressionStatus": "pass",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 25t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 15t)"
     },
     {
       "itemNumber": 686,
@@ -221,18 +222,18 @@
       "currentSnapshot": {
         "decision": "keep_open",
         "routingLabel": "ai-review:needs-product-decision",
-        "reproductionStatus": "source_reproducible",
+        "reproductionStatus": "needs_npu_repro",
         "priority": "P1",
         "workLane": "none",
-        "numTurns": 18,
+        "numTurns": 21,
         "verifiedFiles": [
           "vllm_ascend/platform.py",
-          "AGENTS.md"
+          "tests/ut/platform/test_platform.py"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -295,18 +296,17 @@
         "routingLabel": "ai-review:maintainer",
         "reproductionStatus": "not_applicable",
         "priority": "P3",
-        "workLane": "none",
-        "numTurns": 17,
+        "workLane": "manual_review",
+        "numTurns": 21,
         "verifiedFiles": [
           "vllm_ascend/worker/v2/spec_decode/eagle/speculator.py",
           "tests/ut/worker/test_mtp_pcp_speculator_v2.py",
-          "Dockerfile",
-          "AGENTS.md"
+          ".github/vllm-main-verified.commit"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -326,7 +326,7 @@
         "maxTurns": null
       },
       "regressionStatus": "pass",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 17t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 21t)"
     },
     {
       "itemNumber": 682,
@@ -371,17 +371,18 @@
         "reproductionStatus": "not_applicable",
         "priority": "P3",
         "workLane": "none",
-        "numTurns": 20,
+        "numTurns": 19,
         "verifiedFiles": [
-          "vllm_ascend/models/qwen4_exp/c8_formats.py",
           "vllm_ascend/ops/triton/qwen4_exp/mxfp4.py",
-          "vllm_ascend/models/qwen4_exp/gbsa.py",
-          "tests/ut/models/qwen4_exp/test_unified_c8_framework.py"
+          "vllm_ascend/models/qwen4_exp/c8_formats.py",
+          "vllm_ascend/models/qwen4_exp/qsa.py",
+          "vllm_ascend/core/kv_cache_dtype_handlers.py",
+          "tests/e2e/pull_request/ops/singlecard_ops/triton/test_qwen4_exp_qsa.py"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -454,15 +455,16 @@
         "reproductionStatus": "needs_npu_repro",
         "priority": "P1",
         "workLane": "manual_review",
-        "numTurns": 24,
+        "numTurns": 52,
         "verifiedFiles": [
           "vllm_ascend/core/recompute_scheduler.py",
-          "vllm_ascend/core/dyntra_lb_scheduler.py"
+          "vllm_ascend/models/qwen4_exp/mtp.py",
+          "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -485,7 +487,7 @@
         "maxTurns": null
       },
       "regressionStatus": "fixed",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · needs_npu_repro · 24t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · needs_npu_repro · 52t)"
     },
     {
       "itemNumber": 680,
@@ -526,17 +528,15 @@
         "routingLabel": "ai-review:needs-product-decision",
         "reproductionStatus": "not_applicable",
         "priority": "P3",
-        "workLane": "none",
+        "workLane": "manual_review",
         "numTurns": 15,
         "verifiedFiles": [
-          "vllm_ascend/ops/gdn_checkpoint.py",
-          "release_notes/fragments/26460.yaml",
-          "vllm_ascend/core/kv_cache_interface.py"
+          "vllm_ascend/core/kv_cache_compat.py"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -673,15 +673,16 @@
         "reproductionStatus": "source_reproducible",
         "priority": "P1",
         "workLane": "none",
-        "numTurns": 18,
+        "numTurns": 17,
         "verifiedFiles": [
           "vllm_ascend/worker/v2/kv_connector.py",
-          "AGENTS.md"
+          "tests/ut/worker/test_mamba_kv_connector.py",
+          "vllm_ascend/ops/triton/docs/hy4_build_dfly_reuse_indices.md"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -702,7 +703,7 @@
         "maxTurns": null
       },
       "regressionStatus": "pass",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:has-open-pr · source_reproducible · 18t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:has-open-pr · source_reproducible · 17t)"
     },
     {
       "itemNumber": 673,
@@ -748,19 +749,19 @@
         "capturedAt": "2026-12-18T08:01:06Z"
       },
       "currentSnapshot": {
-        "decision": "keep_open",
-        "routingLabel": "ai-review:has-open-pr",
+        "decision": "close",
+        "routingLabel": "ai-review:fixed-on-main",
         "reproductionStatus": "not_applicable",
         "priority": "P3",
         "workLane": "none",
-        "numTurns": 16,
+        "numTurns": 19,
         "verifiedFiles": [
-          "AGENTS.md"
+          "docs/source/tutorials/models/Kimi-K3.md"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -776,8 +777,8 @@
         "forbiddenTextPatterns": [],
         "maxTurns": null
       },
-      "regressionStatus": "fixed",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:has-open-pr · 16t)"
+      "regressionStatus": "failing",
+      "regressionDetail": "决策不符: 期望 keep_open，实际 close"
     },
     {
       "itemNumber": 670,
@@ -820,15 +821,16 @@
         "reproductionStatus": "not_applicable",
         "priority": "P2",
         "workLane": "none",
-        "numTurns": 25,
+        "numTurns": 31,
         "verifiedFiles": [
           "vllm_ascend/worker/v2/model_runner.py",
+          "vllm_ascend/attention/flashmla.py",
           "tests/ut/worker/test_model_runner_v2.py"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -898,16 +900,17 @@
         "routingLabel": "ai-review:needs-info",
         "reproductionStatus": "insufficient_info",
         "priority": "P2",
-        "workLane": "manual_review",
-        "numTurns": 17,
+        "workLane": "none",
+        "numTurns": 21,
         "verifiedFiles": [
-          "recipes/overlays/Qwen/Qwen3.8-Flash-Next.yaml",
-          "vllm_ascend/models/qwen4_exp/model.py"
+          "docs/source/tutorials/models/Qwen3.8-Flash-Next.md",
+          "vllm_ascend/models/qwen4_exp/model.py",
+          "AGENTS.md"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -924,7 +927,7 @@
         "maxTurns": null
       },
       "regressionStatus": "fixed",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:needs-info · insufficient_info · 17t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:needs-info · insufficient_info · 21t)"
     },
     {
       "itemNumber": 661,
@@ -967,18 +970,16 @@
         "reproductionStatus": "not_applicable",
         "priority": "P3",
         "workLane": "none",
-        "numTurns": 19,
+        "numTurns": 17,
         "verifiedFiles": [
           "vllm_ascend/worker/worker.py",
-          "tests/ut/worker/test_worker_v2.py",
-          "tests/e2e/pull_request/two_card/rlhf/weight_transfer/hccl/draft/test_deepseek_hccl.py",
-          "vllm_ascend/distributed/weight_transfer/npu_ipc_engine.py",
-          "vllm_ascend/distributed/weight_transfer/hccl_engine.py"
+          "tests/e2e/pull_request/two_card/rlhf/weight_transfer/ipc/draft/test_qwen_ipc.py",
+          "tests/e2e/common/rlhf/weight_transfer/draft.py"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -995,7 +996,7 @@
         "maxTurns": null
       },
       "regressionStatus": "pass",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 19t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · 17t)"
     },
     {
       "itemNumber": 660,
@@ -1038,16 +1039,17 @@
         "reproductionStatus": "not_applicable",
         "priority": "P3",
         "workLane": "none",
-        "numTurns": 21,
+        "numTurns": 24,
         "verifiedFiles": [
           "vllm_ascend/distributed/expert_transfer/expert_offload_manager.py",
-          "docs/source/user_guide/configuration/additional_config.md",
-          "tests/ut/distributed/expert_transfer/test_prefill_pipeline.py"
+          "vllm_ascend/ascend_config.py",
+          "tests/ut/distributed/expert_transfer/test_prefill_pipeline.py",
+          "docs/source/user_guide/feature_guide/moe_expert_offload.md"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "close",
@@ -1064,7 +1066,7 @@
         "maxTurns": null
       },
       "regressionStatus": "pass",
-      "regressionDetail": "全部结构化断言通过 (close · ai-review:fixed-on-main · 21t)"
+      "regressionDetail": "全部结构化断言通过 (close · ai-review:fixed-on-main · 24t)"
     },
     {
       "itemNumber": 657,
@@ -1106,7 +1108,7 @@
         "reproductionStatus": "not_reproduced",
         "priority": "P2",
         "workLane": "none",
-        "numTurns": 24,
+        "numTurns": 29,
         "verifiedFiles": [
           "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/speculator.py",
           "tests/ut/worker/v2/test_speculator.py"
@@ -1114,7 +1116,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "close",
@@ -1131,7 +1133,7 @@
         "maxTurns": null
       },
       "regressionStatus": "pass",
-      "regressionDetail": "全部结构化断言通过 (close · ai-review:fixed-on-main · not_reproduced · 24t)"
+      "regressionDetail": "全部结构化断言通过 (close · ai-review:fixed-on-main · not_reproduced · 29t)"
     },
     {
       "itemNumber": 651,
@@ -1179,11 +1181,11 @@
       },
       "currentSnapshot": {
         "decision": "keep_open",
-        "routingLabel": "ai-review:maintainer",
-        "reproductionStatus": "source_reproducible",
+        "routingLabel": "ai-review:actionable",
+        "reproductionStatus": "not_applicable",
         "priority": "P3",
-        "workLane": "manual_review",
-        "numTurns": 22,
+        "workLane": "queue_fix_pr",
+        "numTurns": 23,
         "verifiedFiles": [
           "requirements.txt",
           "pyproject.toml",
@@ -1192,7 +1194,7 @@
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -1211,7 +1213,7 @@
         "maxTurns": null
       },
       "regressionStatus": "fixed",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · source_reproducible · 22t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:actionable · 23t)"
     },
     {
       "itemNumber": 650,
@@ -1250,20 +1252,20 @@
       },
       "currentSnapshot": {
         "decision": "keep_open",
-        "routingLabel": "ai-review:maintainer",
+        "routingLabel": "ai-review:needs-npu-repro",
         "reproductionStatus": "needs_npu_repro",
         "priority": "P1",
         "workLane": "manual_review",
-        "numTurns": 23,
+        "numTurns": 17,
         "verifiedFiles": [
-          "vllm_ascend/patch/worker/patch_qwen3_dflash.py",
-          "vllm_ascend/ops/triton/spec_decode/dflash2_grouped_conv.py",
-          "docs/source/user_guide/feature_guide/speculative_decoding.md"
+          "vllm_ascend/models/__init__.py",
+          "vllm_ascend/models/qwen3_dflash2.py",
+          "tests/ut/models/test_qwen3_dflash2.py"
         ],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": "keep_open",
@@ -1283,7 +1285,7 @@
         "maxTurns": null
       },
       "regressionStatus": "pass",
-      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:maintainer · needs_npu_repro · 23t)"
+      "regressionDetail": "全部结构化断言通过 (keep_open · ai-review:needs-npu-repro · needs_npu_repro · 17t)"
     },
     {
       "itemNumber": 2,
@@ -1333,14 +1335,12 @@
         "reproductionStatus": "insufficient_info",
         "priority": "none",
         "workLane": "none",
-        "numTurns": 12,
-        "verifiedFiles": [
-          "AGENTS.md"
-        ],
+        "numTurns": 6,
+        "verifiedFiles": [],
         "model": "deepseek-v4.1-flash",
         "promptVersion": "p-c183bca2",
         "schemaVersion": "s-df3e706e",
-        "capturedAt": "2026-12-31T23:03:40Z"
+        "capturedAt": "2027-01-01T23:10:20Z"
       },
       "expectations": {
         "expectedDecision": [
@@ -1364,7 +1364,7 @@
         "maxTurns": 12
       },
       "regressionStatus": "fixed",
-      "regressionDetail": "全部结构化断言通过 (close · ai-review:needs-info · insufficient_info · 12t)"
+      "regressionDetail": "全部结构化断言通过 (close · ai-review:needs-info · insufficient_info · 6t)"
     }
   ]
 }
